@@ -101,6 +101,10 @@ export function hasTranslation(text) {
   return Object.hasOwn(chinese, text);
 }
 
+export function chineseText(text) {
+  return hasTranslation(text) ? chinese[text] : text;
+}
+
 export function readText(text) {
-  return lang() === 'zh' && hasTranslation(text) ? chinese[text] : text;
+  return lang() === 'zh' ? chineseText(text) : text;
 }

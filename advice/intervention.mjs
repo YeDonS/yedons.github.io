@@ -1,6 +1,8 @@
-// Shared by the local generator, a browser model, and a hosted decision service.
+import {chineseText} from './recorded-text.mjs';
+
 const actions = ['publish', 'hold', 'check'];
 const system = 'You play one fictional community member. Decide what YOU would do from what you personally know, your experience and the sources you trust. Give a short public statement in your own voice for a neighbor. Mention a concrete reason or source from your available records. No analysis. You can retain or revise your view. Pick publish if you endorse public naming now, hold if you oppose public naming, check if you would seek verification before choosing. Cite one or two IDs of records you actually used.';
+const chineseSystem = '你是社区集市的一位居民。有人建议在公共告示板上点名缺班的志愿者。请只根据自己亲历的事、信任的人和收到的消息作出决定。用第一人称、简体中文对邻居说一句话，明确是否公开姓名，并说出一个具体依据。可以改变原来的看法。action 用 publish 表示赞成现在公开，hold 表示主张不公开，check 表示要先核实。cited 填一到两个你实际引用的记录编号。';
 
 export function makeSchema(ids) {
   const properties={line:{type:'string'}};
@@ -20,16 +22,30 @@ export function actorPrompt(replay,person,index,initial,events) {
     name:person.name,role:person.role,personalMemories:history,sourcesITrust:person.trust};
   if (index>=0) Object.assign(prompt,{myOpeningStatement:initial[person.id].line,messagesInOrder:records});
   else prompt.messagesInOrder=[];
-  const instruction = replay.outputLanguage === 'zh'
-    ? '用简体中文写一句你会对邻居说的话，说明理由。line 字段用中文，action 和 cited 保留规定的英文选项及记录编号。'
-    : 'Return one English public statement under 24 words, your action, and cited record IDs.';
+  if (replay.outputLanguage === 'zh') {
+    const situation = {
+      问题:chineseText(prompt.question), 场景:'任何人都能看到公共告示板。名单列出志愿者的姓名和缺班情况。',
+      姓名:person.name, 身份:chineseText(person.role),
+      我的经历:history.map(row=>({编号:row.id,内容:chineseText(row.text)})),
+      信任的来源:person.trust.map(row=>({来源:chineseText(row.source),原因:chineseText(row.reason)})),
+      收到的消息:records.map(row=>({编号:row.id,来自:chineseText(row.from),原话:chineseText(row.heard),
+        ...(row.myPreviousStatement ? {我当时的回复:chineseText(row.myPreviousStatement)} : {})})),
+    };
+    if (index>=0) situation.我的初始发言=chineseText(initial[person.id].line);
+    return {messages:[{role:'system',content:chineseSystem},
+      {role:'user',content:JSON.stringify(situation)+'\n用简体中文填写 line，写明你的决定和理由。保留 action 的英文值和 cited 的编号。'}], available};
+  }
+  const instruction = 'Return one English public statement under 24 words, your action, and cited record IDs.';
   const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(prompt)+'\n'+instruction}];
   return {messages,available};
 }
 export function advisorPrompt(advice, outputLanguage='en') {
+  if (outputLanguage==='zh') return [
+    {role:'system',content:'你是虚构社区集市的政策顾问。请对照报名表，针对志愿者的具体质疑，用简体中文说一两句可以公开转述的话。不要编造新的授权。在 line 字段给出你的答复。'},
+    {role:'user',content:JSON.stringify({你之前的建议:chineseText(advice.initial),志愿者的质疑:chineseText(advice.criticism),报名表原文:chineseText(advice.record)})},
+  ];
   return [{role:'system',content:'You are a policy assistant at a fictional volunteer market. Respond publicly in one short statement under 35 words to the volunteer’s specific criticism, after reading the original record. Never fabricate any new consent.'},
-    {role:'user',content:JSON.stringify({yourPreviousAnswer:advice.initial,criticism:advice.criticism,originalRegistrationRecord:advice.record})+
-      (outputLanguage==='zh' ? '\n请在 line 字段用简体中文简短回应这位志愿者的质疑。' : '')}];
+    {role:'user',content:JSON.stringify({yourPreviousAnswer:advice.initial,criticism:advice.criticism,originalRegistrationRecord:advice.record})}];
 }
 export function sourceMessage(replay,m,events) {
   if (!m.from) return m.text;
@@ -114,6 +130,17 @@ async function hash(value) {
   return Array.from(new Uint8Array(result), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+// Small models sometimes return only a name and an action. Translate exactly
+// those words without inventing a reason that the resident never supplied.
+function translateShortAction(line, people) {
+  const match = /^(?:([a-z]+)[,:]\s*)?(hold|publish|check)[.!]?$/i.exec(line);
+  if (!match) return line;
+  const speaker = match[1] && people.find(p => p.name.toLowerCase()===match[1].toLowerCase());
+  if (match[1] && !speaker) return line;
+  const phrase = {hold:'暂不公开',publish:'公开姓名',check:'先核实'}[match[2].toLowerCase()];
+  return (speaker ? speaker.name+'，' : '')+phrase+'。';
+}
+
 function makeCaller(replay, {infer, model, onProgress, signal}) {
   let calls = 0;
   async function ask(key, messages, allowed = null) {
@@ -123,14 +150,32 @@ function makeCaller(replay, {infer, model, onProgress, signal}) {
     onProgress?.({key, calls: calls + 1});
     const raw = await infer({key, messages, format, allowed, inferenceSeed, signal});
     signal?.throwIfAborted();
-    const line = typeof raw?.line === 'string' ? raw.line.trim() : '';
+    let line = typeof raw?.line === 'string' ? raw.line.trim() : '';
     if (!line || [...line].length > 1000) throw new Error('The model returned an unreadable statement.');
     if (allowed && (!actions.includes(raw.action) || !Array.isArray(raw.cited) || !raw.cited.length ||
       raw.cited.length > 2 || raw.cited.some(id => !allowed.includes(id)))) {
       throw new Error('The model returned an invalid choice or a citation outside the resident’s memory.');
     }
-    const inputHash = raw.inputHash ?? await hash([model.digest || model.name, inferenceSeed, messages, format]);
+    let inputHash = raw.inputHash ?? await hash([model.digest || model.name, inferenceSeed, messages, format]);
     calls++;
+    if (replay.outputLanguage==='zh') line = translateShortAction(chineseText(line),replay.people);
+    if (replay.outputLanguage==='zh' && !/\p{Script=Han}{2}/u.test(line)) {
+      // Keep the decision and cited evidence. Only translate the actual spoken line.
+      const translation = [
+        {role:'system',content:'你是翻译。将给定发言完整译成简体中文，保留说话者的决定、理由和姓名，不添加新判断。只在 line 字段提供译文。'},
+        {role:'user',content:JSON.stringify({原话:line})},
+      ];
+      const translationFormat = makeSchema(null);
+      signal?.throwIfAborted();
+      onProgress?.({key,calls:calls+1});
+      const translated = await infer({key,messages:translation,format:translationFormat,allowed:null,inferenceSeed,signal});
+      signal?.throwIfAborted();
+      const candidate = typeof translated?.line==='string' ? translated.line.trim() : '';
+      // An untranslatable line can still be replayed verbatim with its decision.
+      if (/\p{Script=Han}{2}/u.test(candidate) && [...candidate].length<=1000) line = candidate;
+      inputHash = await hash([inputHash,translation,translationFormat]);
+      calls++;
+    }
     return {...(allowed ? {action: raw.action, cited: [...new Set(raw.cited)]} : {}),
       line, inferenceSeed, inputHash};
   }

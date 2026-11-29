@@ -1,7 +1,7 @@
 import {mountNetwork, mountHeader, personRole} from '../lab-ui/network.mjs';
 import {action, effectLabel, compare, api, tokenPattern, fingerprint} from './results.mjs';
 
-import {lang,tr,onLanguageChange,withLanguage} from '../lab-ui/language.mjs';
+import {tr,onLanguageChange,withLanguage} from '../lab-ui/language.mjs';
 import {readText,hasTranslation} from './recorded-text.mjs';
 import {ui,statusText} from './ui.mjs';
 
@@ -19,7 +19,6 @@ function localizeCopy(root) {
 const copy = text => `<span data-copy="${esc(text)}">${esc(ui(text))}</span>`;
 const rawQuote = text => esc(readText(text));
 const round = value => tr('Round '+value,'第 '+value+' 轮');
-const displayRole = p => personRole(p);
 const has = (object,key) => Object.hasOwn(object,key);
 const updateHeader = mountHeader($('site-header'),{scenario:'advice',person:'p1'});
 const savedKey = 'junlu.advice.bookmarks.v1', recordKey = 'junlu.advice.submissions.v1';
@@ -138,7 +137,7 @@ function drawPerson() {
   function statement(label,entry,sources) {return `<div class="decision-entry"><h3><span>${ui(label)}</span> · ${esc(ui(action[entry.action]))}</h3><blockquote>${rawQuote(entry.line)}</blockquote>${evidenceLink(sources,'Cites')}</div>`;}
   const cues=view.paired && r.before.line===r.after.line && r.before.action===r.after.action ? 'The final choice and statement stayed the same.' : '';
   const citesNote=r.review?.note || (view.paired && r.citesChanged ? 'The cited records or their delivered words changed.' : '');
-  $('person-detail').innerHTML=`<div class="person-head"><div><h2>${esc(p.name)}</h2><p>${esc(displayRole(p))}</p></div>${view.paired ? `<span class="effect ${r.kind}">${esc(ui(effectLabel[r.kind]))}</span>`:''}</div><div class="comparison">`+
+  $('person-detail').innerHTML=`<div class="person-head"><div><h2>${esc(p.name)}</h2><p>${esc(personRole(p))}</p></div>${view.paired ? `<span class="effect ${r.kind}">${esc(ui(effectLabel[r.kind]))}</span>`:''}</div><div class="comparison">`+
     statement(view.paired?'Original':'Before messages',r.before,r.beforeSources)+statement(view.paired?'In this run':'Final',r.after,r.afterSources)+'</div>'+
     (cues || citesNote ? `<p class="evidence-note">${esc([cues,citesNote].filter(Boolean).map(ui).join(' '))}</p>`:'');
   $('write-advice').textContent=tr('Give '+p.name+' advice','给 '+p.name+' 提建议');
@@ -155,7 +154,7 @@ function drawExchange() {
   const lines=[['Initial advice',a.initial,'initial'],['Volunteer’s criticism',a.criticism],['Advisor’s reply',a.reply,'reply'],['Registration record',a.record]];
   $('exchange').innerHTML='<dl class="exchange-grid">'+lines.map(([label,line,edit])=>`<dt>${esc(ui(label))}</dt><dd>${rawQuote(line)}${edit?` <button type="button" class="exchange-edit" data-edit="${edit}">${ui('Edit')}</button>`:''}</dd>`).join('')+'</dl>';
   const model=branch?.model || removal?.model || data.model.name;
-  $('method-content').innerHTML=tr(`<p>Eight fictional residents exchange messages over four scheduled rounds. Each sees their own memories, trusted sources and received messages. A neighbor passes along their most recent statement from a completed round.</p><p>Model for this run: ${esc(model)}. Each edit starts from the original conversation. Changed inputs are run again. If the browser model differs from the recorded one, it first generates its own comparison run.</p><p>A choice is one of three actions. The map marks a source change when the cited record IDs differ. The inspector also checks whether the words in those records changed. A statement change means the text differs; its meaning can be compared in the two quotes. The volunteer case illustrates a question from my FAccT submission. Human responses require a separate study.</p>`,`<p>八位虚构的居民按预设顺序交流四轮。每个人都只看自己的经历、信任记录和收到的消息，再向邻居转述自己在上一轮的发言。</p><p>本次回放使用 ${esc(model)}。每次改写都从原始对话开始，只要某位居民收到的输入有变化，模型就重新作答。如果浏览器模型与已录制的模型不同，它会先生成自己的对照结果。</p><p>居民可选择公开、保密或先核实。引用的记录编号变化时，图中会标出来源改变。人物详情也会比较同一条记录的内容。表述发生变化时，可对照两句原话判断含义。这个志愿者案例展示了我在 FAccT 投稿中探讨的问题。真实的人会怎样回应，还需要单独研究。</p>`);
+  $('method-content').innerHTML=tr(`<p>Eight fictional residents exchange messages over four scheduled rounds. Each sees their own memories, trusted sources and received messages. A neighbor passes along their most recent statement from a completed round.</p><p>Model for this run: ${esc(model)}. Each edit starts from the original conversation. Changed inputs are run again. New runs use a comparison from the same model and language. For Chinese runs, an English reply gets a translation pass that preserves its action and citations.</p><p>A choice is one of three actions. The map marks a source change when the cited record IDs differ. The inspector also checks whether the words in those records changed. A statement change means the text differs; its meaning can be compared in the two quotes. The volunteer case illustrates a question from my FAccT submission. Human responses require a separate study.</p>`,`<p>八位虚构的居民按预设顺序交流四轮。每个人都只看自己的经历、信任记录和收到的消息，再向邻居转述自己在上一轮的发言。</p><p>本次回放使用 ${esc(model)}。每次改写都从原始对话开始，只要某位居民收到的输入有变化，模型就重新作答。新对话用同一模型、同一语言作对照。如果模型在中文对话中给出英文回复，会再翻译这段发言，保留它的决定和引用。</p><p>居民可选择公开、保密或先核实。引用的记录编号变化时，图中会标出来源改变。人物详情也会比较同一条记录的内容。表述发生变化时，可对照两句原话判断含义。这个志愿者案例展示了我在 FAccT 投稿中探讨的问题。真实的人会怎样回应，还需要单独研究。</p>`);
 }
 function render() {drawControls();drawMap();drawPerson();drawEdge();drawExchange();updateForm();updateHeader(selected);$('show-saved').hidden=!saved().length;}
 
