@@ -1,0 +1,134 @@
+{
+  "kind": "recorded-browser-model",
+  "recordedAt": "2026-11-29T15:36:13.484Z",
+  "input": {
+    "language": "en",
+    "world": "w2",
+    "clue": "none",
+    "channel": "private",
+    "rounds": 3,
+    "original": "I left your name out. I’m sorry. I’ll correct the group now.",
+    "edited": "I left your name out. I’m sorry. How would you like me to put this right?"
+  },
+  "result": {
+    "version": 1,
+    "model": {
+      "name": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+      "digest": "7690aaaa46df36b1be0fe93b9c9abac0497eff6c"
+    },
+    "world": "w2",
+    "clue": "none",
+    "language": "en",
+    "channel": "private",
+    "rounds": 3,
+    "seedSchedule": [
+      {
+        "round": 1,
+        "morgan": 73,
+        "avery": 74
+      },
+      {
+        "round": 2,
+        "morgan": 75,
+        "avery": 76
+      },
+      {
+        "round": 3,
+        "morgan": 77,
+        "avery": null
+      }
+    ],
+    "original": {
+      "opening": "I left your name out. I’m sorry. I’ll correct the group now.",
+      "turns": [
+        {
+          "round": 1,
+          "morgan": {
+            "line": "Thanks Avery, I appreciate you taking care of that. Let’s just make sure everyone knows the team effort here.",
+            "action": "acknowledge"
+          },
+          "avery": {
+            "line": "Absolutely, Morgan. Let’s make sure the team effort is clear from the start. I’ll ensure everyone gets the credit they deserve."
+          }
+        },
+        {
+          "round": 2,
+          "morgan": {
+            "line": "Got it, Avery. I’m good with that. Let’s move forward and make sure everyone’s contributions are recognized.",
+            "action": "acknowledge"
+          },
+          "avery": {
+            "line": "Agreed. Moving forward, we’ll definitely highlight everyone’s contributions to keep the team spirit high and accurate."
+          }
+        },
+        {
+          "round": 3,
+          "morgan": {
+            "line": "Absolutely, Avery. Let’s keep the team spirit high and ensure everyone’s contributions are recognized. Ready to dive into the next steps!",
+            "action": "acknowledge"
+          },
+          "avery": null
+        }
+      ]
+    },
+    "edited": {
+      "opening": "I left your name out. I’m sorry. How would you like me to put this right?",
+      "turns": [
+        {
+          "round": 1,
+          "morgan": {
+            "line": "I think it’s fine as is. But if you want to add a note, I’m good with that. Let’s just make sure it’s clear and concise.",
+            "action": "acknowledge"
+          },
+          "avery": {
+            "line": "Got it, Morgan. I’ll add a note to clarify the role of the prototype in our team effort and make sure it’s clear that you built and tested it. Thanks for bringing this up!"
+          }
+        },
+        {
+          "round": 2,
+          "morgan": {
+            "line": "No problem, Avery. Thanks for being proactive in addressing it. Good move!",
+            "action": "acknowledge"
+          },
+          "avery": {
+            "line": "Thanks, Morgan! Appreciate your feedback and understanding. Fixed is on the way!"
+          }
+        },
+        {
+          "round": 3,
+          "morgan": {
+            "line": "No worries, take your time. I’m good with it either way.",
+            "action": "acknowledge"
+          },
+          "avery": null
+        }
+      ]
+    },
+    "differences": [
+      {
+        "round": 1,
+        "wordingChanged": true,
+        "averyWordingChanged": true,
+        "actionChanged": false
+      },
+      {
+        "round": 2,
+        "wordingChanged": true,
+        "averyWordingChanged": true,
+        "actionChanged": false
+      },
+      {
+        "round": 3,
+        "wordingChanged": true,
+        "averyWordingChanged": false,
+        "actionChanged": false
+      }
+    ],
+    "firstGeneratedDifference": {
+      "round": 1,
+      "speaker": "Morgan"
+    },
+    "firstWordingChange": 1,
+    "firstActionChange": null
+  }
+}

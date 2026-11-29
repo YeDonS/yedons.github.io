@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../lab-ui/lab.css">
   <link rel="stylesheet" href="./case-nav.css">
   <link rel="stylesheet" href="./credit.css">
+  <link rel="stylesheet" href="./dialogue.css">
   <script type="module" src="./case-nav.mjs"></script>
   <script type="module" src="./credit-app.mjs"></script>
 </head>
@@ -20,6 +21,11 @@
       <h1 id="case-title">After the Talk</h1>
       <p id="case-intro">Your collaborator was left out of the credits. What will they do when you reply?</p>
     </header>
+    <div class="credit-modes" id="credit-modes" role="group" aria-label="Ways to explore">
+      <button type="button" data-mode="guided" aria-pressed="true">Predict and check</button>
+      <button type="button" data-mode="live" aria-pressed="false">Write and compare</button>
+    </div>
+    <div id="dialogue-lab" hidden></div>
     <div class="credit-layout">
       <aside class="credit-context" aria-labelledby="context-title"></aside>
       <section class="credit-workbench" aria-labelledby="phase-title">

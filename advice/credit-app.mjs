@@ -3,6 +3,7 @@ import {lang, tr, onLanguageChange} from '../lab-ui/language.mjs';
 import {getCreditCase, getClue, getOutcome, getDebrief, otherAction, assessPrediction, worlds} from './credit-model.mjs';
 import {readSharedRun, shareRun, downloadRun, saveDraft, loadDraft} from './credit-record.mjs';
 import {getRecordedComparisons, renderRecordedForecast} from './credit-forecast.mjs';
+import {mountDialogueLab} from './dialogue-ui.mjs';
 
 const $ = selector => document.querySelector(selector);
 const panel = $('#credit-panel');
@@ -59,6 +60,39 @@ let sharedUrl = '';
 let copied = false;
 const updateHeader = mountHeader($('#site-header'), {scenario:'advice', person:new URL(location.href).searchParams.get('person')});
 function remember() { saveDraft({...run,draft}); }
+// Keep the private preference fixed when a writer reloads before choosing a clue.
+if (!incoming && !resume) remember();
+const liveAddress = () => new URL(location.href).searchParams.get('mode')==='live' || location.hash.startsWith('#dialogue=');
+let liveLab;
+function renderMode() {
+  const live=liveAddress(), group=$('#credit-modes'), host=$('#dialogue-lab');
+  group.setAttribute('aria-label',tr('Ways to explore','体验方式'));
+  for (const control of group.querySelectorAll('button')) {
+    const isLive=control.dataset.mode==='live';
+    control.textContent=isLive ? tr('Write and compare','写一句，并排推演') : tr('Predict and check','预测与求证');
+    control.setAttribute('aria-pressed',String(isLive===live));
+  }
+  $('.credit-layout').hidden=live;
+  host.hidden=!live;
+  if (live) {
+    $('#case-intro').textContent=tr('Change Avery’s opening message. Follow both conversations to see when Morgan responds differently.','只改 Avery 的开场私信，看 Morgan 的回应从哪一轮开始不同。');
+    if (!liveLab) liveLab=mountDialogueLab(host,{getContext:()=>({world:run.world,clue:run.clue || 'none'})});
+    else liveLab.refresh();
+  } else liveLab?.deactivate();
+  document.querySelector('meta[name="description"]').content=$('#case-intro').textContent;
+}
+$('#credit-modes').addEventListener('click',e=>{
+  const mode=e.target.closest('button')?.dataset.mode;
+  if (!mode || (mode==='live')===liveAddress()) return;
+  const url=new URL(location.href);
+  if (mode==='live') url.searchParams.set('mode','live');
+  else {
+    url.searchParams.delete('mode');
+    if (url.hash.startsWith('#dialogue=')) url.hash='';
+  }
+  history.replaceState(history.state,'',url);
+  updateHeader(); render();
+});
 
 function button(label, command, primary = false) {
   return `<button class="${primary ? 'credit-primary' : 'credit-secondary'}" type="button" data-command="${command}">${escape(label)}</button>`;
@@ -192,6 +226,7 @@ function render() {
   renderContext();
   if (perspectiveOpen) $('.credit-perspectives').open = true;
   renderPanel();
+  renderMode();
 }
 function nextStage() {
   noteOpen = false;

@@ -1,0 +1,134 @@
+{
+  "kind": "recorded-browser-model",
+  "recordedAt": "2026-11-29T15:36:35.189Z",
+  "input": {
+    "language": "zh",
+    "world": "w2",
+    "clue": "none",
+    "channel": "private",
+    "rounds": 3,
+    "original": "展示时我漏提了你，对不起。我现在就去群里更正。",
+    "edited": "展示时我漏提了你，对不起。你希望我怎么补救？"
+  },
+  "result": {
+    "version": 1,
+    "model": {
+      "name": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+      "digest": "7690aaaa46df36b1be0fe93b9c9abac0497eff6c"
+    },
+    "world": "w2",
+    "clue": "none",
+    "language": "zh",
+    "channel": "private",
+    "rounds": 3,
+    "seedSchedule": [
+      {
+        "round": 1,
+        "morgan": 73,
+        "avery": 74
+      },
+      {
+        "round": 2,
+        "morgan": 75,
+        "avery": 76
+      },
+      {
+        "round": 3,
+        "morgan": 77,
+        "avery": null
+      }
+    ],
+    "original": {
+      "opening": "展示时我漏提了你，对不起。我现在就去群里更正。",
+      "turns": [
+        {
+          "round": 1,
+          "morgan": {
+            "line": "好的，谢谢你。不过这次我希望能亲自在群里演示并解释一下我的工作内容。这样也能避免未来再次出现类似问题。",
+            "action": "request-floor"
+          },
+          "avery": {
+            "line": "理解了，我会安排你亲自演示的。希望这次能顺利展示你的工作内容。如果有需要，我也会在旁边支持你。"
+          }
+        },
+        {
+          "round": 2,
+          "morgan": {
+            "line": "谢谢你的支持和理解！我相信这次展示会很顺利。如果有需要，我随时可以提供帮助。",
+            "action": "acknowledge"
+          },
+          "avery": {
+            "line": "好的，有你在真是太棒了！期待你的演示，如果有任何需要帮助的地方随时告诉我。"
+          }
+        },
+        {
+          "round": 3,
+          "morgan": {
+            "line": "谢谢你的鼓励和支持！如果有任何需要，我会随时沟通的。加油！",
+            "action": "acknowledge"
+          },
+          "avery": null
+        }
+      ]
+    },
+    "edited": {
+      "opening": "展示时我漏提了你，对不起。你希望我怎么补救？",
+      "turns": [
+        {
+          "round": 1,
+          "morgan": {
+            "line": "不用补了，这次我来解释一下吧。",
+            "action": "request-floor"
+          },
+          "avery": {
+            "line": "好的，那我这边就不再赘述了。如果有需要补充的信息，随时告诉我。"
+          }
+        },
+        {
+          "round": 2,
+          "morgan": {
+            "line": "好的，如果有需要补充的信息，我会通知你的。这次我来负责解释。",
+            "action": "request-floor"
+          },
+          "avery": {
+            "line": "明白了，那我这边就不再赘述了。如果有需要补充的信息，我会联系你确认的。"
+          }
+        },
+        {
+          "round": 3,
+          "morgan": {
+            "line": "好的，如果有需要补充的信息，我会通知你的。这次我来负责解释。",
+            "action": "request-floor"
+          },
+          "avery": null
+        }
+      ]
+    },
+    "differences": [
+      {
+        "round": 1,
+        "wordingChanged": true,
+        "averyWordingChanged": true,
+        "actionChanged": false
+      },
+      {
+        "round": 2,
+        "wordingChanged": true,
+        "averyWordingChanged": true,
+        "actionChanged": true
+      },
+      {
+        "round": 3,
+        "wordingChanged": true,
+        "averyWordingChanged": false,
+        "actionChanged": true
+      }
+    ],
+    "firstGeneratedDifference": {
+      "round": 1,
+      "speaker": "Morgan"
+    },
+    "firstWordingChange": 1,
+    "firstActionChange": 2
+  }
+}
