@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 532 300" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
+    <title id="title">Avery, Shift coordinator. Keep names private with all messages. Ask for verification without M04. Also changed their decision · Sam, Casey, Drew</title>
+    <rect width="532" height="300" rx="4" fill="#edf3f7"/>
+    <text x="24" y="27" fill="#4b5f6e" font-size="16">The volunteer roster</text>
+    <text x="24" y="61" fill="#1e3040" font-size="31" font-weight="600">Avery</text>
+    <text x="24" y="84" fill="#4b5f6e" font-size="17">Shift coordinator</text>
+    <line x1="24" x2="508" y1="100" y2="100" stroke="#b5c5d0"/>
+    <text x="24" y="137" fill="#435565" font-size="15">All messages</text>
+    <circle cx="29" cy="167" r="5" fill="#606788"/>
+    <text x="43" y="174" fill="#1e3040" font-weight="600" font-size="22">Keep names</text><text x="43" y="200" fill="#1e3040" font-weight="600" font-size="22">private</text>
+    <text x="275" y="137" fill="#435565" font-size="15">Without M04</text>
+    <circle cx="280" cy="167" r="5" fill="#36776e"/>
+    <text x="294" y="174" fill="#1e3040" font-weight="600" font-size="22">Ask for</text><text x="294" y="200" fill="#1e3040" font-weight="600" font-size="22">verification</text>
+    <line x1="252" x2="252" y1="119" y2="206" stroke="#b5c5d0"/>
+    <line x1="24" x2="508" y1="225" y2="225" stroke="#b5c5d0"/>
+    <text x="24" y="252" fill="#314857" font-size="17">M04 · Round 2 · Policy assistant’s reply → Avery</text>
+    <text x="24" y="278" fill="#4b5f6e" font-size="16">Also changed their decision · Sam, Casey, Drew</text>
+  </svg>

@@ -1,0 +1,79 @@
+{
+  "name": "Jun Lu",
+  "initials": "JL",
+  "bio": "I’m interested in how language models respond to feedback and how people judge the advice they receive. I hold an M.S.E. in Electrical and Computer Engineering from Johns Hopkins University and a B.S. in Software Engineering from Wuhan University.",
+  "email": "jlu107@alumni.jh.edu",
+  "homepageUrl": "https://yedons.github.io/",
+  "projects": [
+    {
+      "title": "Faces in Short Drama",
+      "question": "Would you recognize the same performer in a different show?",
+      "description": "Compare two fictional leads, then follow viewers as they trade stills and check the credits. Try recognizing one of the leads yourself in a lineup of lookalikes.",
+      "action": "Explore the audience network",
+      "imageAlt": "A short-drama viewer and the people who sent them advice about the cast",
+      "sceneLabel": "Try recognizing a face",
+      "demo": "https://jun-lu-academic-profile.dustygecko2.chatgpt.site/world/index.html?scenario=casting",
+      "scene": "https://jun-lu-academic-profile.dustygecko2.chatgpt.site/lab/index.html#memory",
+      "image": "./images/network-preview.svg"
+    },
+    {
+      "title": "AI Advice and Trust",
+      "question": "When an advisor is challenged, what does it actually admit?",
+      "description": "A volunteer challenges an AI advisor’s recommendation to publish a roster of names. Compare the criticism with the reply, then remove one message and see what neighbors tell each other. The scenario explores the question behind my FAccT submission.",
+      "action": "Trace an advisor’s message",
+      "imageAlt": "A resident’s recorded decision about publishing volunteer names with and without one incoming message",
+      "demo": "https://social-advice-memory-lab.dustygecko2.chatgpt.site/",
+      "image": "./images/advisor-preview.svg"
+    }
+  ],
+  "interests": [
+    {
+      "title": "AI Alignment"
+    },
+    {
+      "title": "Interpretability"
+    },
+    {
+      "title": "LLM Post-training"
+    },
+    {
+      "title": "Human–AI Interaction"
+    }
+  ],
+  "manuscripts": [
+    {
+      "title": "Boosting the Performance of Hybrid Solid-State Drives Using a Migration-Aware Access Scheduler",
+      "authors": "Yaojie Lu, Jun Lu, Yingjia Wang, and Yuhong Liang",
+      "venue": "Under review at DAC 2027"
+    },
+    {
+      "title": "What Did the Advisor Admit? Target-Specific Measurement of Responses to Normative Criticism",
+      "authors": "",
+      "venue": "Under review at ACM FAccT 2027"
+    }
+  ],
+  "experience": [
+    {
+      "organization": "Great Bay University",
+      "role": "Research Assistant",
+      "dates": "Jul 2025 – Jun 2026",
+      "detail": "Computer systems research with Yuhong Liang."
+    }
+  ],
+  "education": [
+    {
+      "organization": "Johns Hopkins University",
+      "role": "M.S.E. in Electrical and Computer Engineering",
+      "dates": "Sep 2024 – Jan 2026",
+      "detail": "Baltimore, Maryland, USA"
+    },
+    {
+      "organization": "Wuhan University",
+      "role": "B.S. in Software Engineering",
+      "dates": "Sep 2019 – Jun 2023",
+      "detail": "School of Computer Science · Wuhan, China"
+    }
+  ],
+  "publications": [],
+  "preprints": []
+}
