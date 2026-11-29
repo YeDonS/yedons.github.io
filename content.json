@@ -7,12 +7,14 @@
   "projects": [
     {
       "title": "Faces in Short Drama",
-      "question": "Same performer, different show?",
-      "description": "Read two faces, hear a second opinion, and see who takes your word for it.",
-      "action": "Try the casting study",
+      "question": "You know this face. Do you still know her?",
+      "description": "In Last Bus, a night driver gets a morning off. Compare three cuts of her reply, then hear why viewers read her choice differently.",
+      "action": "Play Last Bus",
       "demo": "/drama/",
-      "imageAlt": "Two casting stills of a fictional actor in different roles",
-      "filmPair": ["./images/drama-cast.webp", "./images/drama-restyled.webp"]
+      "imageAlt": "Aya holds the bus door open as a passenger runs through the rain.",
+      "image": "./drama/continuity-media/memory-1.webp",
+      "extraLink": "/drama/?mode=faces",
+      "extraLabel": "Explore the face map"
     },
     {
       "title": "AI Advice and Trust",
@@ -21,8 +23,8 @@
       "action": "Compare the replies",
       "imageAlt": "The revised reply reaches Avery, Sam and Drew in sequence, with a second branch to Casey.",
       "demo": "/advice/",
-      "extraLabel": "Write and compare replies",
-      "extraLink": "/advice/after-the-talk.html?mode=live",
+      "extraLabel": "Try the dialogue comparison",
+      "extraLink": "/advice/after-the-talk.html?mode=live&example=1",
       "image": "./images/advisor-preview.svg"
     }
   ],

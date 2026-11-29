@@ -3,14 +3,24 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faces in Short Drama · Jun Lu</title>
-  <meta name="description" content="Explore a map of fictional faces, compare two stills, and follow your judgment through a simulated audience.">
+  <meta name="description" content="Three cuts of Last Bus. Decide whether Aya still feels like the same character, then hear another viewer’s reading.">
   <link rel="canonical" href="https://yedons.github.io/drama/">
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css"><link rel="stylesheet" href="./face-explorer.css">
-  <script type="module" src="./drama.mjs"></script>
+  <link rel="stylesheet" href="./continuity.css">
+  <script type="module" src="./entry.mjs"></script>
 </head>
-<body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至面孔研究">Skip to the study</a>
+<body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至互动体验">Skip to the study</a>
 <div class="lab-shell"><header id="site-head"></header>
 <main class="lab-main" id="main">
+  <nav class="drama-views" id="drama-views" aria-label="Drama studies">
+    <a data-view="story" href="?mode=story">Last Bus</a>
+    <a data-view="faces" href="?mode=faces">Face map</a>
+  </nav>
+  <div id="story-view">
+    <div id="continuity-case"></div>
+    <details class="drama-research-note"><summary id="research-prompt">Why this scene?</summary><p id="research-origin"></p><p id="research-question"></p></details>
+  </div>
+  <div id="face-view" hidden>
   <div class="lab-heading"><h1 data-zh="短剧中的面孔">Faces in Short Drama</h1><p data-zh="两张剧照，同一位演员吗？从一条连线开始，再看看你的判断如何在观众间传开。">Could two roles share a performer? Start with a pair of stills, then follow your judgment through an audience.</p></div>
   <div class="drama-layout">
     <section id="face-explorer" aria-label="Face map"></section>
@@ -48,4 +58,5 @@
     </div>
     <section id="profile" class="lab-panel drama-profile" aria-labelledby="profile-title"></section>
   </section>
+  </div>
 </main></div><noscript>Enable JavaScript to explore the study. 请开启 JavaScript 以体验此研究。</noscript></body></html>

@@ -15,8 +15,11 @@ export async function withCpuModel(task, {signal,onProgress}={}) {
     const instance = new Wllama({'single-thread/wllama.wasm':library+'single-thread/wllama.wasm'},
       {suppressNativeLog:true,allowOffline:true});
     try {
-      const file=await getModelFile(weights,modelBytes,{signal,onProgress});
+      onProgress?.({phase:'weights'});
+      const file=await getModelFile(weights,modelBytes,{signal,onProgress:progress=>
+        onProgress?.({phase:'weights',progress,loadedBytes:Math.round(progress*modelBytes),totalBytes:modelBytes})});
       signal?.throwIfAborted();
+      onProgress?.({phase:'device'});
       await instance.loadModel([file],{n_threads:1,n_ctx:3072,n_batch:192,seed:73});
       signal?.throwIfAborted();
       loaded=instance;

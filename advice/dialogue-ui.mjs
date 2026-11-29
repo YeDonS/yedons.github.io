@@ -20,6 +20,13 @@ const languageName = code => code === 'zh' ? tr('Chinese','中文') : tr('Englis
 const tidyContext = value => ({world:value?.world === 'w2' ? 'w2' : 'w1',clue:['profile','history','ask'].includes(value?.clue) ? value.clue : 'none'});
 const sameContext = (a,b) => a.world === b.world && a.clue === b.clue;
 
+function leaveExampleLink() {
+  const url=new URL(location.href);
+  if (!url.searchParams.has('example')) return;
+  url.searchParams.delete('example');
+  history.replaceState(history.state,'',url);
+}
+
 function readDraft() {
   try {
     const saved=JSON.parse(sessionStorage.getItem(draftKey));
@@ -63,11 +70,14 @@ export function mountDialogueLab(host,{getContext}) {
       <textarea id="${id}" data-opening="${branch}" rows="3" maxlength="500" spellcheck="true"></textarea></div>`;
   }
   function deviceInfo() {
+    const model='<a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct" target="_blank" rel="noopener noreferrer">Qwen2.5-3B-Instruct</a>';
     if (!navigator.gpu && typeof WebAssembly==='undefined') {
-      return tr('Live generation needs a browser with WebGPU or WebAssembly. The recorded example opens here.','实时推演需要支持 WebGPU 或 WebAssembly 的浏览器。你也可以在这里打开录制示例。');
+      return tr('This browser can play the recorded '+model+' comparison. Live generation needs WebGPU or WebAssembly.',
+        '此浏览器可以查看 '+model+' 的录制对照。实时推演需要 WebGPU 或 WebAssembly。');
     }
-    return modelReady ? tr('Qwen runs on this device.','Qwen 在这台设备上运行。') :
-      tr('Qwen runs on your device. The first download is about 1.7 GB on GPU or 2.0 GB on CPU. A CPU run can take several minutes.','Qwen 在本机运行，首次下载约 1.7 GB（GPU）或 2.0 GB（CPU）。用 CPU 推演可能需要几分钟。');
+    return modelReady ? tr(model+' is ready on this device.',model+' 已在这台设备上就绪。') :
+      tr('Live replies use '+model+' on your device. On your first live run, this browser retrieves about 1.7 GB on GPU or 2.0 GB on CPU from Hugging Face and can reuse the files later. A CPU run can take several minutes.',
+        '实时推演在你的设备上运行 '+model+'。首次点「在本机推演」后，这个浏览器从 Hugging Face 获取约 1.7 GB（GPU）或 2.0 GB（CPU）的模型文件，之后可复用缓存。CPU 推演可能需要几分钟。');
   }
   function renderFrame() {
     host.classList.add('dl-lab');
@@ -77,11 +87,12 @@ export function mountDialogueLab(host,{getContext}) {
       <div class="dl-inputs">${branches.map(editorCard).join('')}</div>
       <div class="dl-controls"><fieldset class="dl-rounds"><legend>${tr('Morgan’s replies','Morgan 回应次数')}</legend>
       ${[2,3].map(n=>`<button type="button" data-rounds="${n}" aria-pressed="${draft.rounds===n}">${n}</button>`).join('')}</fieldset>
-      <div class="dl-run-actions"><button type="button" class="dl-primary" data-do="run"></button>
+      <div class="dl-run-actions"><button type="button" class="dl-secondary" data-do="example"></button>
+      <button type="button" class="dl-primary" data-do="run"></button>
       <button type="button" class="dl-secondary" data-do="cancel" hidden>${tr('Cancel','取消')}</button>
-      <button type="button" class="dl-text" data-do="example">${tr('View recorded example','看一组录制示例')}</button></div></div>
+      </div></div>
       <p class="dl-device">${deviceInfo()}</p>
-      <div class="dl-progress" hidden><progress></progress><span></span></div><p class="dl-status" role="status" aria-live="polite"></p></section>
+      <div class="dl-progress" hidden><progress></progress><span></span><small class="dl-sr" role="status"></small></div><p class="dl-status" role="status" aria-live="polite"></p></section>
       <div class="dl-output"></div>`;
     for (const branch of branches) $('[data-opening="'+branch+'"]').value=draft[branch];
     $('#dl-context-details').addEventListener('toggle',e=>{ if(e.target.isConnected) detailsOpen=e.target.open; });
@@ -93,11 +104,15 @@ export function mountDialogueLab(host,{getContext}) {
       button.disabled=!!current; button.setAttribute('aria-pressed',String(draft.rounds===Number(button.dataset.rounds)));
     }
     $('[data-do="copy"]').disabled=!!current || !draft.original.trim();
-    $('[data-do="example"]').disabled=!!current;
+    const example=$('[data-do="example"]');
+    example.disabled=current?.kind==='example';
+    example.textContent=current?.kind==='run' ? tr('Stop & open example','停止并看示例') :
+      tr('Play example · no model download','看录制示例 · 免下载模型');
     $('[data-do="cancel"]').hidden=!current;
     const run=$('[data-do="run"]');
     run.disabled=!!current || !draft.original.trim() || !draft.edited.trim() || (!navigator.gpu && typeof WebAssembly==='undefined');
-    run.textContent=current?.kind==='run' ? tr('Simulating…','正在推演…') : modelReady ? tr('Run both replies','实时推演两条回复') : tr('Load model & run both','加载模型并推演');
+    run.textContent=current?.kind==='run' ? tr('Running on this device…','正在本机运行…') :
+      modelReady ? tr('Run both replies','实时推演两条回复') : tr('Run my replies on this device','在本机推演我的回复');
   }
   function statusText() {
     if (!status) return '';
@@ -129,18 +144,41 @@ export function mountDialogueLab(host,{getContext}) {
     progress.hidden=current?.kind!=='run';
     if (progress.hidden) return;
     const label=progress.querySelector('span'), meter=progress.querySelector('progress'), step=current.progress;
+    const announcement=progress.querySelector('[role="status"]');
     meter.removeAttribute('value'); meter.max=1;
+    let phaseText;
     if (step?.speaker) {
       meter.max=step.total; meter.value=step.completed;
-      label.textContent=[roundLabel(step.round),branchLabel(step.branch),step.speaker].join(' · ');
+      phaseText=[roundLabel(step.round),branchLabel(step.branch),step.speaker].join(' · ');
+      label.textContent=phaseText;
     } else {
-      const cpu = step?.backend==='cpu';
-      const preparing = cpu ? tr('Preparing the CPU model','正在准备 CPU 模型') : tr('Preparing the on-device model','正在准备本地模型');
-      const measured = Number.isFinite(step?.progress) && step.progress>=0 && step.progress<=1;
-      if (measured) meter.value=step.progress;
-      label.textContent=preparing+(measured ? ' · '+Math.round(step.progress*100)+'%' : '…');
+      const processor=step?.backend==='cpu' ? 'CPU' : 'GPU';
+      const phases={
+        check:tr('Checking this device','正在检测设备'),
+        runtime:tr('Starting the '+processor+' runtime','正在启动 '+processor+' 运行组件'),
+        weights:tr('Retrieving model files','正在读取模型文件'),
+        device:tr('Loading model into '+processor+' memory','正在将模型载入 '+processor+' 内存'),
+        compile:tr('Preparing GPU computation','正在准备 GPU 计算'),
+        ready:tr('Model ready','模型已就绪'),
+      };
+      phaseText=phases[step?.phase] || phases.check;
+      const details=[phaseText];
+      if (step?.phase==='weights' && !step.loadedBytes) {
+        details.push(tr('Waiting for the first file','等待首个文件就绪'));
+      }
+      if (step?.loadedBytes>0) {
+        details.push(Math.round(step.loadedBytes/1e6)+' / '+Math.round(step.totalBytes/1e6)+' MB');
+        if (step.totalFiles) details.push(tr(step.files+' of '+step.totalFiles+' files',step.files+' / '+step.totalFiles+' 个文件'));
+      }
+      if (Number.isFinite(step?.progress) && step.progress>0 && step.progress<=1) {
+        meter.value=step.progress;
+        details.push(step.progress<.01 ? '<1%' : Math.floor(step.progress*100)+'%');
+      }
+      if (current.waiting) details.push(tr('Still waiting for a progress update','仍在等待新的进度'));
+      label.textContent=details.join(' · ');
     }
     meter.setAttribute('aria-label',label.textContent);
+    if (announcement.textContent!==phaseText) announcement.textContent=phaseText;
   }
   function outputCell(turn,speaker,key,language) {
     const entry=turn?.[speaker];
@@ -192,7 +230,7 @@ export function mountDialogueLab(host,{getContext}) {
   function cancel(announce=true) {
     if (!current) return;
     const work=current;
-    current=null; work.controller.abort();
+    current=null; clearTimeout(work.waitTimer); work.controller.abort();
     partial=null;
     status=announce ? {kind:'cancelled'} : null;
     controls(); renderOutput(); showStatus();
@@ -205,8 +243,9 @@ export function mountDialogueLab(host,{getContext}) {
   }
   async function generate(backend) {
     if (current || !draft.original.trim() || !draft.edited.trim()) return;
+    leaveExampleLink();
     const input = {...context,channel:'private',language:lang(),rounds:draft.rounds,original:draft.original.trim(),edited:draft.edited.trim()};
-    const work = {kind:'run',controller:new AbortController(),progress:{stage:'load',backend}};
+    const work = {kind:'run',controller:new AbortController(),progress:{stage:'load',phase:'check',backend}};
     current=work; status=null;
     partial={...input,original:{opening:input.original,turns:[]},edited:{opening:input.edited,turns:[]}};
     controls(); showStatus(); renderOutput();
@@ -214,7 +253,14 @@ export function mountDialogueLab(host,{getContext}) {
       const {runLiveDialogue}=await import('./dialogue-run.mjs');
       const output=await runLiveDialogue(input,{
         signal:work.controller.signal, backend,
-        onProgress:update=>{if(current===work){work.progress=update;showStatus();}},
+        onProgress:update=>{
+          if (current!==work) return;
+          clearTimeout(work.waitTimer); work.progress=update; work.waiting=false;
+          if (update.stage==='load') work.waitTimer=setTimeout(()=>{
+            if (current===work) {work.waiting=true;showStatus();}
+          },20000);
+          showStatus();
+        },
         onTurn:event=>{
           if (current!==work || !branches.includes(event.branch)) return;
           const turns=partial[event.branch].turns;
@@ -232,6 +278,7 @@ export function mountDialogueLab(host,{getContext}) {
       status=error?.name==='AbortError' ? {kind:'cancelled'} :
         {kind:'error',detail:error?.message || '',cpuRetry:error?.code==='GPU_ENGINE' && backend!=='cpu'};
     } finally {
+      clearTimeout(work.waitTimer);
       if (current===work) {
         current=null; partial=null; renderFrame();
       }
@@ -263,7 +310,7 @@ export function mountDialogueLab(host,{getContext}) {
   host.addEventListener('input',event=>{
     const branch=event.target.dataset.opening;
     if (!branches.includes(branch) || current) return;
-    draft[branch]=event.target.value; draft.language=lang(); save(); controls();
+    leaveExampleLink(); draft[branch]=event.target.value; draft.language=lang(); save(); controls();
     const stale=$('.dl-stale');if(stale)stale.hidden=!isStale();
     if(status?.kind==='copy' || status?.kind==='complete'){status=null;showStatus();}
   });
@@ -271,18 +318,20 @@ export function mountDialogueLab(host,{getContext}) {
     const button=event.target.closest('button'); if(!button || !host.contains(button) || button.disabled) return;
     const action=button.dataset.do;
     if (action==='cancel') {cancel();return;}
+    if (action==='example') {
+      if (current?.kind==='run') cancel(false);
+      await loadExample();return;
+    }
     if (current) return;
     if (button.dataset.rounds) {
-      draft.rounds=Number(button.dataset.rounds);save();controls();
+      leaveExampleLink();draft.rounds=Number(button.dataset.rounds);save();controls();
       const stale=$('.dl-stale'); if(stale)stale.hidden=!isStale();
     } else if (action==='copy') {
-      draft.edited=draft.original; const edit=$('[data-opening="edited"]'); edit.value=draft.edited;edit.focus(); edit.setSelectionRange(edit.value.length,edit.value.length);
+      leaveExampleLink();draft.edited=draft.original; const edit=$('[data-opening="edited"]'); edit.value=draft.edited;edit.focus(); edit.setSelectionRange(edit.value.length,edit.value.length);
       status={kind:'copy'};save();controls();showStatus();
       const stale=$('.dl-stale'); if(stale)stale.hidden=!isStale();
     } else if (action==='run' || action==='cpu') {
       await generate(action==='cpu' ? 'cpu' : undefined);
-    } else if (action==='example') {
-      await loadExample();
     } else if (action==='view') {
       $('.dl-results-heading h2')?.focus();
     } else if (action==='edit') {
@@ -290,7 +339,7 @@ export function mountDialogueLab(host,{getContext}) {
     } else if (button.dataset.jump) {
       const target=$((button.dataset.speaker==='Avery' ? '#dl-avery-' : '#dl-turn-')+Number(button.dataset.jump)); target?.focus({preventScroll:true}); target?.scrollIntoView({block:'start'});
     } else if (action==='use-example' && result) {
-      context=tidyContext(result);
+      leaveExampleLink(); context=tidyContext(result);
       draft={original:result.original.opening,edited:result.edited.opening,rounds:result.rounds,language:lang()};
       save();renderFrame();
       $('[data-opening="edited"]').focus();
@@ -327,6 +376,9 @@ export function mountDialogueLab(host,{getContext}) {
   if (!incoming && location.hash.startsWith('#dialogue=')) status={kind:'badLink'};
   updateLanguage();
   if (incoming) queueMicrotask(()=>{if (!host.hidden) $('.dl-output').scrollIntoView({block:'start'});});
+  else if (!location.hash && new URL(location.href).searchParams.get('example')==='1') {
+    queueMicrotask(()=>{if (!host.hidden && !current) void loadExample();});
+  }
   onLanguageChange(updateLanguage);
   return {refresh,deactivate:()=>cancel(false)};
 }

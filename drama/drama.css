@@ -64,3 +64,10 @@
 }
 @media(max-width:400px){ .choice-set{gap:.28rem;} .choice-set button{font-size:.78rem;} }
 .wardrobe-frame { aspect-ratio:1; width:100%; border-radius:3px; background-size:300% 200%; background-repeat:no-repeat; background-color:#e0e3df; }
+
+.drama-views { display:flex; align-items:center; gap:1.3rem; margin:1rem 0 0; font-size:.9rem; }
+.drama-views a { display:inline-block; padding:.42rem 0; text-underline-offset:.22em; }
+.drama-views [aria-current] { font-weight:650; color:var(--ink); border-bottom:2px solid var(--teal); text-decoration:none; }
+.drama-research-note { max-width:48rem; margin:1.2rem 0 0; color:var(--muted); line-height:1.55; }
+.drama-research-note summary { color:var(--teal); font-size:.92rem; font-weight:600; }
+.drama-research-note p { margin:.65rem 0 0; }

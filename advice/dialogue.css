@@ -66,6 +66,8 @@
 .dl-lab button:disabled:not([aria-pressed=true]) { opacity:.53; }
 .dl-lab .dl-device,.dl-lab .dl-method,.dl-lab .dl-stale { color:#52675c; font-size:.82rem; line-height:1.46; }
 .dl-lab .dl-device { margin-top:.53rem; }
+.dl-device a { color:var(--dl-edit); text-underline-offset:.15em; }
+.dl-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .dl-progress { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; padding-top:.65rem; color:#285940; font-size:.9rem; }
 .dl-progress progress { width:min(11rem,55%); height:.48rem; accent-color:#296d56; border-radius:.3rem; }
 .dl-lab .dl-status:not(:empty) { margin-top:.66rem; color:#355648; font-size:.9rem; line-height:1.45; }
