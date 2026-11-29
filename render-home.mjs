@@ -36,12 +36,18 @@ function interestEntry({ title, demo }) {
   return `<li>${demo ? `<a href="${escape(demo)}">${escape(title)}</a>` : escape(title)}</li>`;
 }
 
-function projectEntry({ title, stage, action, question, description, demo, scene, sceneLabel, image, imageAlt, github, preview, extraLink, extraLabel }) {
-  const visual = image
+function projectEntry({ title, stage, action, question, description, demo, scene, sceneLabel, image, filmPair, imageAlt, github, preview, extraLink, extraLabel }) {
+  let visual;
+  if (filmPair) {
+    visual = `<div class="film-diptych" role="img" aria-label="${escape(imageAlt)}">${filmPair.map(src =>
+      `<span><img src="${escape(src)}" width="1536" height="1024" alt=""></span>`).join('')}</div>`;
+  } else {
+    visual = image
     ? `<img src="${escape(image)}" width="1536" height="1024" alt="${escape(imageAlt)}">`
     : `<div class="decision-preview" aria-hidden="true"><strong>${escape(preview.question)}</strong>
       <div class="diagram-voices">${preview.voices.map(voice => `<span>${escape(voice)}</span>`).join('')}</div>
       <span class="diagram-end">${escape(preview.decision)}</span></div>`;
+  }
   return `<article class="project">
     <a class="project-visual" href="${escape(demo)}" aria-label="Explore ${escape(title)}">${visual}</a>
     <div>${stage ? `<p class="project-stage">${escape(stage)}</p>` : ''}

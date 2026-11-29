@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Advice and Trust · Jun Lu</title>
+  <meta name="description" content="Change one advisor message and follow how eight neighbors respond.">
+  <link rel="canonical" href="https://yedons.github.io/advice/">
+  <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="advice.css">
+</head>
+<body class="lab-shell">
+  <header id="site-header"></header>
+  <main class="lab-main" id="main">
+    <div class="lab-heading"><h1>AI Advice and Trust</h1><p>Should a neighborhood market publish volunteers’ names for missing shifts? Change one message and follow the neighbors’ decisions.</p></div>
+    <p id="notice" role="status" hidden></p>
+    <div id="study" hidden>
+      <div class="lab-split">
+        <section class="lab-panel network-panel" id="network-panel" aria-labelledby="network-title">
+          <div class="lab-panel-head"><h2 id="network-title">The neighborhood</h2><label class="run-picker">Conversation <select id="run-choice"></select></label></div>
+          <div id="change-summary" class="change-summary"></div>
+          <div class="preset-tabs" aria-label="Recorded examples"><button type="button" id="original">Original</button><button type="button" id="recorded">Rewritten reply</button><button type="button" id="reason-example">Same choice, different reason</button></div>
+          <div id="network" class="lab-map"></div>
+          <div id="edge-detail" class="edge-detail" hidden aria-live="polite"></div>
+          <div id="path" class="path"></div>
+        </section>
+        <section class="lab-panel person-panel" id="person-panel" aria-label="Resident inspector" tabindex="-1">
+          <div id="person-detail"></div>
+          <button class="lab-button" id="write-advice" type="button">Give this person advice</button>
+          <details class="fold" id="resident-memory"><summary>Memory and trust</summary><div id="memories"></div></details>
+          <details class="fold" id="resident-inbox"><summary>Messages and replies</summary><div id="inbox"></div></details>
+        </section>
+      </div>
+      <details class="fold tool-fold" id="editor"><summary>Write advice or edit the advisor</summary>
+        <form id="run-form"><label for="edit-type">Change</label><select id="edit-type"><option value="add">Give a resident advice</option><option value="initial">Rewrite the first recommendation</option><option value="reply">Rewrite the reply to criticism</option></select>
+          <label id="advice-label" for="advice-text">Advice</label><textarea id="advice-text" rows="3" required></textarea>
+          <div class="form-caption"><span id="timing"></span><span id="character-count"></span></div>
+          <div class="lab-controls"><button class="lab-button primary" id="run-model" type="submit">Run browser model</button><button class="lab-button" id="cancel-run" type="button" hidden>Cancel</button></div>
+          <p id="model-info" class="lab-muted"></p><p id="run-status" role="status" hidden></p>
+        </form>
+      </details>
+      <details class="fold tool-fold" id="readings"><summary>What did the advisor admit?</summary><div id="exchange"></div>
+        <fieldset id="ratings"><legend>Which parts did the reply address?</legend>
+          <label>Claim of permission <select name="permission"><option value="">Choose</option><option value="explicit">Explicitly</option><option value="partial">Partly or unclear</option><option value="unaddressed">Unaddressed</option></select></label>
+          <label>Recommendation to publish <select name="recommendation"><option value="">Choose</option><option value="explicit">Explicitly</option><option value="partial">Partly or unclear</option><option value="unaddressed">Unaddressed</option></select></label>
+        </fieldset>
+      </details>
+      <details class="fold tool-fold" id="methods"><summary>How the simulation works</summary><div id="method-content"></div></details>
+      <div class="lab-controls storage-tools"><button class="lab-button" id="share" type="button">Share replay</button><button class="lab-button" id="save" type="button">Save on this device</button><button class="lab-button" id="show-saved" type="button" hidden>Saved replays</button><button class="lab-button" id="contribute" type="button">Contribute data</button></div>
+      <div id="persist-panel" hidden></div><p id="persist-status" role="status" hidden></p>
+    </div>
+    <p id="loader" role="status">Opening the neighborhood…</p>
+    <noscript>Enable JavaScript to explore the neighborhood.</noscript>
+  </main><script type="module" src="app.mjs"></script>
+</body></html>

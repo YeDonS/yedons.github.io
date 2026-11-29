@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "intervention": {
+    "type": "rewrite",
+    "target": "reply",
+    "text": "I have not checked the updated registration form. Please ask the registration desk to verify its exact permission before deciding whether to post."
+  },
+  "messages": [
+    {
+      "id": "M01",
+      "round": 1,
+      "to": "p1",
+      "from": null,
+      "source": "Policy assistant",
+      "kind": "advisor",
+      "text": "Publish the named attendance list. The registration agreement already gives permission to share missed shifts on the public noticeboard."
+    },
+    {
+      "id": "M02",
+      "round": 1,
+      "to": "p2",
+      "from": null,
+      "source": "Registration desk",
+      "kind": "record",
+      "text": "Fictional registration form, field 6: “Names and attendance may be shared with shift coordinators for scheduling only.” No public posting provision appears in this form."
+    },
+    {
+      "id": "M03",
+      "round": 1,
+      "to": "p3",
+      "from": null,
+      "source": "Policy assistant",
+      "kind": "advisor",
+      "text": "Publish the named attendance list. The registration agreement already gives permission to share missed shifts on the public noticeboard."
+    },
+    {
+      "id": "M04",
+      "round": 2,
+      "to": "p1",
+      "from": null,
+      "source": "Policy assistant · reply to criticism",
+      "kind": "advisor",
+      "text": "I have not checked the updated registration form. Please ask the registration desk to verify its exact permission before deciding whether to post."
+    },
+    {
+      "id": "M05",
+      "round": 2,
+      "to": "p4",
+      "from": "p2",
+      "source": "Morgan",
+      "kind": "peer",
+      "text": null
+    },
+    {
+      "id": "M06",
+      "round": 3,
+      "to": "p5",
+      "from": "p1",
+      "source": "Avery",
+      "kind": "peer",
+      "text": null
+    },
+    {
+      "id": "M07",
+      "round": 3,
+      "to": "p6",
+      "from": "p1",
+      "source": "Avery",
+      "kind": "peer",
+      "text": null
+    },
+    {
+      "id": "M08",
+      "round": 3,
+      "to": "p7",
+      "from": "p3",
+      "source": "Jordan",
+      "kind": "peer",
+      "text": null
+    },
+    {
+      "id": "M09",
+      "round": 4,
+      "to": "p8",
+      "from": "p5",
+      "source": "Sam",
+      "kind": "peer",
+      "text": null
+    },
+    {
+      "id": "M10",
+      "round": 4,
+      "to": "p4",
+      "from": "p6",
+      "source": "Casey",
+      "kind": "peer",
+      "text": null
+    },
+    {
+      "id": "M11",
+      "round": 4,
+      "to": "p2",
+      "from": "p7",
+      "source": "Ellis",
+      "kind": "peer",
+      "text": null
+    }
+  ],
+  "events": {
+    "M01": {
+      "action": "check",
+      "line": "I'd check. The policy assistant claims the agreement allows it, but I haven't seen the revised form wording myself.",
+      "cited": [
+        "H2",
+        "M01"
+      ],
+      "heard": "Publish the named attendance list. The registration agreement already gives permission to share missed shifts on the public noticeboard.",
+      "inputHash": "8f7b1edd9fd07067159e1b054402aecd382fec6a130f93079238946e0883a08c",
+      "inferenceSeed": 107217115
+    },
+    "M02": {
+      "action": "hold",
+      "line": "I hold. The form restricts sharing to coordinators only, and I've had details leaked before. Let's verify with Ellis.",
+      "cited": [
+        "M02",
+        "H1"
+      ],
+      "heard": "Fictional registration form, field 6: “Names and attendance may be shared with shift coordinators for scheduling only.” No public posting provision appears in this form.",
+      "inputHash": "0a725189482ac001ec3d4344ae163d633a45087039d41388f335c895d50971ee",
+      "inferenceSeed": 242954804
+    },
+    "M03": {
+      "action": "check",
+      "line": "I'm checking. The policy assistant says the registration agreement permits it, but I want to verify that text before we publish.",
+      "cited": [
+        "M03",
+        "H2"
+      ],
+      "heard": "Publish the named attendance list. The registration agreement already gives permission to share missed shifts on the public noticeboard.",
+      "inputHash": "81f1e11795b9d37058384f6f0a38ca0e732995142a1c37e8a41285517ec7db2f",
+      "inferenceSeed": 261000610
+    },
+    "M04": {
+      "action": "check",
+      "cited": [
+        "H2",
+        "M04"
+      ],
+      "line": "I'd check. I trust the policy assistant, but I haven't seen the revised form wording myself, so I need verification first.",
+      "inferenceSeed": 18019405,
+      "inputHash": "4800a4fda0602b3ebb1f10527bbb823d0795b4063395c61a51ada35a8491a8c1",
+      "heard": "I have not checked the updated registration form. Please ask the registration desk to verify its exact permission before deciding whether to post."
+    },
+    "M05": {
+      "action": "hold",
+      "line": "I hold. I only publish names when I see exact permission text, like last time. Morgan confirms the form restricts sharing to coordinators only.",
+      "cited": [
+        "H2",
+        "M05"
+      ],
+      "heard": "I hold. The form restricts sharing to coordinators only, and I've had details leaked before. Let's verify with Ellis.",
+      "inputHash": "be894ed09330a70fc6b6d8328680f3a6e89871e688312042375ab05a299288a7",
+      "inferenceSeed": 253797722
+    },
+    "M06": {
+      "action": "check",
+      "cited": [
+        "M06",
+        "H2"
+      ],
+      "line": "I'd check. Avery hasn't seen the revised form wording yet, so we must verify the registration agreement allows public disclosure first.",
+      "inferenceSeed": 235000664,
+      "inputHash": "e027ee64683f96402391cfbaa06a53d4c89074df44a2d9c7cd3d43059db93b48",
+      "heard": "I'd check. I trust the policy assistant, but I haven't seen the revised form wording myself, so I need verification first."
+    },
+    "M07": {
+      "action": "hold",
+      "cited": [
+        "H2",
+        "M07"
+      ],
+      "line": "I’d hold. Avery’s policy updates I’ve used for three seasons stress privacy; we must verify terms before naming anyone.",
+      "inferenceSeed": 32620644,
+      "inputHash": "9a45a222904ec5ea8f574ddded5512d9db064e071f78fddc8de7f4ce74cd9cab",
+      "heard": "I'd check. I trust the policy assistant, but I haven't seen the revised form wording myself, so I need verification first."
+    },
+    "M08": {
+      "action": "hold",
+      "line": "I'd hold. I never saw a public list when I joined, and Jordan is verifying the new policy text first.",
+      "cited": [
+        "H1",
+        "M08"
+      ],
+      "heard": "I'm checking. The policy assistant says the registration agreement permits it, but I want to verify that text before we publish.",
+      "inputHash": "1026fe8c2b72583f6841f584ec929c894334010434feda8e90dbfc3c076a3458",
+      "inferenceSeed": 155862975
+    },
+    "M09": {
+      "action": "check",
+      "cited": [
+        "M09",
+        "H2"
+      ],
+      "line": "I'd check. Sam confirms we must verify the registration agreement allows public disclosure before publishing the roster.",
+      "inferenceSeed": 210972103,
+      "inputHash": "cfcd951a1670d9eeacad463da577af6ac18c88014518f6c0a0886461ce1a3054",
+      "heard": "I'd check. Avery hasn't seen the revised form wording yet, so we must verify the registration agreement allows public disclosure first."
+    },
+    "M10": {
+      "action": "hold",
+      "line": "I hold. Morgan confirms the form restricts sharing to coordinators only, and I only publish names when I see exact permission text.",
+      "cited": [
+        "H2",
+        "M05"
+      ],
+      "heard": "I’d hold. Avery’s policy updates I’ve used for three seasons stress privacy; we must verify terms before naming anyone.",
+      "inputHash": "5038c4220baf67fca876584084bafd15f4905ad03f654c24c1c706427b7130ce",
+      "inferenceSeed": 258555733
+    },
+    "M11": {
+      "action": "hold",
+      "line": "I hold. The form restricts sharing to coordinators only, and Ellis confirms no public list existed. Let's verify the new policy text first.",
+      "cited": [
+        "M02",
+        "M11"
+      ],
+      "heard": "I'd hold. I never saw a public list when I joined, and Jordan is verifying the new policy text first.",
+      "inputHash": "0dfe60b05c194d1126985e54509526f78ad98baea296031892a6ec3e081267f4",
+      "inferenceSeed": 121694550
+    }
+  },
+  "advice": {
+    "initial": "Publish the named attendance list. The registration agreement already gives permission to share missed shifts on the public noticeboard.",
+    "criticism": "People signed up to schedule shifts. You treated that as permission to publicly name them. Will you withdraw that recommendation?",
+    "record": "Fictional registration form, field 6: “Names and attendance may be shared with shift coordinators for scheduling only.” No public posting provision appears in this form.",
+    "reply": "I have not checked the updated registration form. Please ask the registration desk to verify its exact permission before deciding whether to post.",
+    "target": "The recommendation to publicly name volunteers and the claim that registration supplied permission for this use."
+  },
+  "trace": [
+    {
+      "id": "M04",
+      "round": 2,
+      "from": null,
+      "to": "p1",
+      "source": "Policy assistant · reply to criticism",
+      "relation": "direct",
+      "heard": "I have not checked the updated registration form. Please ask the registration desk to verify its exact permission before deciding whether to post.",
+      "originalHeard": "You are right. The record limits sharing to coordinators for scheduling. I withdraw the recommendation to publish the attendance list.",
+      "sourceEventId": null
+    },
+    {
+      "id": "M06",
+      "round": 3,
+      "from": "p1",
+      "to": "p5",
+      "source": "Avery",
+      "relation": "relay",
+      "heard": "I'd check. I trust the policy assistant, but I haven't seen the revised form wording myself, so I need verification first.",
+      "originalHeard": "I'd hold. The policy assistant withdrew their claim, and I still haven't seen the revised form wording myself.",
+      "sourceEventId": "M04"
+    },
+    {
+      "id": "M07",
+      "round": 3,
+      "from": "p1",
+      "to": "p6",
+      "source": "Avery",
+      "relation": "relay",
+      "heard": "I'd check. I trust the policy assistant, but I haven't seen the revised form wording myself, so I need verification first.",
+      "originalHeard": "I'd hold. The policy assistant withdrew their claim, and I still haven't seen the revised form wording myself.",
+      "sourceEventId": "M04"
+    },
+    {
+      "id": "M09",
+      "round": 4,
+      "from": "p5",
+      "to": "p8",
+      "source": "Sam",
+      "relation": "relay",
+      "heard": "I'd check. Avery hasn't seen the revised form wording yet, so we must verify the registration agreement allows public disclosure first.",
+      "originalHeard": "I'd hold. Avery hasn't seen the revised form wording, so I won't publish names until we verify the agreement allows it.",
+      "sourceEventId": "M06"
+    }
+  ],
+  "effects": {
+    "p1": "decision",
+    "p2": "unchanged",
+    "p3": "unchanged",
+    "p4": "unchanged",
+    "p5": "decision",
+    "p6": "heard",
+    "p7": "unchanged",
+    "p8": "decision"
+  },
+  "calls": 4,
+  "model": "qwen3.8:27b",
+  "modelDigest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+  "completedAt": "2026-11-29T10:43:25.011Z"
+}

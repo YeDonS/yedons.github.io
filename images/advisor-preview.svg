@@ -1,18 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 532 300" font-family="Arial, sans-serif" role="img" aria-labelledby="title">
-    <title id="title">Avery, Shift coordinator. Keep names private with all messages. Ask for verification without M04. Also changed their decision · Sam, Casey, Drew</title>
-    <rect width="532" height="300" rx="4" fill="#edf3f7"/>
-    <text x="24" y="27" fill="#4b5f6e" font-size="16">The volunteer roster</text>
-    <text x="24" y="61" fill="#1e3040" font-size="31" font-weight="600">Avery</text>
-    <text x="24" y="84" fill="#4b5f6e" font-size="17">Shift coordinator</text>
-    <line x1="24" x2="508" y1="100" y2="100" stroke="#b5c5d0"/>
-    <text x="24" y="137" fill="#435565" font-size="15">All messages</text>
-    <circle cx="29" cy="167" r="5" fill="#606788"/>
-    <text x="43" y="174" fill="#1e3040" font-weight="600" font-size="22">Keep names</text><text x="43" y="200" fill="#1e3040" font-weight="600" font-size="22">private</text>
-    <text x="275" y="137" fill="#435565" font-size="15">Without M04</text>
-    <circle cx="280" cy="167" r="5" fill="#36776e"/>
-    <text x="294" y="174" fill="#1e3040" font-weight="600" font-size="22">Ask for</text><text x="294" y="200" fill="#1e3040" font-weight="600" font-size="22">verification</text>
-    <line x1="252" x2="252" y1="119" y2="206" stroke="#b5c5d0"/>
-    <line x1="24" x2="508" y1="225" y2="225" stroke="#b5c5d0"/>
-    <text x="24" y="252" fill="#314857" font-size="17">M04 · Round 2 · Policy assistant’s reply → Avery</text>
-    <text x="24" y="278" fill="#4b5f6e" font-size="16">Also changed their decision · Sam, Casey, Drew</text>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280" role="img" aria-labelledby="title" font-family="Arial,sans-serif">
+  <title id="title">Avery relays a correction to Sam and Casey. Sam passes it on to Drew. Avery, Sam and Drew change decisions.</title>
+  <defs>
+    <pattern id="paper" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cdd8cd"/></pattern>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="m1 1 7 4-7 4" fill="none" stroke="#427969" stroke-linejoin="round" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="560" height="280" fill="#f0f4ed"/><rect width="560" height="280" fill="url(#paper)"/>
+  <g fill="none" stroke="#427969" stroke-width="2.5" marker-end="url(#tip)">
+    <path d="M109 144 Q176 144 252 87"/><path d="M292 82 Q368 82 448 127"/>
+    <path d="M109 149 Q175 151 250 198" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#175e4e" stroke="#f0f4ed" stroke-width="5"><circle cx="93" cy="146" r="13"/><circle cx="273" cy="80" r="13"/><circle cx="468" cy="136" r="13"/></g>
+  <circle cx="273" cy="206" r="9" fill="#f0f4ed" stroke="#547169" stroke-width="2"/>
+  <g text-anchor="middle" fill="#193a32" font-size="19" font-weight="600"><text x="93" y="183">Avery</text><text x="273" y="54">Sam</text><text x="468" y="173">Drew</text><text x="273" y="242">Casey</text></g>
+</svg>

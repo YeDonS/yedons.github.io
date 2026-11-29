@@ -6,4 +6,6 @@ Edit [content.json](content.json) to update the projects, research interests, ma
 
 For manuscripts under review, the homepage displays the title, confirmed authors and submission status. Leave the authors field empty until the list is confirmed. Preprints and published papers can include a public URL.
 
-To preview a change locally, run `node build.mjs` and open `dist/index.html`.
+[Faces in Short Drama](https://yedons.github.io/drama/) and [AI Advice and Trust](https://yedons.github.io/advice/) share the residents and relationship map in `lab-ui/`. The advice study reads existing replay links and stores new shared replays and opt-in results through its study service.
+
+To preview the site locally, run `node build.mjs` followed by `python3 -m http.server --bind 127.0.0.1 --directory dist 8000`. Open `http://127.0.0.1:8000/`. The public site is the permitted origin for online sharing and data submission.

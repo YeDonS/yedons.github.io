@@ -44,6 +44,9 @@ footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted);font-
 .project + .project{border-top:1px solid var(--line);margin-top:1.7rem;padding-top:1.7rem}
 .project-visual{display:block;text-decoration:none}
 .project-visual:hover{text-decoration:none}
+.film-diptych{display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:hidden;border-radius:3px;background:#172724}
+.film-diptych span{display:block;position:relative;aspect-ratio:1;overflow:hidden}
+.project .film-diptych img{position:absolute;inset:0 auto auto 0;max-width:none;max-height:none;width:300%;height:200%;object-fit:fill;border-radius:0}
 .decision-preview{aspect-ratio:3/2;background:#eff3f5;border:1px solid #cdd8dc;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#233d4d;gap:clamp(.65rem,1.3vw,1rem);text-align:center}
 .decision-preview strong{font-size:clamp(1rem,2.4vw,1.5rem);font-family:Georgia,serif}
 .diagram-voices{display:flex;gap:clamp(1rem,4vw,3.5rem);align-items:center;position:relative}

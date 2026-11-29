@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faces in Short Drama · Jun Lu</title>
+  <meta name="description" content="Judge a pair of fictional performers, ask for evidence, and follow your call through a neighborhood.">
+  <link rel="canonical" href="https://yedons.github.io/drama/">
+  <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css">
+  <script type="module" src="./drama.mjs"></script>
+</head>
+<body class="drama-body"><a class="drama-skip" href="#main">Skip to case</a>
+<div class="lab-shell"><header id="site-head"></header>
+<main class="lab-main" id="main">
+  <div class="lab-heading"><h1>Faces in Short Drama</h1><p>Two lead roles. Would you credit the same performer? Compare the stills, hear a source, then follow your call through the neighborhood.</p></div>
+  <div class="drama-layout">
+    <div class="map-column">
+      <section class="lab-panel drama-map-panel" aria-labelledby="network-title">
+        <div class="lab-panel-head"><h2 id="network-title">The audience network</h2></div>
+        <div id="map" class="lab-map"></div>
+        <div id="network-summary" class="network-summary" aria-live="polite"></div>
+      </section>
+      <section id="profile" class="lab-panel drama-profile" aria-labelledby="profile-title"></section>
+    </div>
+    <section id="judgment" class="lab-panel drama-case" aria-labelledby="case-title">
+      <div class="still-heading"><h2 id="case-title">Compare the leads</h2><button type="button" id="new-pair" class="text-action">New pair <span aria-hidden="true">↻</span></button></div>
+      <div class="stills" id="stills"></div>
+      <div id="trial" aria-live="polite"><p>Loading portraits…</p></div>
+      <details class="method"><summary>Round settings &amp; method</summary>
+        <label class="setting" for="pool">Portrait collection <select id="pool"><option value="mixed">Both collections</option><option value="library">144-portrait library</option><option value="costume">Costume changes</option></select></label>
+        <label class="setting" id="difficulty-setting" for="difficulty">Different-person distractors <select id="difficulty"><option value="broad">Wider range</option><option value="near">Similar faces</option><option value="closest">Closest matches</option></select></label>
+        <span class="seed" id="seed-label"></span>
+        <p>The wardrobe collection follows six fictional cast members in two outfits and hairstyles. In the larger library, each of 144 SDXL source portraits is assigned one performer. Both stills can use the same source with different cropping and light. Different performers are sampled by InsightFace similarity between sources.</p>
+        <p>The residents update a support score using their memories, the pair’s visual similarity and the weight they give a source. Their responses are simulated.</p>
+      </details>
+    </section>
+  </div>
+  <p role="status" class="bottom-status" id="status"></p>
+</main></div><noscript>Enable JavaScript to play the case.</noscript></body></html>

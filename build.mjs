@@ -13,4 +13,6 @@ await Promise.all([
   writeFile(file('dist/index.html'), html),
   copyFile(file('styles.css'), file('dist/styles.css')),
   cp(file('images/'), file('dist/images/'), { recursive: true }),
+  ...['lab-ui', 'drama', 'advice'].map(dir =>
+    cp(file(dir + '/'), file('dist/' + dir + '/'), { recursive: true })),
 ]);
