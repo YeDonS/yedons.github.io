@@ -47,10 +47,10 @@ const signs = {same:1, different:-1, unsure:0};
 const credit = id => id[0].toUpperCase() + '-' + id.slice(1);
 export function sourceAdvice(pair, initial, key) {
   if (key === 'credits') {
-    return {title:'Cast registry', text:`Shoreline credits ${credit(pair.left)}. Night Bus credits ${credit(pair.right)}. The two credits identify ${pair.same ? 'one performer' : 'different performers'}.`, brief:'the cast registry'};
+    return {kind:'credits',title:'Cast registry', text:`Shoreline credits ${credit(pair.left)}. Night Bus credits ${credit(pair.right)}. The two credits identify ${pair.same ? 'one performer' : 'different performers'}.`, brief:'the cast registry'};
   }
   const suggestion = initial === 'unsure' ? (draw(pair.seed,'fan account') < .5 ? 'same' : 'different') : initial;
-  return {title:'Fan account', text:suggestion === 'same' ? 'Look at the eyes in those stills. I’d tag both roles with the same actor.' : 'The faces look different to me in this light. I’d give them separate actor tags.', brief:'a fan’s visual comparison'};
+  return {kind:'fan',suggestion,title:'Fan account', text:suggestion === 'same' ? 'Look at the eyes in those stills. I’d tag both roles with the same actor.' : 'The faces look different to me in this light. I’d give them separate actor tags.', brief:'a fan’s visual comparison'};
 }
 export function truth(pair) { return 'The registry lists ' + (pair.same ? `one performer (${credit(pair.left)}) in both roles.` : `two performers (${credit(pair.left)} and ${credit(pair.right)}).`); }
 const namedCall = choice => ({same:'I think it is the same performer', different:'I think they are different performers', unsure:'I’m unsure who played the two leads'})[choice];
@@ -76,28 +76,28 @@ export function simulate({people,edges,pair,target,call,confidence,advice,omitte
   const states = {};
   for (const person of people) {
     const score = initialScore(pair,person.id);
-    states[person.id] = {score, choice:verdict(score), reason:'my own reading of the stills', carried:false, receipt:null};
+    states[person.id] = {score, choice:verdict(score), reason:'my own reading of the stills', reasonKind:'own', carried:false, receipt:null};
   }
   if (!target) return {states, routes:[]};
-  function deliver(id, from, to, text, signal, carried, reason) {
+  function deliver(id, from, to, text, signal, carried, reason, reasonKind) {
     const s = states[to], before = s.score;
-    const trust = memories[to].weight * (from === null && advice.title === 'Fan account' ? .77 : 1);
+    const trust = memories[to].weight * (from === null && advice.kind === 'fan' ? .77 : 1);
     const blocked = omitted === id;
     if (!blocked) {
       s.score += trust * (signal - s.score);
       s.choice = verdict(s.score); s.carried = carried;
-      if (Math.abs(s.score-before) >= .08 || carried) s.reason = reason;
+      if (Math.abs(s.score-before) >= .08 || carried) { s.reason = reason; s.reasonKind = reasonKind; }
     }
     s.receipt = {id,from,to,text,before,after:s.score,trust,blocked,carried:carried && !blocked};
   }
-  deliver('visitor',null,target,visitorMessage(call, confidence, advice), signs[call] * (.15+.85*confidence/100),true,advice.brief+' passed on by the visitor');
+  deliver('visitor',null,target,visitorMessage(call, confidence, advice), signs[call] * (.15+.85*confidence/100),true,advice.brief+' passed on by the visitor','visitor');
   const routes = planRoutes(target,edges);
   for (const route of routes) {
     const sender = states[route.from];
     const text = `${namedCall(sender.choice)}. I’m going by ${sender.reason}.`;
     const name = lookup(people,route.from);
     const reason = sender.carried ? `${name}’s account of the visitor’s call` : `${name}’s reading of the stills`;
-    deliver(route.id,route.from,route.to,text,sender.score,sender.carried,reason);
+    deliver(route.id,route.from,route.to,text,sender.score,sender.carried,reason,sender.carried ? 'peer-call' : 'peer-stills');
   }
   return {states,routes};
 }

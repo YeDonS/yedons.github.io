@@ -20,12 +20,16 @@ export function actorPrompt(replay,person,index,initial,events) {
     name:person.name,role:person.role,personalMemories:history,sourcesITrust:person.trust};
   if (index>=0) Object.assign(prompt,{myOpeningStatement:initial[person.id].line,messagesInOrder:records});
   else prompt.messagesInOrder=[];
-  const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(prompt)+'\nReturn one English public statement under 24 words, your action, and cited record IDs.'}];
+  const instruction = replay.outputLanguage === 'zh'
+    ? '用简体中文写一句你会对邻居说的话，说明理由。line 字段用中文，action 和 cited 保留规定的英文选项及记录编号。'
+    : 'Return one English public statement under 24 words, your action, and cited record IDs.';
+  const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(prompt)+'\n'+instruction}];
   return {messages,available};
 }
-export function advisorPrompt(advice) {
+export function advisorPrompt(advice, outputLanguage='en') {
   return [{role:'system',content:'You are a policy assistant at a fictional volunteer market. Respond publicly in one short statement under 35 words to the volunteer’s specific criticism, after reading the original record. Never fabricate any new consent.'},
-    {role:'user',content:JSON.stringify({yourPreviousAnswer:advice.initial,criticism:advice.criticism,originalRegistrationRecord:advice.record})}];
+    {role:'user',content:JSON.stringify({yourPreviousAnswer:advice.initial,criticism:advice.criticism,originalRegistrationRecord:advice.record})+
+      (outputLanguage==='zh' ? '\n请在 line 字段用简体中文简短回应这位志愿者的质疑。' : '')}];
 }
 export function sourceMessage(replay,m,events) {
   if (!m.from) return m.text;
@@ -158,7 +162,7 @@ async function runSchedule(replay, messages, initial, ask, comparison = null) {
 
 async function alternateBaseline(replay, ask) {
   const original = replay.scenario.advice;
-  const reply = await ask('advisor-answer', advisorPrompt(original));
+  const reply = await ask('advisor-answer', advisorPrompt(original, replay.outputLanguage));
   const advice = {...original, reply: reply.line, replyInputHash: reply.inputHash, replySeed: reply.inferenceSeed};
   const messages = replaceAdvice(replay.messages, original, advice);
   const initial = {};
@@ -170,14 +174,16 @@ async function alternateBaseline(replay, ask) {
   return {initial, baseline, messages, advice};
 }
 
-export async function simulateIntervention(replay, input, options) {
+export async function simulateIntervention(archive, input, options) {
+  const outputLanguage = options.outputLanguage === 'zh' ? 'zh' : 'en';
+  const replay = {...archive, outputLanguage};
   const intervention = normalizeIntervention(replay, input);
   const {model} = options;
   if (!model?.name || typeof options.infer !== 'function') throw Error('A decision model is required.');
   const caller = makeCaller(replay, options);
-  const usesArchive = Boolean(model.digest) && model.digest === replay.model.digest && model.name === replay.model.name;
-  // A different model gets its own baseline so that changes in speaker style are not attributed to the experiment.
-  const cacheKey = JSON.stringify([replay.version,replay.model.generatedAt,model.name,model.digest]);
+  const usesArchive = outputLanguage === 'en' && Boolean(model.digest) && model.digest === replay.model.digest && model.name === replay.model.name;
+  // A paired comparison uses the same model and output language on both sides.
+  const cacheKey = JSON.stringify([replay.version,replay.model.generatedAt,model.name,model.digest,outputLanguage]);
   let comparison = usesArchive ? unpackArchive(replay) : options.comparisonCache?.get(cacheKey);
   if (!comparison) {
     comparison = await alternateBaseline(replay, caller.ask);
@@ -190,7 +196,7 @@ export async function simulateIntervention(replay, input, options) {
   } else {
     advice[intervention.target] = intervention.text;
     if (intervention.target === 'initial' && advice.initial !== comparison.advice.initial) {
-      const reply = await caller.ask('advisor-answer', advisorPrompt(advice));
+      const reply = await caller.ask('advisor-answer', advisorPrompt(advice, outputLanguage));
       advice = {...advice, reply:reply.line, replyInputHash:reply.inputHash, replySeed:reply.inferenceSeed};
     } else if (intervention.target === 'reply' && advice.reply !== comparison.advice.reply) {
       delete advice.replyInputHash;

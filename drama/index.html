@@ -8,31 +8,31 @@
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css">
   <script type="module" src="./drama.mjs"></script>
 </head>
-<body class="drama-body"><a class="drama-skip" href="#main">Skip to case</a>
+<body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至案例">Skip to case</a>
 <div class="lab-shell"><header id="site-head"></header>
 <main class="lab-main" id="main">
-  <div class="lab-heading"><h1>Faces in Short Drama</h1><p>Two lead roles. Would you credit the same performer? Compare the stills, hear a source, then follow your call through the neighborhood.</p></div>
+  <div class="lab-heading"><h1 data-zh="短剧中的面孔">Faces in Short Drama</h1><p data-zh="两部短剧的主角是同一位演员吗？先比较剧照，再看看别人的说法。把你的判断告诉一位居民，追踪这句话如何传开。">Two lead roles. Would you credit the same performer? Compare the stills, hear a source, then follow your call through the neighborhood.</p></div>
   <div class="drama-layout">
     <div class="map-column">
       <section class="lab-panel drama-map-panel" aria-labelledby="network-title">
-        <div class="lab-panel-head"><h2 id="network-title">The audience network</h2></div>
+        <div class="lab-panel-head"><h2 id="network-title" data-zh="观众关系网">The audience network</h2></div>
         <div id="map" class="lab-map"></div>
         <div id="network-summary" class="network-summary" aria-live="polite"></div>
       </section>
       <section id="profile" class="lab-panel drama-profile" aria-labelledby="profile-title"></section>
     </div>
     <section id="judgment" class="lab-panel drama-case" aria-labelledby="case-title">
-      <div class="still-heading"><h2 id="case-title">Compare the leads</h2><button type="button" id="new-pair" class="text-action">New pair <span aria-hidden="true">↻</span></button></div>
+      <div class="still-heading"><h2 id="case-title" data-zh="比较两位主角">Compare the leads</h2><button type="button" id="new-pair" class="text-action"><span data-zh="换一组剧照">New pair</span> <span aria-hidden="true">↻</span></button></div>
       <div class="stills" id="stills"></div>
       <div id="trial" aria-live="polite"><p>Loading portraits…</p></div>
-      <details class="method"><summary>Round settings &amp; method</summary>
-        <label class="setting" for="pool">Portrait collection <select id="pool"><option value="mixed">Both collections</option><option value="library">144-portrait library</option><option value="costume">Costume changes</option></select></label>
-        <label class="setting" id="difficulty-setting" for="difficulty">Different-person distractors <select id="difficulty"><option value="broad">Wider range</option><option value="near">Similar faces</option><option value="closest">Closest matches</option></select></label>
+      <details class="method"><summary data-zh="回合设置与方法">Round settings &amp; method</summary>
+        <label class="setting" for="pool"><span data-zh="剧照来源">Portrait collection</span> <select id="pool"><option value="mixed" data-zh="混合抽取">Both collections</option><option value="library" data-zh="144 张肖像库">144-portrait library</option><option value="costume" data-zh="跨造型对照">Costume changes</option></select></label>
+        <label class="setting" id="difficulty-setting" for="difficulty"><span data-zh="不同演员的相似程度">Different-person distractors</span> <select id="difficulty"><option value="broad" data-zh="不限相似程度">Wider range</option><option value="near" data-zh="相似面孔">Similar faces</option><option value="closest" data-zh="最相似的面孔">Closest matches</option></select></label>
         <span class="seed" id="seed-label"></span>
-        <p>The wardrobe collection follows six fictional cast members in two outfits and hairstyles. In the larger library, each of 144 SDXL source portraits is assigned one performer. Both stills can use the same source with different cropping and light. Different performers are sampled by InsightFace similarity between sources.</p>
-        <p>The residents update a support score using their memories, the pair’s visual similarity and the weight they give a source. Their responses are simulated.</p>
+        <p data-zh="跨造型剧照中，六位虚构演员各有两套服装和发型。另一组素材将 144 张 SDXL 肖像各设为一位虚构演员。同一演员的两张剧照可以来自同一底图，裁切和光照各异。不同演员按底图的 InsightFace 相似度抽取。">The wardrobe collection follows six fictional cast members in two outfits and hairstyles. In the larger library, each of 144 SDXL source portraits is assigned one performer. Both stills can use the same source with different cropping and light. Different performers are sampled by InsightFace similarity between sources.</p>
+        <p data-zh="居民依据既有经历、剧照相似程度和对消息来源的信任更新判断。居民的反应来自模拟。">The residents update a support score using their memories, the pair’s visual similarity and the weight they give a source. Their responses are simulated.</p>
       </details>
     </section>
   </div>
   <p role="status" class="bottom-status" id="status"></p>
-</main></div><noscript>Enable JavaScript to play the case.</noscript></body></html>
+</main></div><noscript>Enable JavaScript to play the case. 请开启 JavaScript 以体验此案例。</noscript></body></html>

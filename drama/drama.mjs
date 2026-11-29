@@ -1,9 +1,12 @@
-import {people, edges, mountNetwork, mountHeader} from '../lab-ui/network.mjs';
-import {choices, difficulties, memories, makePair, verdict, simulate, planRoutes, sourceAdvice, visitorMessage, truth} from './model.mjs';
+import {people, edges, mountNetwork, mountHeader, personRole} from '../lab-ui/network.mjs';
+import {choices, difficulties, makePair, verdict, simulate, planRoutes, sourceAdvice} from './model.mjs';
+
+import {lang, tr, onLanguageChange} from '../lab-ui/language.mjs';
+import {choiceText, showTitle, residentBackground, sourceTitle, sourceText, visitorText, truthText, residentQuote, reasonText, relayText} from './wording.mjs';
 
 const $ = id => document.getElementById(id);
 const byId = new Map(people.map(person => [person.id, person]));
-const name = id => byId.get(id)?.name || 'You';
+const name = id => byId.get(id)?.name || tr('You','你');
 const params = new URLSearchParams(location.search);
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const selected = (key, options, fallback) => options.includes(params.get(key)) ? params.get(key) : fallback;
@@ -26,10 +29,33 @@ let catalog, pair, full, alt, active, comparison, draftChoice = state.first, dra
 const updateHeader = mountHeader($('site-head'), {scenario:'drama',person:state.person});
 const graph = mountNetwork($('map'), {onSelect:id=>pickPerson(id),onEdge:edge=>pickPerson(edge.to)});
 
-function setStatus(message) { $('status').textContent=message; }
+let notice = null, loadFailed = false;
+const staticText = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
+function translatePage() {
+  document.title = tr('Faces in Short Drama · Jun Lu','短剧中的面孔 · Jun Lu');
+  document.querySelector('meta[name="description"]').content=tr('Judge a pair of fictional performers, ask for evidence, and follow your call through a neighborhood.','比较虚构演员的剧照，核对消息来源，追踪居民如何转述你的判断。');
+  for (const [el,en] of staticText) el.textContent=tr(en,el.dataset.zh);
+  if (!pair) {
+    if (loadFailed) {
+      $('trial').innerHTML=`<p>${tr('The round could not load.','这一轮未能加载。')} <button class="text-action" id="retry">${tr('Reload the case','重新加载')}</button></p>`;
+      $('retry').onclick=()=>location.reload();
+    } else $('trial').textContent=tr('Loading portraits…','正在加载剧照…');
+  }
+}
+function displayStatus() {
+  const area=$('status');
+  if (notice?.key==='share-input') {
+    const input=document.createElement('input'); input.readOnly=true; input.value=location.href;
+    input.setAttribute('aria-label',tr('Shareable round link','本轮分享链接')); area.replaceChildren(input); return;
+  }
+  const messages={ready:tr('New round ready.','新一轮已就绪。'),sent:tr(`Your message reached ${name(notice?.person)}.`,`你的消息已传给 ${name(notice?.person)}。`),copied:tr('Round link copied.','已复制本轮链接。')};
+  area.textContent=messages[notice?.key] || '';
+}
+function setStatus(key,person) { notice={key,person}; displayStatus(); }
 function saveUrl() {
   const url = new URL(location.href);
   url.search='';
+  url.searchParams.set('lang',lang());
   for (const key of ['seed','level','pool','person']) url.searchParams.set(key,state[key]);
   if (state.first) for (const key of ['first','c1','source']) url.searchParams.set(key,state[key]);
   if (state.final) for (const key of ['final','c2']) url.searchParams.set(key,state[key]);
@@ -38,21 +64,25 @@ function saveUrl() {
   history.replaceState(null,'',url); updateHeader(state.person);
 }
 function shot(id,idx) {
-  const title = idx ? 'Night Bus' : 'Shoreline';
+  const title = showTitle(idx);
+  const alt=tr(`Fictional lead in ${title}`,`《${title}》的虚构主演`);
   if (pair.costume) {
     const cell = idx ? pair.other : pair.first;
     const path = idx ? '../images/drama-restyled.webp' : '../images/drama-cast.webp';
-    return `<figure><div class="wardrobe-frame" role="img" aria-label="Fictional lead in ${title}" style="background-image:url('${path}');background-position:${(cell%3)*50}% ${Math.floor(cell/3)*100}%"></div><figcaption>${title}</figcaption></figure>`;
+    return `<figure><div class="wardrobe-frame" role="img" aria-label="${alt}" style="background-image:url('${path}');background-position:${(cell%3)*50}% ${Math.floor(cell/3)*100}%"></div><figcaption>${title}</figcaption></figure>`;
   }
   const grades = idx ? ['saturate(.73) contrast(.94) brightness(1.06)','sepia(.13) brightness(.96)','saturate(.86) brightness(.93)'] : ['none','sepia(.09)','saturate(.9)'];
-  return `<figure><div class="still-frame"><img alt="Fictional lead in ${title}" src="./portraits/${id}.webp" style="--zoom:${idx ? 1.15 : 1};--position:${idx ? '50% 53%' : '50% 40%'};--grade:${grades[pair.grades[idx]]}"></div><figcaption>${title}</figcaption></figure>`;
+  return `<figure><div class="still-frame"><img alt="${alt}" src="./portraits/${id}.webp" style="--zoom:${idx ? 1.15 : 1};--position:${idx ? '50% 53%' : '50% 40%'};--grade:${grades[pair.grades[idx]]}"></div><figcaption>${title}</figcaption></figure>`;
 }
 function renderPair() {
   pair=makePair(catalog,state.seed,state.level,state.pool);
+  updateStills();
+}
+function updateStills() {
   $('stills').innerHTML=shot(pair.left,0)+shot(pair.right,1);
   $('difficulty').value=state.level; $('pool').value=state.pool;
   $('difficulty').disabled=state.pool==='costume';
-  $('seed-label').textContent=`Round ${state.seed} · ${pair.costume ? 'Wardrobe pair' : 'Portrait library'}`;
+  $('seed-label').textContent=`${tr('Round','回合')} ${state.seed} · ${pair.costume ? tr('Wardrobe pair','跨造型剧照') : tr('Portrait library','肖像库')}`;
 }
 function advice() { return sourceAdvice(pair,state.first,state.source); }
 function calculate() {
@@ -67,7 +97,10 @@ function delta(id) {
   if (before.carried!==now.carried || before.receipt?.text!==now.receipt?.text || before.receipt?.blocked!==now.receipt?.blocked) return 'heard';
   return 'unchanged';
 }
-const labels={decision:'Changed decision',reason:'Changed reason',heard:'Different message history',unchanged:'No change'};
+function outcomeLabel(key) {
+  const labels={decision:['Changed decision','决定改变'],reason:['Changed reason','理由改变'],heard:['Different message history','收到的信息不同'],unchanged:['No change','没有变化']};
+  return tr(...labels[key]);
+}
 function pickPerson(id) {
   if (!pair || !byId.has(id)) return;
   state.person=id; saveUrl(); paint();
@@ -77,67 +110,80 @@ function withdraw(id) { state.omit = state.omit===id ? null : id; saveUrl(); pai
 function graphView() {
   const nodes=Object.fromEntries(people.map(({id})=>{
     const current=active.states[id];
-    if (!state.first) return [id,{kind:'unchanged',label:'Audience member'}];
-    return [id,{kind:state.to ? delta(id) : current.choice,label:`${choices[current.choice]}${state.to ? ', '+labels[delta(id)] : ''}`}];
+    if (!state.first) return [id,{kind:'unchanged',label:tr('Audience member','观众')}];
+    return [id,{kind:state.to ? delta(id) : current.choice,label:`${choiceText(current.choice)}${state.to ? tr(', ','，')+outcomeLabel(delta(id)) : ''}`}];
   }));
   const routes=active.routes.map(e=>{
     const event=active.states[e.to].receipt;
-    return {...e,kind:event.blocked ? 'withheld' : event.carried ? 'active' : 'unchanged',label:`${name(e.from)} to ${name(e.to)}, round ${e.round}${event.blocked ? ', message withdrawn' : ''}`};
+    return {...e,kind:event.blocked ? 'withheld' : event.carried ? 'active' : 'unchanged',label:tr(`${name(e.from)} to ${name(e.to)}, round ${e.round}${event.blocked ? ', message withdrawn' : ''}`,`第 ${e.round} 轮，${name(e.from)} 传给 ${name(e.to)}${event.blocked ? '，这条消息已撤回' : ''}`)};
   });
   graph.update({selected:state.person,nodes,edges:routes});
   const summary=$('network-summary');
-  if (!state.to) { summary.innerHTML=`<span>Eight residents · Select a person to see their ${state.first ? 'first impression' : 'viewing history'}.</span><a href="#profile">Inspect ${name(state.person)}</a>`; return; }
+  const inspect=`<a href="#profile">${tr(`Inspect ${name(state.person)}`,`查看 ${name(state.person)}`)}</a>`;
+  if (!state.to) {
+    const hint=state.first ? tr('Eight residents · Select a person to see their first impression.','八位居民，点选一人查看第一印象。') : tr('Eight residents · Select a person to see their viewing history.','八位居民，点选一人查看观剧经历。');
+    summary.innerHTML=`<span>${hint}</span>${inspect}`; return;
+  }
   const decisions=people.filter(p=>delta(p.id)==='decision').length;
   const heard=people.filter(p=>active.states[p.id].carried).length;
-  const removed=state.omit ? 'After withdrawal' : 'After your message';
-  const relative=state.omit ? 'compared with the full conversation' : 'compared with withholding your message';
-  summary.innerHTML=`<span><strong>${removed}</strong> · ${heard} heard your call · ${decisions} changed decision${decisions===1 ? '' : 's'} ${relative}.</span><a href="#profile">Inspect ${name(state.person)}</a>`;
+  const removed=state.omit ? tr('After withdrawal','撤回后') : tr('After your message','你的判断传出后');
+  const relative=state.omit ? tr('compared with the full conversation','与完整对话相比') : tr('compared with withholding your message','与未转述你的消息相比');
+  const counts=tr(`${heard} heard your call · ${decisions} changed decision${decisions===1 ? '' : 's'} ${relative}.`,`${heard} 人听到了你的判断。${relative}，${decisions} 人改变了决定。`);
+  summary.innerHTML=`<span><strong>${removed}</strong> · ${counts}</span>${inspect}`;
 }
 function personView() {
-  const id=state.person, person=byId.get(id), now=active.states[id], mem=memories[id];
-  const heading=`<div class="profile-heading"><h2 tabindex="-1" id="profile-title">${person.name}</h2><span class="quiet">${person.role}</span></div>`;
-  const background=`<p>${mem.memory}</p><p class="quiet">${person.name} ${mem.trust}.</p>`;
+  const id=state.person, person=byId.get(id), now=active.states[id];
+  const heading=`<div class="profile-heading"><h2 tabindex="-1" id="profile-title">${person.name}</h2><span class="quiet">${personRole(person)}</span></div>`;
+  const [memory,trust]=residentBackground(person);
+  const background=`<p>${memory}</p><p class="quiet">${trust}</p>`;
   const peer=now.receipt;
   const forwarded=active.routes.filter(e=>e.from===id && !active.states[e.to].receipt.blocked).map(e=>name(e.to));
   let content='';
   if (!state.to) {
-    const impression=state.first ? `<div class="decision-row"><div><span>First impression</span><strong>${choices[now.choice]}</strong></div></div>` : '';
+    const impression=state.first ? `<div class="decision-row"><div><span>${tr('First impression','第一印象')}</span><strong>${choiceText(now.choice)}</strong></div></div>` : '';
     content=impression+background;
   } else {
     const one=full.states[id], two=alt.states[id];
-    const secondary=state.omit && state.omit!=='visitor' ? 'Without selected relay' : 'Without your message';
-    content=`<div class="decision-row"><div><span>Full conversation</span><strong>${choices[one.choice]}</strong></div><div><span>${secondary}</span><strong>${choices[two.choice]}</strong></div></div>`;
-    content+=`<p>“${{same:'I would credit one performer', different:'I would credit two different performers',unsure:'I would leave the identity open'}[now.choice]}. I’m going by ${now.reason}.”</p>`;
+    const secondary=state.omit && state.omit!=='visitor' ? tr('Without selected relay','撤回所选转述') : tr('Without your message','没有你的消息');
+    content=`<div class="decision-row"><div><span>${tr('Full conversation','完整对话')}</span><strong>${choiceText(one.choice)}</strong></div><div><span>${secondary}</span><strong>${choiceText(two.choice)}</strong></div></div>`;
+    content+=`<p>“${residentQuote(now,reasonText(now,state.source,name(peer?.from)))}”</p>`;
     if (peer) {
-      const label = peer.blocked ? 'Withdrawn' : 'Received';
-      const action = peer.blocked ? 'Restore this message' : 'Withdraw this message';
-      content+=`<ul class="message-list"><li><strong>${label} from ${name(peer.from)}</strong><p>“${peer.text}”</p><p class="quiet">${choices[verdict(peer.before)]} → ${choices[verdict(peer.after)]}. ${peer.blocked ? 'The replay skipped this delivery.' : `Source weight ${Math.round(peer.trust*100)}%.`}</p><button class="text-action" type="button" data-omit="${peer.id}">${action}</button></li></ul>`;
-    } else { content+='<p class="quiet">No message was scheduled to reach this resident in three rounds.</p>'; }
-    if (forwarded.length) content+=`<p class="quiet">Spoke to ${forwarded.join(', ')} in the next round.</p>`;
-    content+=`<details><summary>Experience and trust</summary>${background}</details>`;
+      const sender=name(peer.from);
+      const label=peer.blocked ? tr(`Withdrawn from ${sender}`,`已撤回来自${sender==='你' ? '' : ' '}${sender}的消息`) : tr(`Received from ${sender}`,`收到${sender==='你' ? '' : ' '}${sender}的消息`);
+      const action=peer.blocked ? tr('Restore this message','恢复这条消息') : tr('Withdraw this message','撤回这条消息');
+      const weight=Math.round(peer.trust*100);
+      const note=peer.blocked ? tr('The replay skipped this delivery.','重跑时跳过了这条消息。') : tr(`Source weight ${weight}%.`,`此来源的权重为 ${weight}%。`);
+      content+=`<ul class="message-list"><li><strong>${label}</strong><p>“${relayText(peer,active,state,advice(),name)}”</p><p class="quiet">${choiceText(verdict(peer.before))} → ${choiceText(verdict(peer.after))}${tr('. ','。')}${note}</p><button class="text-action" type="button" data-omit="${peer.id}">${action}</button></li></ul>`;
+    } else { content+=`<p class="quiet">${tr('No message was scheduled to reach this resident in three rounds.','这三轮中没有消息发给这位居民。')}</p>`; }
+    if (forwarded.length) content+=`<p class="quiet">${tr(`Spoke to ${forwarded.join(', ')} in the next round.`,`下一轮转述给 ${forwarded.join('、')}。`)}</p>`;
+    content+=`<details><summary>${tr('Experience and trust','经历与信任')}</summary>${background}</details>`;
   }
   $('profile').innerHTML=heading+content;
 }
 function action(label, id, primary=false) { return `<button type="button" id="${id}" class="lab-button${primary ? ' primary' : ''}">${label}</button>`; }
 function choiceForm() {
-  const buttons=Object.entries(choices).map(([k,v])=>`<button type="button" data-choice="${k}" aria-pressed="${draftChoice===k}">${v}</button>`).join('');
-  return `<div class="choice-set" role="group" aria-label="Your judgment">${buttons}</div><div class="confidence-control"><label for="confidence">Confidence</label><output for="confidence" id="confidence-value">${draftConfidence}/100</output><input type="range" min="0" max="100" value="${draftConfidence}" id="confidence"></div>`;
+  const buttons=Object.keys(choices).map(k=>`<button type="button" data-choice="${k}" aria-pressed="${draftChoice===k}">${choiceText(k)}</button>`).join('');
+  return `<div class="choice-set" role="group" aria-label="${tr('Your judgment','你的判断')}">${buttons}</div><div class="confidence-control"><label for="confidence">${tr('Confidence','把握程度')}</label><output for="confidence" id="confidence-value">${draftConfidence}/100</output><input type="range" min="0" max="100" value="${draftConfidence}" id="confidence"></div>`;
 }
 function trialView() {
   const el=$('trial');
   if (!state.first) {
-    el.innerHTML=`<h3>Your first impression</h3>${choiceForm()}${action('Check a source','next',true)}`;
+    el.innerHTML=`<h3>${tr('Your first impression','你的第一印象')}</h3>${choiceForm()}${action(tr('Check a source','查看消息来源'),'next',true)}`;
   } else if (!state.final) {
     const msg=advice();
-    el.innerHTML=`<label class="case-row">Read a source <select id="source"><option value="fan">Fan account</option><option value="credits">Cast registry</option></select></label><blockquote class="source-quote"><p>“${msg.text}”</p><cite>${msg.title}</cite></blockquote><h3>What would you tell a friend?</h3><p class="quiet">Your first call was ${choices[state.first].toLowerCase()} (${state.c1}/100).</p>${choiceForm()}${action('Keep this judgment','next',true)}`;
+    const first=tr(`Your first call was ${choices[state.first].toLowerCase()} (${state.c1}/100).`,`你的初判是「${choiceText(state.first)}」，把握为 ${state.c1}/100。`);
+    el.innerHTML=`<label class="case-row">${tr('Read a source','选择消息来源')} <select id="source"><option value="fan">${sourceTitle('fan')}</option><option value="credits">${sourceTitle('credits')}</option></select></label><blockquote class="source-quote"><p>“${sourceText(pair,msg)}”</p><cite>${sourceTitle(msg.kind)}</cite></blockquote><h3>${tr('What would you tell a friend?','现在，你会怎么告诉朋友？')}</h3><p class="quiet">${first}</p>${choiceForm()}${action(tr('Keep this judgment','确认这次判断'),'next',true)}`;
     $('source').value=state.source;
   } else if (!state.to) {
-    el.innerHTML=`<h3>Pass your call to a resident</h3><p>“${visitorMessage(state.final,state.c2,advice())}”</p><label class="case-row">Recipient <select id="recipient">${people.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></label>${action('Send to '+name(state.person),'send',true)}<p class="quiet">You can also choose a person on the map.</p>`;
+    const call=visitorText(state.final,state.c2,advice());
+    el.innerHTML=`<h3>${tr('Pass your call to a resident','把你的判断告诉一位居民')}</h3><p>“${call}”</p><label class="case-row">${tr('Recipient','收件人')} <select id="recipient">${people.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></label>${action(tr('Send to '+name(state.person),'发给 '+name(state.person)),'send',true)}<p class="quiet">${tr('You can also choose a person on the map.','也可以直接点选关系网上的人。')}</p>`;
     $('recipient').value=state.person;
   } else {
-    const status=state.omit ? 'Replaying with one message withdrawn' : 'Your call is in the network';
-    const restore=state.omit ? 'Restore full conversation' : 'Withdraw my message';
-    el.innerHTML=`<h3>${status}</h3><p>${truth(pair)}</p><p class="quiet">Your call: ${choices[state.first]} (${state.c1}/100) → ${choices[state.final]} (${state.c2}/100). Sent to ${name(state.to)} after reading the ${advice().title.toLowerCase()}.</p><div class="case-row">${action(restore,'toggle',true)}${action('Copy round link','share')}</div><button type="button" class="text-action" id="export">Download this run</button>`;
+    const status=state.omit ? tr('Replaying with one message withdrawn','已撤回一条消息，重新推演') : tr('Your call is in the network','你的判断已在关系网中传开');
+    const restore=state.omit ? tr('Restore full conversation','恢复完整对话') : tr('Withdraw my message','撤回我的消息');
+    const decision=`${choiceText(state.first)} (${state.c1}/100) → ${choiceText(state.final)} (${state.c2}/100)`;
+    const summary=tr(`Your call: ${decision}. Sent to ${name(state.to)} after reading the ${sourceTitle(state.source).toLowerCase()}.`,`你的两次判断为 ${decision}。听取「${sourceTitle(state.source)}」的说法后，你把它传给了 ${name(state.to)}。`);
+    el.innerHTML=`<h3>${status}</h3><p>${truthText(pair)}</p><p class="quiet">${summary}</p><div class="case-row">${action(restore,'toggle',true)}${action(tr('Copy round link','复制本轮链接'),'share')}</div><button type="button" class="text-action" id="export">${tr('Download this run','下载本轮记录')}</button>`;
   }
   if ($('next')) $('next').disabled=!draftChoice;
 }
@@ -151,7 +197,17 @@ function restart(renew) {
     }
   }
   Object.assign(state,{first:null,final:null,c1:65,c2:65,to:null,omit:null}); draftChoice=null; draftConfidence=65;
-  renderPair(); saveUrl(); paint(); setStatus('New round ready.');
+  renderPair(); saveUrl(); paint(); setStatus('ready');
+}
+function exportRun(run) {
+  if (lang()==='en') return run;
+  const states=Object.fromEntries(Object.entries(run.states).map(([id,resident])=>{
+    const incoming=resident.receipt;
+    const receipt=incoming ? {...incoming,text:relayText(incoming,run,state,advice(),name)} : null;
+    const reason=reasonText(resident,state.source,name(incoming?.from));
+    return [id,{...resident,reason,choiceLabel:choiceText(resident.choice),receipt}];
+  }));
+  return {...run,states};
 }
 $('trial').addEventListener('click',async e=>{
   const button=e.target.closest('button'); if(!button || !pair) return;
@@ -165,16 +221,17 @@ $('trial').addEventListener('click',async e=>{
     else {state.final=draftChoice;state.c2=draftConfidence;}
     saveUrl(); paint(); $('trial').querySelector('select,button')?.focus({preventScroll:true});
   } else if (button.id==='send') {
-    state.to=state.person; saveUrl(); paint(); setStatus(`Your message reached ${name(state.to)}.`);
+    state.to=state.person; saveUrl(); paint(); setStatus('sent',state.to);
     if (matchMedia('(max-width:800px)').matches) $('map').scrollIntoView({block:'start'});
   } else if (button.id==='toggle') {withdraw(state.omit ? state.omit : 'visitor');}
   else if (button.id==='share') {
-    try { await navigator.clipboard.writeText(location.href); setStatus('Round link copied.'); }
-    catch { const input=document.createElement('input'); input.readOnly=true; input.value=location.href; input.setAttribute('aria-label','Shareable round link'); $('status').replaceChildren(input); input.select(); }
+    try { await navigator.clipboard.writeText(location.href); setStatus('copied'); }
+    catch { setStatus('share-input'); $('status').querySelector('input').select(); }
   } else if (button.id==='export') {
-    const file={schema:'short-drama/1',url:location.href,case:state,portraits:{first:pair.left,second:pair.right,wardrobe:!!pair.costume},source:advice(),withMessage:full,withoutMessage:alt};
+    const msg=advice();
+    const file={schema:'short-drama/1',language:lang(),url:location.href,case:state,portraits:{first:pair.left,second:pair.right,wardrobe:!!pair.costume},source:{...msg,title:sourceTitle(msg.kind),text:sourceText(pair,msg),brief:tr(msg.brief,sourceTitle(msg.kind))},withMessage:exportRun(full),withoutMessage:exportRun(alt)};
     const url=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));
-    const link=document.createElement('a'); link.href=url;link.download=`short-drama-${state.seed}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    const link=document.createElement('a'); link.href=url;link.download=tr(`short-drama-${state.seed}.json`,`短剧判断-${state.seed}.json`);link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
   }
 });
 $('trial').addEventListener('input',e=>{if(e.target.id==='confidence'){draftConfidence=Number(e.target.value);$('confidence-value').value=draftConfidence+'/100';}});
@@ -183,7 +240,17 @@ $('profile').addEventListener('click',e=>{const b=e.target.closest('[data-omit]'
 $('difficulty').addEventListener('change',e=>{if(!pair)return;state.level=e.target.value;restart(false);});
 $('pool').addEventListener('change',e=>{if(!pair)return;state.pool=e.target.value;restart(false);});
 $('new-pair').addEventListener('click',()=>{if(pair)restart(true);});
+translatePage();
+onLanguageChange(()=>{
+  const experienceOpen=$('profile').querySelector('details')?.open;
+  translatePage();
+  if (pair) {
+    saveUrl(); updateStills(); graphView(); personView(); trialView();
+    if (experienceOpen) $('profile').querySelector('details').open=true;
+  }
+  displayStatus();
+});
 try {
   const response=await fetch('./portraits.json',{cache:'no-cache'}); if(!response.ok)throw new Error();
   catalog=await response.json(); renderPair();saveUrl();paint();
-} catch { $('trial').innerHTML='<p>The round could not load. <button class="text-action" id="retry">Reload the case</button></p>'; $('retry').onclick=()=>location.reload(); }
+} catch { loadFailed=true; translatePage(); }

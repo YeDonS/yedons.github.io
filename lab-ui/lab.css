@@ -32,10 +32,16 @@ a { color: var(--teal); text-underline-offset: .22em; }
 .lab-project-link[aria-current='page'] { color: var(--teal); }
 .lab-project-link[aria-current='page']::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; border-bottom: 2px solid currentColor; }
 .lab-brand:hover, .lab-project-link:hover { color: var(--teal); }
+.lab-head-inner .lab-navigation { margin-inline-start: auto; }
+.lab-languages { align-self: center; display: inline-flex; padding: .13rem; border: 1px solid #c6d1c9; border-radius: .52rem; background: #f1f4ee; }
+.lab-language { min-height: 2.05rem; padding: .26rem .55rem; border: 1px solid transparent; border-radius: .35rem; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 590; line-height: 1.2; white-space: nowrap; }
+.lab-language[aria-pressed='true'] { border-color: #c8d4cb; background: #fff; color: #12483e; }
+.lab-language:hover { color: var(--teal); }
 .lab-main { padding-block-end: clamp(2.5rem, 5vw, 5rem); }
 .lab-heading { margin-block: clamp(1.8rem, 4.5vw, 4rem) clamp(1.3rem, 2.3vw, 2rem); }
 .lab-heading h1 { margin: 0; color: var(--ink); font-family: var(--lab-serif); font-size: clamp(2.25rem, 4.5vw, 4.4rem); font-weight: 500; letter-spacing: -.055em; line-height: 1.04; text-wrap: balance; }
 .lab-heading p { margin: .8rem 0 0; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.55; text-wrap: pretty; }
+:lang(zh) .lab-heading h1 { font-family: 'Hedvig Letters Serif', 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif; letter-spacing: -.025em; line-height: 1.16; }
 .lab-split { display: grid; grid-template-columns: minmax(0, 1.44fr) minmax(16rem, 1fr); align-items: start; gap: clamp(1rem, 2.8vw, 2.7rem); }
 .lab-panel { min-width: 0; }
 .lab-panel-head { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
@@ -127,10 +133,14 @@ a { color: var(--teal); text-underline-offset: .22em; }
   .lab-split { grid-template-columns: minmax(0,1fr); }
   .net-stage { height: clamp(16.5rem, 53vw, 21rem); }
 }
+@media (max-width: 36rem) {
+  .lab-head-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: 'brand language' 'nav nav'; gap: .05rem .65rem; padding-top: .25rem; }
+  .lab-brand { grid-area: brand; min-height: 2.6rem; display: inline-flex; align-items: center; justify-self: start; }
+  .lab-languages { grid-area: language; justify-self: end; }
+  .lab-head-inner .lab-navigation { grid-area: nav; margin-inline-start: 0; gap: 1.25rem; min-height: 2.35rem; }
+  .lab-project-link { font-size: .875rem; }
+}
 @media (max-width: 30rem) {
-  .lab-head-inner { min-height: 3.25rem; gap: .65rem; }
-  .lab-navigation { gap: .8rem; }
-  .lab-project-link { font-size: .835rem; }
   .net-person { font-size: .82rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; } }

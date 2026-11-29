@@ -1,3 +1,5 @@
+import {lang, tr, setLanguage, onLanguageChange, withLanguage} from './language.mjs';
+
 // The two studies use these same fictional residents, coordinates and directed contacts.
 export const people = [
   {id:'p1', name:'Avery', role:'Shift coordinator', x:.43, y:.42},
@@ -14,10 +16,19 @@ export const edges = [
   {from:'p3', to:'p7'}, {from:'p5', to:'p8'}, {from:'p6', to:'p4'}, {from:'p7', to:'p2'},
 ];
 const byId = new Map(people.map(person => [person.id, person]));
+const roles = {
+  p1:'排班协调员', p2:'志愿者事务代表', p3:'集市运营负责人', p4:'社区简报编辑',
+  p5:'摊位组长', p6:'接待台负责人', p7:'返场志愿者', p8:'替班协调员',
+};
+export function personRole(person) {
+  return tr(person.role, roles[person.id] || person.role);
+}
 const outcomes = {
-  decision:'Decision changed', reason:'Reason changed', wording:'Statement changed',
-  evidence:'Cited sources changed', heard:'Different message history', unchanged:'Unchanged',
-  active:'Active', same:'Same performer', different:'Different performers', unsure:'Undecided',
+  decision:['Decision changed','决定改变'], reason:['Reason changed','理由改变'],
+  wording:['Statement changed','表述改变'], evidence:['Cited sources changed','引用来源改变'],
+  heard:['Different message history','收到的消息不同'], unchanged:['Unchanged','没有变化'],
+  active:['Active','当前'], same:['Same performer','同一位演员'],
+  different:['Different performers','不同演员'], unsure:['Undecided','尚未确定'],
 };
 
 function html(tag, className, text) {
@@ -36,28 +47,47 @@ export function mountHeader(container, {scenario, person} = {}) {
   const inner = html('div','lab-head-inner');
   const brand = html('a','lab-brand','Jun Lu');
   brand.href = '/';
-  brand.setAttribute('aria-label','Jun Lu, academic homepage');
   const nav = html('nav','lab-navigation');
-  nav.setAttribute('aria-label','Projects');
-  const links = [['drama','Faces in Short Drama'],['advice','AI Advice and Trust']].map(([id, title]) => {
-    const link = html('a','lab-project-link',title);
+  const links = [['drama','Faces in Short Drama','短剧中的面孔'],['advice','AI Advice and Trust','AI 建议与信任']].map(([id, en, zh]) => {
+    const link = html('a','lab-project-link');
     if (scenario === id) link.setAttribute('aria-current','page');
     nav.append(link);
-    return {id, link};
+    return {id, en, zh, link};
   });
-  inner.append(brand, nav);
+  const switcher = html('div','lab-languages');
+  switcher.setAttribute('role','group');
+  const options = [['en','English'],['zh','中文']].map(([value,name]) => {
+    const button = html('button','lab-language',name);
+    button.type = 'button';
+    button.lang = value === 'en' ? 'en' : 'zh-CN';
+    button.addEventListener('click',() => setLanguage(value));
+    switcher.append(button);
+    return {value,button};
+  });
+  inner.append(brand, nav, switcher);
   container.classList.add('lab-head');
   container.replaceChildren(inner);
   function updateSelected(id) {
+    person = id;
     for (const {id: destination,link} of links) {
       // Keep all trial parameters when navigating to the current project.
       const url = new URL(destination === scenario ? location.href : `/${destination}/`, location.origin);
       if (byId.has(id)) url.searchParams.set('person',id);
       else url.searchParams.delete('person');
-      link.href = url.pathname + url.search + url.hash;
+      const target = withLanguage(url);
+      link.href = target.pathname + target.search + target.hash;
     }
   }
-  updateSelected(person);
+  function translateHeader() {
+    brand.setAttribute('aria-label',tr('Jun Lu, academic homepage','Jun Lu 学术主页'));
+    nav.setAttribute('aria-label',tr('Projects','研究项目'));
+    switcher.setAttribute('aria-label',tr('Language','语言'));
+    for (const {link,en,zh} of links) link.textContent = tr(en,zh);
+    for (const {value,button} of options) button.setAttribute('aria-pressed',String(lang() === value));
+    updateSelected(person);
+  }
+  onLanguageChange(translateHeader);
+  translateHeader();
   return updateSelected;
 }
 
@@ -107,8 +137,7 @@ function edgeShape(edge, width, height) {
 export function mountNetwork(container, {onSelect, onEdge} = {}) {
   const stage = html('div','net-stage');
   stage.setAttribute('role','group');
-  stage.setAttribute('aria-label','Relationship map. Select a resident; use arrow keys to move between residents.');
-  const wires = svg('svg',{class:'net-wires',role:'group','aria-label':'Message routes'});
+  const wires = svg('svg',{class:'net-wires',role:'group'});
   const buttons = new Map(people.map(person => [person.id,makePerson(person)]));
   const legend = html('div','net-legend');
   const fixedEdges = edges.map(contact => {
@@ -160,7 +189,12 @@ export function mountNetwork(container, {onSelect, onEdge} = {}) {
   stage.addEventListener('click',click);
   stage.addEventListener('keydown',keydown);
 
-  function update({selected, nodes = {}, edges: deliveries = []} = {}) {
+  let current = {selected:people[0].id};
+  function update(state = current) {
+    current = state;
+    const {selected, nodes = {}, edges: deliveries = []} = state;
+    stage.setAttribute('aria-label',tr('Relationship map. Select a resident. Use the arrow keys to move between residents.','人物关系图。可选择任一位居民，也可用方向键切换。'));
+    wires.setAttribute('aria-label',tr('Message routes','消息传递路径'));
     const categories = new Set();
     for (const person of people) {
       const button = buttons.get(person.id), state = nodes[person.id] || {};
@@ -168,8 +202,9 @@ export function mountNetwork(container, {onSelect, onEdge} = {}) {
       button.dataset.kind = kind;
       button.tabIndex = person.id === (selected || people[0].id) ? 0 : -1;
       button.setAttribute('aria-pressed',String(person.id === selected));
-      button.setAttribute('aria-label',[person.name,state.label || outcomes[kind]].filter(Boolean).join(', '));
-      button.title = [person.name, state.label].filter(Boolean).join(' · ');
+      const description = state.label || tr(...outcomes[kind]);
+      button.setAttribute('aria-label',[person.name,description].join(tr(', ','，')));
+      button.title = [person.name,description].join(' · ');
       if (state.kind && kind !== 'unchanged') categories.add(kind);
     }
     for (const entry of fixedEdges) {
@@ -178,7 +213,8 @@ export function mountNetwork(container, {onSelect, onEdge} = {}) {
         (d.from === contact.from && d.to === contact.to) || (d.from === contact.to && d.to === contact.from)
       );
       entry.detail = detail;
-      const description = detail?.label || `${byId.get(contact.from).name} to ${byId.get(contact.to).name}`;
+      const fromName = byId.get(contact.from).name, toName = byId.get(contact.to).name;
+      const description = detail?.label || tr(`${fromName} to ${toName}`,`${fromName} 传给 ${toName}`);
       title.textContent = description;
       group.dataset.kind = detail?.kind || 'unchanged';
       if (detail && onEdge) {
@@ -188,15 +224,17 @@ export function mountNetwork(container, {onSelect, onEdge} = {}) {
       }
     }
     legend.replaceChildren(...[...categories].map(kind => {
-      const item = html('span','net-key',outcomes[kind]);item.dataset.kind = kind;return item;
+      const item = html('span','net-key',tr(...outcomes[kind]));item.dataset.kind = kind;return item;
     }));
     legend.hidden = !categories.size;
     resize();
   }
-  update({selected:people[0].id});
+  const unsubscribe = onLanguageChange(() => update());
+  update();
   resize();
   return {update,destroy() {
     observer.disconnect();
+    unsubscribe?.();
     stage.removeEventListener('click',click); stage.removeEventListener('keydown',keydown);
     container.replaceChildren();
   }};

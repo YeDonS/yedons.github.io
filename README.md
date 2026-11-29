@@ -8,4 +8,6 @@ For manuscripts under review, the homepage displays the title, confirmed authors
 
 [Faces in Short Drama](https://yedons.github.io/drama/) and [AI Advice and Trust](https://yedons.github.io/advice/) share the residents and relationship map in `lab-ui/`. The advice study reads existing replay links and stores new shared replays and opt-in results through its study service.
 
+Both studies support `?lang=en` and `?lang=zh`. The language switch remembers the visitor’s preference and keeps replay state intact. When adding recorded dialogue, put its Simplified Chinese display translation in `advice/recorded-text.mjs` and keep the original in the replay.
+
 To preview the site locally, run `node build.mjs` followed by `python3 -m http.server --bind 127.0.0.1 --directory dist 8000`. Open `http://127.0.0.1:8000/`. The public site is the permitted origin for online sharing and data submission.

@@ -1,4 +1,5 @@
 import {normalizeIntervention, simulateIntervention} from './intervention.mjs';
+import {lang} from '../lab-ui/language.mjs';
 
 const runtimeUrl = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js';
 const revisions = {
@@ -26,6 +27,7 @@ async function loadEngine() {
 }
 
 export async function runBrowserIntervention(replay, input, {onProgress, signal} = {}) {
+  const outputLanguage = lang();
   const intervention = normalizeIntervention(replay, input);
   if (busy) throw new Error('A model run is already in progress in this tab.');
   signal?.throwIfAborted();
@@ -51,7 +53,7 @@ export async function runBrowserIntervention(replay, input, {onProgress, signal}
       catch { throw new Error('The browser model returned an incomplete statement. Please retry.'); }
     }
     return await simulateIntervention(replay, intervention, {
-      model, infer, signal, comparisonCache,
+      model, infer, signal, comparisonCache, outputLanguage,
       onProgress: ({key,calls}) => onProgress?.('Browser model · decision ' + calls + ' · ' + key),
     });
   } finally {
