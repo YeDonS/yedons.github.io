@@ -220,3 +220,22 @@ test('action classification sees only the accepted spoken reply and records its 
     onTurn:()=>assert.fail('classified after cancellation'),
   }),{name:'AbortError'});
 });
+
+test('Mandarin model labels distinguish volunteering an explanation from asking a question', async () => {
+  const samples=['不麻烦你，这段我自己给大家讲。','你说要修改，指的是哪一页？'];
+  const labels=['C','D'];
+  let classified=0;
+  const result=await compare({...options,language:'zh',rounds:2,edited:options.original},{
+    infer:request=>{
+      if (request.plainSpeech) {
+        return {line:request.speaker==='Avery' ? '我知道了。' : samples[classified]};
+      }
+      assert.equal(request.messages[1].content,'消息：'+samples[classified]+'\n选哪一个字母？');
+      assert.match(request.messages[0].content,/C = 我来说/);
+      assert.match(request.messages[0].content,/D = 向你问/);
+      assert.deepEqual(request.format.properties.choice.enum,['A','B','C','D','E']);
+      return {choice:labels[classified++]};
+    },
+  });
+  assert.deepEqual(result.original.turns.map(turn=>turn.morgan.action),['request-floor','clarify']);
+});
