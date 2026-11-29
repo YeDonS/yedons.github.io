@@ -47,7 +47,8 @@ const signs = {same:1, different:-1, unsure:0};
 const credit = id => id[0].toUpperCase() + '-' + id.slice(1);
 export function sourceAdvice(pair, initial, key) {
   if (key === 'credits') {
-    return {kind:'credits',title:'Cast registry', text:`Shoreline credits ${credit(pair.left)}. Night Bus credits ${credit(pair.right)}. The two credits identify ${pair.same ? 'one performer' : 'different performers'}.`, brief:'the cast registry'};
+    const labels = pair.stills?.map(still=>still.labelEn) || ['Shoreline','Night Bus'];
+    return {kind:'credits',title:'Cast registry', text:`${labels[0]} credits ${credit(pair.left)}. ${labels[1]} credits ${credit(pair.right)}. The two credits identify ${pair.same ? 'one performer' : 'different performers'}.`, brief:'the cast registry'};
   }
   const suggestion = initial === 'unsure' ? (draw(pair.seed,'fan account') < .5 ? 'same' : 'different') : initial;
   return {kind:'fan',suggestion,title:'Fan account', text:suggestion === 'same' ? 'Look at the eyes in those stills. I’d tag both roles with the same actor.' : 'The faces look different to me in this light. I’d give them separate actor tags.', brief:'a fan’s visual comparison'};

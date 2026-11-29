@@ -24,7 +24,10 @@ const sourceReading = key => key==='credits' ? '演职员表' : '剧迷对两张
 const performerId = id => id[0].toUpperCase() + '-' + id.slice(1);
 export function sourceText(pair,advice) {
   if (lang()==='en') return advice.text;
-  if (advice.kind==='credits') return `《海岸线》的主演编号是 ${performerId(pair.left)}，《夜班车》的是 ${performerId(pair.right)}。记录显示${pair.same ? '是同一位演员' : '是不同演员'}。`;
+  if (advice.kind==='credits') {
+    const labels=pair.stills?.map(still=>still.labelZh) || ['《海岸线》','《夜班车》'];
+    return `${labels[0]}的演员编号是 ${performerId(pair.left)}，${labels[1]}的是 ${performerId(pair.right)}。记录显示${pair.same ? '是同一位演员' : '是不同演员'}。`;
+  }
   return advice.suggestion==='same' ? '看看这两张剧照里的眼睛。我会给两个角色标上同一位演员的名字。' : '在这样的光线下，我觉得他们长得不一样。我会给两个角色标上不同的演员名字。';
 }
 export function truthText(pair) {

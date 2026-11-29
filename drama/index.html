@@ -3,36 +3,49 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faces in Short Drama · Jun Lu</title>
-  <meta name="description" content="Judge a pair of fictional performers, ask for evidence, and follow your call through a neighborhood.">
+  <meta name="description" content="Explore a map of fictional faces, compare two stills, and follow your judgment through a simulated audience.">
   <link rel="canonical" href="https://yedons.github.io/drama/">
-  <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css">
+  <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css"><link rel="stylesheet" href="./face-explorer.css">
   <script type="module" src="./drama.mjs"></script>
 </head>
-<body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至案例">Skip to case</a>
+<body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至面孔研究">Skip to the study</a>
 <div class="lab-shell"><header id="site-head"></header>
 <main class="lab-main" id="main">
-  <div class="lab-heading"><h1 data-zh="短剧中的面孔">Faces in Short Drama</h1><p data-zh="两部短剧的主角是同一位演员吗？先比较剧照，再看看别人的说法。把你的判断告诉一位居民，追踪这句话如何传开。">Two lead roles. Would you credit the same performer? Compare the stills, hear a source, then follow your call through the neighborhood.</p></div>
+  <div class="lab-heading"><h1 data-zh="短剧中的面孔">Faces in Short Drama</h1><p data-zh="两张剧照，同一位演员吗？从一条连线开始，再看看你的判断如何在观众间传开。">Could two roles share a performer? Start with a pair of stills, then follow your judgment through an audience.</p></div>
   <div class="drama-layout">
-    <div class="map-column">
-      <section class="lab-panel drama-map-panel" aria-labelledby="network-title">
-        <div class="lab-panel-head"><h2 id="network-title" data-zh="观众关系网">The audience network</h2></div>
-        <div id="map" class="lab-map"></div>
-        <div id="network-summary" class="network-summary" aria-live="polite"></div>
-      </section>
-      <section id="profile" class="lab-panel drama-profile" aria-labelledby="profile-title"></section>
-    </div>
+    <section id="face-explorer" aria-label="Face map"></section>
     <section id="judgment" class="lab-panel drama-case" aria-labelledby="case-title">
-      <div class="still-heading"><h2 id="case-title" data-zh="比较两位主角">Compare the leads</h2><button type="button" id="new-pair" class="text-action"><span data-zh="换一组剧照">New pair</span> <span aria-hidden="true">↻</span></button></div>
+      <div class="still-heading"><h2 id="case-title" tabindex="-1" data-zh="剧照对照">Compare the stills</h2><a class="back-to-map" id="back-to-map" href="#face-explorer" data-zh="返回面孔图">Back to map</a></div>
       <div class="stills" id="stills"></div>
-      <div id="trial" aria-live="polite"><p>Loading portraits…</p></div>
-      <details class="method"><summary data-zh="回合设置与方法">Round settings &amp; method</summary>
-        <label class="setting" for="pool"><span data-zh="剧照来源">Portrait collection</span> <select id="pool"><option value="mixed" data-zh="混合抽取">Both collections</option><option value="library" data-zh="144 张肖像库">144-portrait library</option><option value="costume" data-zh="跨造型对照">Costume changes</option></select></label>
-        <label class="setting" id="difficulty-setting" for="difficulty"><span data-zh="不同演员的相似程度">Different-person distractors</span> <select id="difficulty"><option value="broad" data-zh="不限相似程度">Wider range</option><option value="near" data-zh="相似面孔">Similar faces</option><option value="closest" data-zh="最相似的面孔">Closest matches</option></select></label>
-        <span class="seed" id="seed-label"></span>
-        <p data-zh="跨造型剧照中，六位虚构演员各有两套服装和发型。另一组素材将 144 张 SDXL 肖像各设为一位虚构演员。同一演员的两张剧照可以来自同一底图，裁切和光照各异。不同演员按底图的 InsightFace 相似度抽取。">The wardrobe collection follows six fictional cast members in two outfits and hairstyles. In the larger library, each of 144 SDXL source portraits is assigned one performer. Both stills can use the same source with different cropping and light. Different performers are sampled by InsightFace similarity between sources.</p>
-        <p data-zh="居民依据既有经历、剧照相似程度和对消息来源的信任更新判断。居民的反应来自模拟。">The residents update a support score using their memories, the pair’s visual similarity and the weight they give a source. Their responses are simulated.</p>
+      <span class="pair-announcement" id="pair-announcement" role="status"></span>
+      <div id="trial"><p>Loading portraits…</p></div>
+      <div class="save-row" id="save-tools" hidden>
+        <button type="button" id="share" class="text-action" data-zh="复制本轮链接">Copy round link</button>
+        <button type="button" id="export" class="text-action" data-zh="下载本轮记录">Download this run</button>
+      </div>
+      <p role="status" class="bottom-status" id="status"></p>
+      <details class="method"><summary data-zh="素材、模型与记录">Images, model &amp; records</summary>
+        <div id="face-method">
+          <p data-zh="144 张生成肖像各自对应一位虚构演员，另有六位虚构演员各拍两种造型的剧照。演员身份以本演示的选角设定为准。">Each of 144 generated portraits has its own fictional cast credit. Six additional performers each appear in two wardrobe stills. The demo’s cast registry defines their identities.</p>
+          <p data-zh="模型数值是两张剧照经 InsightFace 编码后的余弦相似度，范围为 −1 到 1。数值越高，模型提取的面部特征越接近。">The model value is the cosine similarity of the two stills’ InsightFace face embeddings, from −1 to 1. A higher value means closer features in the model.</p>
+          <p data-zh="本机记录每对剧照听取建议前的首次判断。访客可见相似度提示；分享回放和重复作答不计入。观众总体的混淆率需要另行收集多位观众的识别数据。">This browser records one first judgment per pair before advice. Model cues are visible. Shared replays and repeat answers are excluded. Estimating audience confusion requires responses from multiple viewers.</p>
+        </div>
+        <div id="legacy-settings" hidden>
+          <label class="setting" for="pool"><span data-zh="剧照来源">Portrait collection</span> <select id="pool"><option value="mixed" data-zh="混合抽取">Both collections</option><option value="library" data-zh="144 张肖像库">144-portrait library</option><option value="costume" data-zh="跨造型对照">Costume changes</option></select></label>
+          <label class="setting" for="difficulty"><span data-zh="不同演员的相似程度">Different-person distractors</span> <select id="difficulty"><option value="broad" data-zh="不限相似程度">Wider range</option><option value="near" data-zh="相似面孔">Similar faces</option><option value="closest" data-zh="最相似的面孔">Closest matches</option></select></label>
+          <button type="button" id="new-pair" class="text-action" data-zh="换一组旧版剧照">Draw another original pair</button>
+          <p data-zh="旧版回合按分享链接复现剧照、裁切与来源设置。此回合只用于回放。">Original rounds reproduce the stills, framing and source settings in the shared link. They are preserved for replay.</p>
+        </div>
+        <p data-zh="后续关系网中的八位居民依据设定的经历和信任权重更新判断。这里展示的是模拟反应。">The eight residents in the later network are simulated. Each updates a judgment using a viewing history and a source-trust weight.</p>
       </details>
     </section>
   </div>
-  <p role="status" class="bottom-status" id="status"></p>
-</main></div><noscript>Enable JavaScript to play the case. 请开启 JavaScript 以体验此案例。</noscript></body></html>
+  <section id="audience" class="audience-layout" aria-labelledby="network-title" hidden>
+    <div class="drama-map-panel">
+      <div class="lab-panel-head"><h2 id="network-title" data-zh="模拟观众关系网">Simulated audience</h2></div>
+      <div id="map" class="lab-map"></div>
+      <div id="network-summary" class="network-summary" aria-live="polite"></div>
+    </div>
+    <section id="profile" class="lab-panel drama-profile" aria-labelledby="profile-title"></section>
+  </section>
+</main></div><noscript>Enable JavaScript to explore the study. 请开启 JavaScript 以体验此研究。</noscript></body></html>

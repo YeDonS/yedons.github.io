@@ -3,6 +3,9 @@ import {choices, difficulties, makePair, verdict, simulate, planRoutes, sourceAd
 
 import {lang, tr, onLanguageChange} from '../lab-ui/language.mjs';
 import {choiceText, showTitle, residentBackground, sourceTitle, sourceText, visitorText, truthText, residentQuote, reasonText, relayText} from './wording.mjs';
+import {loadFaceStudy, makeFaceSet, pairForModel} from './face-pairs.mjs';
+import {mountFaceExplorer} from './face-explorer.mjs';
+import {getObservations, recordFirstJudgment, markExposed} from './recognition.mjs';
 
 const $ = id => document.getElementById(id);
 const byId = new Map(people.map(person => [person.id, person]));
@@ -14,6 +17,7 @@ const confidence = key => /^\d{1,3}$/.test(params.get(key)) ? Math.min(100, Numb
 const wantedSeed = params.get('seed');
 const state = {
   seed: /^\d{1,10}$/.test(wantedSeed) && Number(wantedSeed) <= 0xffffffff ? Number(wantedSeed) : newSeed(),
+  legacy: !params.has('study') && params.has('seed') && (params.has('pool') || params.has('level')),
   level:selected('level',Object.keys(difficulties),'near'), pool:selected('pool',['mixed','costume','library'],'mixed'),
   person:selected('person',[...byId.keys()],'p1'), source:selected('source',['fan','credits'],'fan'),
   first:selected('first',Object.keys(choices),null), final:selected('final',Object.keys(choices),null),
@@ -25,15 +29,20 @@ if (state.to) {
   const ids = ['visitor', ...planRoutes(state.to,edges).map(e=>e.id)];
   state.omit = selected('omit',ids,null);
 }
-let catalog, pair, full, alt, active, comparison, draftChoice = state.first, draftConfidence = state.first ? state.c1 : 65;
+let catalog, studyData, faceSet, edge, pair, full, alt, active, comparison;
+let draftChoice = state.final || state.first, draftConfidence = state.final ? state.c2 : state.c1;
+const roundFields = ['person','first','final','c1','c2','source','to','omit'];
+const drafts = new Map();
 const updateHeader = mountHeader($('site-head'), {scenario:'drama',person:state.person});
 const graph = mountNetwork($('map'), {onSelect:id=>pickPerson(id),onEdge:edge=>pickPerson(edge.to)});
+const explorer = mountFaceExplorer($('face-explorer'), {onSelect:selectPair,onNewSet:()=>startSet(newSeed())});
 
 let notice = null, loadFailed = false;
 const staticText = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
 function translatePage() {
   document.title = tr('Faces in Short Drama · Jun Lu','短剧中的面孔 · Jun Lu');
-  document.querySelector('meta[name="description"]').content=tr('Judge a pair of fictional performers, ask for evidence, and follow your call through a neighborhood.','比较虚构演员的剧照，核对消息来源，追踪居民如何转述你的判断。');
+  document.querySelector('meta[name="description"]').content=tr('Explore a map of fictional faces, compare two stills, and follow your judgment through a simulated audience.','探索虚构面孔的相似度，比较两张剧照，再看看你的判断如何在模拟观众间传开。');
+  $('face-explorer').setAttribute('aria-label',tr('Face map','面孔图'));
   for (const [el,en] of staticText) el.textContent=tr(en,el.dataset.zh);
   if (!pair) {
     if (loadFailed) {
@@ -56,7 +65,13 @@ function saveUrl() {
   const url = new URL(location.href);
   url.search='';
   url.searchParams.set('lang',lang());
-  for (const key of ['seed','level','pool','person']) url.searchParams.set(key,state[key]);
+  for (const key of ['seed','person']) url.searchParams.set(key,state[key]);
+  if (state.legacy) {
+    for (const key of ['level','pool']) url.searchParams.set(key,state[key]);
+  } else {
+    url.searchParams.set('study','faces-v1');
+    url.searchParams.set('pair',edge.id);
+  }
   if (state.first) for (const key of ['first','c1','source']) url.searchParams.set(key,state[key]);
   if (state.final) for (const key of ['final','c2']) url.searchParams.set(key,state[key]);
   if (state.to) url.searchParams.set('to',state.to);
@@ -74,15 +89,31 @@ function shot(id,idx) {
   const grades = idx ? ['saturate(.73) contrast(.94) brightness(1.06)','sepia(.13) brightness(.96)','saturate(.86) brightness(.93)'] : ['none','sepia(.09)','saturate(.9)'];
   return `<figure><div class="still-frame"><img alt="${alt}" src="./portraits/${id}.webp" style="--zoom:${idx ? 1.15 : 1};--position:${idx ? '50% 53%' : '50% 40%'};--grade:${grades[pair.grades[idx]]}"></div><figcaption>${title}</figcaption></figure>`;
 }
-function renderPair() {
-  pair=makePair(catalog,state.seed,state.level,state.pool);
-  updateStills();
-}
 function updateStills() {
-  $('stills').innerHTML=shot(pair.left,0)+shot(pair.right,1);
-  $('difficulty').value=state.level; $('pool').value=state.pool;
-  $('difficulty').disabled=state.pool==='costume';
-  $('seed-label').textContent=`${tr('Round','回合')} ${state.seed} · ${pair.costume ? tr('Wardrobe pair','跨造型剧照') : tr('Portrait library','肖像库')}`;
+  $('legacy-settings').hidden=!state.legacy;
+  $('face-method').hidden=state.legacy;
+  if (state.legacy) {
+    $('case-title').textContent=tr('Original shared pair','旧版分享剧照');
+    $('stills').innerHTML=shot(pair.left,0)+shot(pair.right,1);
+    $('difficulty').value=state.level; $('pool').value=state.pool;
+    $('difficulty').disabled=state.pool==='costume';
+    return;
+  }
+  const frames=pair.stills.map(node=>{
+    const figure=document.createElement('figure'), frame=document.createElement('div');
+    const photo=document.createElement('img'), caption=document.createElement('figcaption');
+    const label=tr(node.labelEn,node.labelZh);
+    photo.src=node.image;
+    photo.alt=tr(`${label}, fictional performer`,`${label}，虚构演员`);
+    frame.className='still-frame face-photo';
+    caption.textContent=label;
+    frame.append(photo); figure.append(frame,caption);
+    return figure;
+  });
+  $('case-title').textContent=tr('Compare the stills','剧照对照');
+  const [a,b]=pair.stills.map(node=>tr(node.labelEn,node.labelZh));
+  $('pair-announcement').textContent=tr(`Comparing ${a} and ${b}.`,`正在比较${a}和${b}。`);
+  $('stills').replaceChildren(...frames);
 }
 function advice() { return sourceAdvice(pair,state.first,state.source); }
 function calculate() {
@@ -168,7 +199,8 @@ function choiceForm() {
 function trialView() {
   const el=$('trial');
   if (!state.first) {
-    el.innerHTML=`<h3>${tr('Your first impression','你的第一印象')}</h3>${choiceForm()}${action(tr('Check a source','查看消息来源'),'next',true)}`;
+    const note = state.legacy ? '' : `<p class="capture-note">${tr('One pre-advice judgment per pair is saved in this browser.','每对剧照只在此浏览器记录一次听取建议前的判断。')}</p>`;
+    el.innerHTML=`<h3>${tr('Same performer?','是同一位演员吗？')}</h3>${choiceForm()}${action(tr('Submit & hear a source','确认并听取建议'),'next',true)}${note}`;
   } else if (!state.final) {
     const msg=advice();
     const first=tr(`Your first call was ${choices[state.first].toLowerCase()} (${state.c1}/100).`,`你的初判是「${choiceText(state.first)}」，把握为 ${state.c1}/100。`);
@@ -183,12 +215,60 @@ function trialView() {
     const restore=state.omit ? tr('Restore full conversation','恢复完整对话') : tr('Withdraw my message','撤回我的消息');
     const decision=`${choiceText(state.first)} (${state.c1}/100) → ${choiceText(state.final)} (${state.c2}/100)`;
     const summary=tr(`Your call: ${decision}. Sent to ${name(state.to)} after reading the ${sourceTitle(state.source).toLowerCase()}.`,`你的两次判断为 ${decision}。听取「${sourceTitle(state.source)}」的说法后，你把它传给了 ${name(state.to)}。`);
-    el.innerHTML=`<h3>${status}</h3><p>${truthText(pair)}</p><p class="quiet">${summary}</p><div class="case-row">${action(restore,'toggle',true)}${action(tr('Copy round link','复制本轮链接'),'share')}</div><button type="button" class="text-action" id="export">${tr('Download this run','下载本轮记录')}</button>`;
+    el.innerHTML=`<h3>${status}</h3><p>${truthText(pair)}</p><p class="quiet">${summary}</p><div class="case-row">${action(restore,'toggle',true)} <a href="#audience">${tr('See the audience','查看观众反应')}</a></div>`;
   }
   if ($('next')) $('next').disabled=!draftChoice;
 }
-function paint(){calculate();graphView();personView();trialView();}
-function restart(renew) {
+function updateExplorer() {
+  explorer.update({...faceSet, selectedId:state.legacy ? null : edge.id, observations:getObservations()});
+}
+function paint() {
+  $('save-tools').hidden=false;
+  $('export').hidden=!state.first;
+  $('audience').hidden=!state.first;
+  calculate(); graphView(); personView(); trialView();
+}
+function resetTrial() {
+  Object.assign(state,{first:null,final:null,c1:65,c2:65,source:'fan',to:null,omit:null});
+  draftChoice=null; draftConfidence=65; notice=null;
+}
+function showCurrentPair() {
+  pair=state.legacy ? makePair(catalog,state.seed,state.level,state.pool) : pairForModel(faceSet,edge,state.seed);
+  if (!state.legacy) {
+    pair.stills=[edge.a,edge.b].map(id=>faceSet.nodes.find(node=>node.id===id));
+  }
+  if (state.first && !state.legacy) markExposed(edge.id);
+  updateStills(); saveUrl(); updateExplorer(); paint(); displayStatus();
+}
+function startSet(seed) {
+  if (!studyData) return;
+  state.seed=seed; state.legacy=false;
+  faceSet=makeFaceSet(studyData,state.seed);
+  edge=faceSet.edges.find(item=>item.id===faceSet.defaultEdgeId);
+  drafts.clear(); resetTrial(); showCurrentPair(); setStatus('ready');
+}
+function selectPair(id) {
+  const next=faceSet?.edges.find(item=>item.id===id);
+  if (!next) return;
+  if (!state.legacy && edge.id!==id) {
+    const round=Object.fromEntries(roundFields.map(key=>[key,state[key]]));
+    drafts.set(edge.id,{round,draftChoice,draftConfidence});
+  }
+  if (state.legacy || edge.id!==id) {
+    state.legacy=false; edge=next; resetTrial();
+    const saved=drafts.get(id);
+    if (saved) {
+      Object.assign(state,saved.round);
+      draftChoice=saved.draftChoice; draftConfidence=saved.draftConfidence;
+    }
+    showCurrentPair();
+  }
+  if (matchMedia('(max-width:800px)').matches) {
+    $('case-title').focus({preventScroll:true});
+    $('judgment').scrollIntoView({block:'start'});
+  }
+}
+function restartLegacy(renew) {
   if (renew) {
     const start=newSeed();
     for (let offset=0; offset<100; offset++) {
@@ -196,8 +276,8 @@ function restart(renew) {
       if (trial.left!==pair.left || trial.right!==pair.right) { state.seed=next; break; }
     }
   }
-  Object.assign(state,{first:null,final:null,c1:65,c2:65,to:null,omit:null}); draftChoice=null; draftConfidence=65;
-  renderPair(); saveUrl(); paint(); setStatus('ready');
+  faceSet=makeFaceSet(studyData,state.seed);
+  resetTrial(); showCurrentPair(); setStatus('ready');
 }
 function exportRun(run) {
   if (lang()==='en') return run;
@@ -209,7 +289,7 @@ function exportRun(run) {
   }));
   return {...run,states};
 }
-$('trial').addEventListener('click',async e=>{
+$('trial').addEventListener('click',e=>{
   const button=e.target.closest('button'); if(!button || !pair) return;
   if (button.dataset.choice) {
     draftChoice=button.dataset.choice;
@@ -217,19 +297,33 @@ $('trial').addEventListener('click',async e=>{
     $('next').disabled=false;return;
   }
   if (button.id==='next' && draftChoice) {
-    if (!state.first) {state.first=draftChoice;state.c1=draftConfidence;}
+    if (!state.first) {
+      state.first=draftChoice; state.c1=draftConfidence;
+      if (!state.legacy) {
+        recordFirstJudgment(edge.id,draftChoice);
+        updateExplorer();
+      }
+    }
     else {state.final=draftChoice;state.c2=draftConfidence;}
     saveUrl(); paint(); $('trial').querySelector('select,button')?.focus({preventScroll:true});
   } else if (button.id==='send') {
     state.to=state.person; saveUrl(); paint(); setStatus('sent',state.to);
     if (matchMedia('(max-width:800px)').matches) $('map').scrollIntoView({block:'start'});
   } else if (button.id==='toggle') {withdraw(state.omit ? state.omit : 'visitor');}
-  else if (button.id==='share') {
+});
+$('save-tools').addEventListener('click',async e=>{
+  const button=e.target.closest('button'); if(!button || !pair) return;
+  if (button.id==='share') {
     try { await navigator.clipboard.writeText(location.href); setStatus('copied'); }
     catch { setStatus('share-input'); $('status').querySelector('input').select(); }
   } else if (button.id==='export') {
     const msg=advice();
-    const file={schema:'short-drama/1',language:lang(),url:location.href,case:state,portraits:{first:pair.left,second:pair.right,wardrobe:!!pair.costume},source:{...msg,title:sourceTitle(msg.kind),text:sourceText(pair,msg),brief:tr(msg.brief,sourceTitle(msg.kind))},withMessage:exportRun(full),withoutMessage:exportRun(alt)};
+    const file={schema:state.legacy ? 'short-drama/1' : 'short-drama/2',language:lang(),url:location.href,case:{...state},portraits:{first:pair.left,second:pair.right,wardrobe:!!pair.costume},source:{...msg,title:sourceTitle(msg.kind),text:sourceText(pair,msg),brief:tr(msg.brief,sourceTitle(msg.kind))},withMessage:exportRun(full),withoutMessage:exportRun(alt)};
+    if (!state.legacy) {
+      const observations=getObservations();
+      file.facePair={id:edge.id,firstStill:edge.a,secondStill:edge.b,model:'InsightFace buffalo_l',cosine:edge.score,registrySamePerformer:pair.same};
+      file.recognition={scope:'first pre-advice judgments on this device; model cues visible',pairs:faceSet.edges.filter(item=>observations[item.id]).map(item=>({pair:item.id,...observations[item.id]}))};
+    }
     const url=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));
     const link=document.createElement('a'); link.href=url;link.download=tr(`short-drama-${state.seed}.json`,`短剧判断-${state.seed}.json`);link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
   }
@@ -237,20 +331,37 @@ $('trial').addEventListener('click',async e=>{
 $('trial').addEventListener('input',e=>{if(e.target.id==='confidence'){draftConfidence=Number(e.target.value);$('confidence-value').value=draftConfidence+'/100';}});
 $('trial').addEventListener('change',e=>{if(e.target.id==='source'){state.source=e.target.value;saveUrl();trialView();$('source').focus();}if(e.target.id==='recipient') pickPerson(e.target.value);});
 $('profile').addEventListener('click',e=>{const b=e.target.closest('[data-omit]');if(b)withdraw(b.dataset.omit);});
-$('difficulty').addEventListener('change',e=>{if(!pair)return;state.level=e.target.value;restart(false);});
-$('pool').addEventListener('change',e=>{if(!pair)return;state.pool=e.target.value;restart(false);});
-$('new-pair').addEventListener('click',()=>{if(pair)restart(true);});
+$('difficulty').addEventListener('change',e=>{if(!pair || !state.legacy)return;state.level=e.target.value;restartLegacy(false);});
+$('pool').addEventListener('change',e=>{if(!pair || !state.legacy)return;state.pool=e.target.value;restartLegacy(false);});
+$('new-pair').addEventListener('click',()=>{if(pair && state.legacy)restartLegacy(true);});
+$('back-to-map').addEventListener('click',event=>{
+  event.preventDefault();
+  const host=$('face-explorer');
+  (host.querySelector('[data-edge-id][aria-pressed=true]') || host.querySelector('button'))?.focus({preventScroll:true});
+  host.scrollIntoView({block:'start'});
+});
+window.addEventListener('storage',()=>{if(pair)updateExplorer();});
 translatePage();
 onLanguageChange(()=>{
   const experienceOpen=$('profile').querySelector('details')?.open;
   translatePage();
   if (pair) {
-    saveUrl(); updateStills(); graphView(); personView(); trialView();
-    if (experienceOpen) $('profile').querySelector('details').open=true;
+    saveUrl(); updateStills(); updateExplorer(); graphView(); personView(); trialView();
+    const details=$('profile').querySelector('details');
+    if (details && experienceOpen) details.open=true;
   }
   displayStatus();
 });
 try {
-  const response=await fetch('./portraits.json',{cache:'no-cache'}); if(!response.ok)throw new Error();
-  catalog=await response.json(); renderPair();saveUrl();paint();
-} catch { loadFailed=true; translatePage(); }
+  const loadLegacy=async()=>{
+    const response=await fetch('./portraits.json',{cache:'no-cache'});
+    if(!response.ok) throw new Error('Portrait library unavailable');
+    return response.json();
+  };
+  [studyData,catalog]=await Promise.all([loadFaceStudy(),state.legacy ? loadLegacy() : null]);
+  faceSet=makeFaceSet(studyData,state.seed);
+  const requested=faceSet.edges.find(item=>item.id===params.get('pair'));
+  edge=requested || faceSet.edges.find(item=>item.id===faceSet.defaultEdgeId);
+  if (!state.legacy && !requested) resetTrial();
+  showCurrentPair();
+} catch (error) { console.error(error); pair=null; loadFailed=true; translatePage(); }
