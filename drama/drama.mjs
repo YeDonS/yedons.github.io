@@ -184,6 +184,6 @@ $('difficulty').addEventListener('change',e=>{if(!pair)return;state.level=e.targ
 $('pool').addEventListener('change',e=>{if(!pair)return;state.pool=e.target.value;restart(false);});
 $('new-pair').addEventListener('click',()=>{if(pair)restart(true);});
 try {
-  const response=await fetch('./portraits.json'); if(!response.ok)throw new Error();
+  const response=await fetch('./portraits.json',{cache:'no-cache'}); if(!response.ok)throw new Error();
   catalog=await response.json(); renderPair();saveUrl();paint();
 } catch { $('trial').innerHTML='<p>The round could not load. <button class="text-action" id="retry">Reload the case</button></p>'; $('retry').onclick=()=>location.reload(); }

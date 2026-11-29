@@ -24,7 +24,7 @@ const sourceId = id => `<abbr title="${esc(id.text)}">${esc(id.id)}</abbr>`;
 const emitReadings = () => Object.fromEntries([...$('ratings').querySelectorAll('select')].filter(i=>i.value).map(i=>[i.name,i.value]));
 
 async function loadAsset(file) {
-  const response=await fetch(new URL(file,import.meta.url));
+  const response=await fetch(new URL(file,import.meta.url),{cache:'no-cache'});
   if (!response.ok) throw Error('Could not load the recorded conversation.');
   return response.json();
 }
