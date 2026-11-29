@@ -106,14 +106,14 @@ function normalizedWording(line) {
   return line.normalize('NFC').replace(/\s+/gu,' ').trim();
 }
 
-function copiedCounterpart(line, speaker, history, language) {
+function speakerIssue(line, speaker, history, language) {
   const counterpart = speaker === 'Avery' ? 'Morgan' : 'Avery';
   const prefix = /^\s*[*_【[(]*\s*(Avery|Morgan)\s*[*_】\])]*\s*[:：]/iu;
-  if (prefix.exec(line)?.[1].toLowerCase() === counterpart.toLowerCase()) return true;
+  if (prefix.exec(line)?.[1].toLowerCase() === counterpart.toLowerCase()) return 'wrong-speaker';
   const plain = text => normalizedWording(text).replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu,'').toLowerCase();
   const text = plain(line);
-  if ([...text].length < (language === 'zh' ? 14 : 28)) return false;
-  return history.some(item => item.speaker === counterpart && plain(item.line) === text);
+  if ([...text].length < (language === 'zh' ? 14 : 28)) return null;
+  return history.some(item => item.speaker === counterpart && plain(item.line) === text) ? 'echo' : null;
 }
 
 export function compareDialogueTurns(original, edited) {
@@ -160,7 +160,7 @@ export async function runDialogueComparison(value, {infer,model,signal,onProgres
       const generated = await infer(request);
       signal?.throwIfAborted();
       response = checkedSpeech(generated);
-      if (copiedCounterpart(response.line,speaker,history,settings.language)) {
+      if (speakerIssue(response.line,speaker,history,settings.language)) {
         const correction = settings.language === 'zh'
           ? ' 请重新写一句。刚才的草稿串了角色或照抄了对方。你是 '+speaker+'，用自己的话回应最后一条消息。'
           : ' Try again. The draft spoke as the other person or copied their message. You are '+speaker+'. Answer the latest message in your own words.';
@@ -170,9 +170,9 @@ export async function runDialogueComparison(value, {infer,model,signal,onProgres
         });
         signal?.throwIfAborted();
         response = checkedSpeech(retry);
-        if (copiedCounterpart(response.line,speaker,history,settings.language)) {
-          throw new Error('The model repeated the other speaker instead of continuing the dialogue.');
-        }
+        const issue = speakerIssue(response.line,speaker,history,settings.language);
+        if (issue === 'wrong-speaker') throw new Error('The model labeled its reply as the other speaker.');
+        if (issue === 'echo') response.echoed = true;
         response.retried = true;
       }
       if (speaker === 'Morgan') {

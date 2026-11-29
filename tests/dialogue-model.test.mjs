@@ -239,3 +239,28 @@ test('Mandarin model labels distinguish volunteering an explanation from asking 
   });
   assert.deepEqual(result.original.turns.map(turn=>turn.morgan.action),['request-floor','clarify']);
 });
+
+test('a persistent unprefixed echo is flagged and becomes the actual next line in both branches', async () => {
+  const question='When can I show the team how my prototype works?';
+  let retries=0;
+  const events=[];
+  const result=await runDialogueComparison({...options,edited:options.original,rounds:2},{
+    onTurn:turn=>events.push(turn),
+    infer:request=>{
+      if (request.speaker==='Avery') {
+        assert.equal(request.messages.at(-1).content,question);
+        retries++;
+        return {line:question};
+      }
+      if (request.inferenceSeed===73) return {line:question,action:'request-floor'};
+      assert.equal(request.messages.at(-1).content,question);
+      return {line:'I can show them tomorrow.',action:'request-floor'};
+    },
+  });
+  assert.equal(retries,2);
+  const avery=result.original.turns[0].avery;
+  assert.deepEqual(avery,{line:question,echoed:true,retried:true});
+  assert.deepEqual(result.original,result.edited);
+  assert.ok(events.filter(turn=>turn.speaker==='Avery').every(turn=>turn.echoed && turn.retried));
+  assert.equal(result.original.turns[1].morgan.line,'I can show them tomorrow.');
+});

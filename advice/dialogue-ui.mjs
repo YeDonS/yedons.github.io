@@ -146,7 +146,8 @@ export function mountDialogueLab(host,{getContext}) {
     const entry=turn?.[speaker];
     if (!entry) return `<div class="dl-cell dl-${key} dl-wait">${tr('Waiting…','等待回应…')}</div>`;
     const tag=speaker==='morgan' ? tr(...(actionLabels[entry.action]||actionLabels.other)) : '';
-    return `<div class="dl-cell dl-${key}"><p lang="${escape(language)}">${escape(entry.line)}</p>${tag ? `<span class="dl-action-tag">${escape(tag)}</span>` : ''}</div>`;
+    const echo=entry.echoed ? tr('Repeats the other person’s words','复述了对方的原话') : '';
+    return `<div class="dl-cell dl-${key}"><p lang="${escape(language)}">${escape(entry.line)}</p>${echo ? `<small class="dl-method">${echo}</small>` : ''}${tag ? `<span class="dl-action-tag">${escape(tag)}</span>` : ''}</div>`;
   }
   function transcriptRow(data,n) {
     const turns=branches.map(b=>data[b].turns[n-1]);
@@ -218,7 +219,7 @@ export function mountDialogueLab(host,{getContext}) {
           if (current!==work || !branches.includes(event.branch)) return;
           const turns=partial[event.branch].turns;
           turns[event.round-1] ??= {round:event.round,morgan:null,avery:null};
-          turns[event.round-1][event.speaker==='Morgan' ? 'morgan' : 'avery']={line:event.line,action:event.action};
+          turns[event.round-1][event.speaker==='Morgan' ? 'morgan' : 'avery']={line:event.line,action:event.action,echoed:event.echoed};
           renderOutput();
         },
       });

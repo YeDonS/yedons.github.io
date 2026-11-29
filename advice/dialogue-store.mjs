@@ -10,8 +10,9 @@ function plainLine(value,max) {
 function pack(data) {
   const side = branch => [branch.opening,...branch.turns.map(turn=>{
     const row=[turn.morgan.line,turn.morgan.action,turn.avery?.line ?? null];
-    const retries=(turn.morgan.retried ? 1 : 0) + (turn.avery?.retried ? 2 : 0);
-    if (retries) row.push(retries);
+    const flags=(turn.morgan.retried ? 1 : 0) | (turn.avery?.retried ? 2 : 0) |
+      (turn.morgan.echoed ? 4 : 0) | (turn.avery?.echoed ? 8 : 0);
+    if (flags) row.push(flags);
     return row;
   })];
   return [1,data.model.name,data.model.digest,data.world,data.clue,data.language,data.channel,data.rounds,
@@ -30,13 +31,17 @@ function unpack(data) {
     for (let round=1;round<=rounds;round++) {
       const row=arr[round];
       if (!Array.isArray(row) || ![3,4].includes(row.length)) return null;
-      const [line,action,reply,retries=0] = row;
-      if (!Number.isInteger(retries) || retries<0 || retries>(round===rounds ? 1 : 3)) return null;
+      const [line,action,reply,flags=0] = row;
+      if (!Number.isInteger(flags) || flags<0 || flags>15 ||
+          (round===rounds && (flags & 10)) ||
+          ((flags & 4) && !(flags & 1)) || ((flags & 8) && !(flags & 2))) return null;
       if (!plainLine(line,600) || !dialogueActions.includes(action) ||
           (round===rounds ? reply!==null : !plainLine(reply,600))) return null;
       const morgan={line,action}, avery=reply===null ? null : {line:reply};
-      if (retries & 1) morgan.retried=true;
-      if (retries & 2) avery.retried=true;
+      if (flags & 1) morgan.retried=true;
+      if (flags & 2) avery.retried=true;
+      if (flags & 4) morgan.echoed=true;
+      if (flags & 8) avery.echoed=true;
       turns.push({round,morgan,avery});
     }
     return {opening:arr[0],turns};

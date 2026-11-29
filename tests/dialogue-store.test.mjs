@@ -16,6 +16,7 @@ test('a shared snapshot restores Unicode text and each speaker, independent of o
   const value=structuredClone(sample);
   value.edited.turns[0].avery.line='好的，先发给你。🎞️';
   value.edited.turns[0].avery.retried=true;
+  value.edited.turns[0].avery.echoed=true;
   const url=new URL(dialogueURL(value,base));
   assert.equal(url.searchParams.get('mode'),'live');
   assert.equal(url.searchParams.has('unrelated'),false);
