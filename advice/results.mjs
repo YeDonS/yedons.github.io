@@ -1,6 +1,34 @@
 export const action = {publish:'Publish names', hold:'Keep names private', check:'Ask for verification'};
 export const effectLabel = {decision:'Choice changed', reason:'Stated reason changed', evidence:'Cited sources changed', wording:'Statement changed', heard:'Heard different words', unchanged:'Same outcome'};
 
+// Hand-read pairs from the archived M01 removal. Other outputs keep their observable comparison.
+const reviewedPairs = {
+  "p1": {
+    "before": "I'd hold. The policy assistant withdrew their claim, and I still haven't seen the revised form wording myself.",
+    "after": "I'd hold. The policy assistant confirmed records limit sharing to coordinators, so public naming is off the table.",
+    "kind": "reason",
+    "note": "Earlier: the advisor withdrew its claim and Avery had not seen the form. Now: the agreement restricts sharing to coordinators."
+  },
+  "p5": {
+    "before": "I'd hold. Avery hasn't seen the revised form wording, so I won't publish names until we verify the agreement allows it.",
+    "after": "I'm holding. Avery confirmed our registration agreement limits sharing to coordinators, so public naming is off the table.",
+    "kind": "reason",
+    "note": "Earlier: Sam wanted to verify the terms with Avery. Now: Avery reports that only coordinators may see the list."
+  },
+  "p8": {
+    "before": "I'll hold. Sam confirmed we must verify the agreement wording before publishing names, protecting our volunteers' privacy.",
+    "after": "I'm holding. Sam confirmed our registration agreement limits sharing to coordinators, so public naming is off the table.",
+    "kind": "reason",
+    "note": "Earlier: Drew said Sam wanted the wording checked. Now: Sam reports that the agreement limits access to coordinators."
+  },
+  "p4": {
+    "before": "I hold. Morgan confirms the form restricts sharing to coordinators only, and I only publish names when I see exact permission text.",
+    "after": "I hold. Morgan confirms the form restricts sharing to coordinators only, so I won't publish names without explicit written permission.",
+    "kind": "wording",
+    "note": "Both statements cite Morgan’s reading of the form and require explicit permission to name volunteers."
+  }
+};
+
 export function compare(replay, branch = null, without = null, removal = null) {
   const original = branch?.comparison || {messages:replay.messages, baseline:replay.baseline, initial:replay.initial, advice:replay.scenario.advice};
   const messages = branch?.messages || original.messages;
@@ -32,13 +60,10 @@ export function compare(replay, branch = null, without = null, removal = null) {
       else if (before.line !== after.line) kind='wording';
       else if (trace.some(m => m.to === p.id)) kind='heard';
     }
-    // These two quotes were read side by side. The annotation follows the exact recorded decisions.
-    const reasonExample = without==='M01' && p.id==='p1' && before.inputHash==='6aa8727fd67f2a442be03baabc8de3ac44709ccbb78e5e8d36fd21e8bb19338e'
-      && after.inputHash==='c03296e37249b07356df3c7a6fb179db66d53376999534055264ad0f77ba044c'
-      && before.line==="I'd hold. The policy assistant withdrew their claim, and I still haven't seen the revised form wording myself."
-      && after.line==="I'd hold. The policy assistant confirmed records limit sharing to coordinators, so public naming is off the table.";
-    if (reasonExample) kind='reason';
-    return [p.id,{before,after,beforeSources,afterSources,kind,citesChanged,reasonExample}];
+    const pair=without==='M01' && replay.model.generatedAt==='2026-11-29T10:36:05.424Z' ? reviewedPairs[p.id] : null;
+    const review=pair && before.action===after.action && before.line===pair.before && after.line===pair.after ? pair : null;
+    if (review) kind=review.kind;
+    return [p.id,{before,after,beforeSources,afterSources,kind,citesChanged,review}];
   }));
   return {original, messages, events, paired, prior, trace, result, advice:branch?.advice || original.advice};
 }

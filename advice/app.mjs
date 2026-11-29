@@ -99,9 +99,11 @@ function drawControls() {
     note.querySelector('button').onclick=()=>selectDelivery(without);
   } else note.innerHTML='<p class="summary-label">Original conversation</p><p>The advisor recommends posting names. A volunteer challenges the permission claim.</p>';
   const changed=data.people.filter(p=>view.result[p.id].kind==='decision');
+  const differentReason=data.people.filter(p=>view.result[p.id].kind==='reason');
   const onlyHeard=data.people.filter(p=>view.result[p.id].kind==='heard');
   $('path').innerHTML=view.paired ? `<span class="path-count">${changed.length} changed ${changed.length===1?'choice':'choices'}</span>`+
     changed.map(p=>`<button type="button" data-person="${esc(p.id)}">${esc(p.name)}</button>`).join('')+
+    (differentReason.length ? '<span>Stated reason changed</span>'+differentReason.map(p=>`<button type="button" data-person="${esc(p.id)}">${esc(p.name)}</button>`).join('') : '')+
     (onlyHeard.length?`<span>Heard a change, kept their statement</span>`+onlyHeard.map(p=>`<button type="button" data-person="${esc(p.id)}">${esc(p.name)}</button>`).join(''):'') : '<span>Choose a resident to see their messages.</span>';
 }
 function drawPerson() {
@@ -109,7 +111,7 @@ function drawPerson() {
   const evidenceLink = (s,caption) => `<p class="citations">${caption} ${s.map(sourceId).join(', ')}</p>`;
   function statement(label,entry,sources) {return `<div class="decision-entry"><h3><span>${label}</span> · ${esc(action[entry.action])}</h3><blockquote>${esc(entry.line)}</blockquote>${evidenceLink(sources,'Cites')}</div>`;}
   const cues=view.paired && r.before.line===r.after.line && r.before.action===r.after.action ? 'The final choice and statement stayed the same.' : '';
-  const citesNote=r.reasonExample ? 'Earlier: the advisor withdrew its claim and Avery had not seen the form. Now: the agreement restricts sharing to coordinators.' : view.paired && r.citesChanged ? 'The cited records or their delivered words changed.' : '';
+  const citesNote=r.review?.note || (view.paired && r.citesChanged ? 'The cited records or their delivered words changed.' : '');
   $('person-detail').innerHTML=`<div class="person-head"><div><h2>${esc(p.name)}</h2><p>${esc(p.role)}</p></div>${view.paired ? `<span class="effect ${r.kind}">${esc(effectLabel[r.kind])}</span>`:''}</div><div class="comparison">`+
     statement(view.paired?'Original':'Before messages',r.before,r.beforeSources)+statement(view.paired?'In this run':'Final',r.after,r.afterSources)+'</div>'+
     (cues || citesNote ? `<p class="evidence-note">${esc([cues,citesNote].filter(Boolean).join(' '))}</p>`:'');
@@ -157,7 +159,14 @@ async function generate(e) {
     if (controller!==running) return;
     modelLoaded=true;setCase({replay,custom:result,person:type==='add'?person:'p1',kind:'custom'});
     tell('run-status','Your replay is ready.');$('network-panel').scrollIntoView({block:'start'});
-  } catch (error) {if (controller===running) tell('run-status',error.message || 'The model could not finish. Your text is still here.');}
+  } catch (error) {
+    if (controller===running) {
+      const message = error instanceof TypeError && /fetch|network/i.test(error.message)
+        ? 'The model download could not finish. Check your connection and retry. Your text is still here.'
+        : error.message || 'The model could not finish. Your text is still here.';
+      tell('run-status',message);
+    }
+  }
   finally {if (controller===running) {running=null;updateForm();}}
 }
 function chooseRun(value) {
@@ -229,13 +238,18 @@ const fallbackSubmissions={};
 function submission(key) {return stored(recordKey,{})[key] || fallbackSubmissions[key];}
 function rememberSubmission(key,entry) {fallbackSubmissions[key]=entry;try{write(recordKey,{...stored(recordKey,{}),[key]:entry});}catch{/* The session still remembers the retry token. */}}
 function contributionPanel() {
-  const values=metrics(), state=snapshot();
+  const values=metrics();
+  // The sharing service normalizes JSON. Compare the actual run so reopening a share reuses the same submission.
+  const intent=branch?.intervention;
+  const identity=[without,intent?.type,intent?.personId || intent?.target,intent?.text,
+    branch?.model || removal?.model || data.model.name,
+    view.messages.map(m=>{const row=view.events[m.id];return [m.id,row?.action,row?.line,row?.heard,[...(row?.cited||[])].sort()];})];
   const body=`<p>Share this simulated result and optional readings with the researcher. The record contains the case version, selected resident, intervention type and outcome counts. Advice text, model replies and visitor names are excluded.</p><p>${values.reached} reached · ${values.decisionChanged} changed choices · ${values.wordingChanged} changed statements with the same choice.</p><label><input type="checkbox" id="consent"> I agree to send this result.</label>`;
   const panel=openPanel('Contribute this result',body,[['submit-data','Submit result',async button=>{
     if (!$('consent')?.checked) return;
     const epoch=storageEpoch;button.disabled=true;
     try {
-      const key=await fingerprint([state,values]);if(epoch!==storageEpoch) return;
+      const key=await fingerprint([identity,values]);if(epoch!==storageEpoch) return;
       let entry=submission(key);
       if (entry?.sent) {tell('persist-status','This result was already submitted on this device.');return;}
       if (!entry) {entry={id:crypto.randomUUID(),sent:false};rememberSubmission(key,entry);}
