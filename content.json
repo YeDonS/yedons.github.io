@@ -17,10 +17,12 @@
     {
       "title": "AI Advice and Trust",
       "question": "How far does a correction travel?",
-      "description": "Change what an AI advisor admits. Follow the correction through the neighborhood, one conversation at a time.",
+      "description": "Follow a correction through a neighborhood, or predict a project partner’s reply after a missed credit.",
       "action": "Compare the replies",
       "imageAlt": "The revised reply reaches Avery, Sam and Drew in sequence, with a second branch to Casey.",
       "demo": "/advice/",
+      "extraLabel": "Try the missed-credit case",
+      "extraLink": "/advice/after-the-talk.html",
       "image": "./images/advisor-preview.svg"
     }
   ],

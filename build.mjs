@@ -22,10 +22,13 @@ async function buildStudy(study) {
       imports[path] = path + '?v=' + release;
     }
   }
-  const source = await readFile(file(study + '/index.html'), 'utf8');
-  const markup = source.replace(/(src|href)="([^"]+\.(?:css|mjs))"/g, `$1="$2?v=${release}"`)
-    .replace('<head>', `<head>\n  <script type="importmap">${JSON.stringify({ imports })}</script>`);
-  await writeFile(file('dist/' + study + '/index.html'), markup);
+  const pages = (await readdir(file(study + '/'))).filter(name => name.endsWith('.html'));
+  for (const name of pages) {
+    const source = await readFile(file(study + '/' + name), 'utf8');
+    const markup = source.replace(/(src|href)="([^"]+\.(?:css|mjs))"/g, `$1="$2?v=${release}"`)
+      .replace('<head>', `<head>\n  <script type="importmap">${JSON.stringify({ imports })}</script>`);
+    await writeFile(file('dist/' + study + '/' + name), markup);
+  }
 }
 
 await mkdir(file('dist/'), { recursive: true });

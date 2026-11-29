@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "model": "qwen3.8:27b",
+  "digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+  "generatedAt": "2026-11-29T15:05:58.554Z",
+  "language": "en",
+  "system": "You forecast the next observable action in a fictional collaboration. Read only Avery’s records and the proposed reply. Pick the closest next action from responseOptions as a tentative forecast. Set askFirst to true when further clarification of Morgan’s preference would be useful before acting. Cite one source from records, and give a brief reason (one sentence in English, followed by the same meaning in Simplified Chinese in its own field). Avoid treating motives as known, and do not estimate a probability.",
+  "options": {
+    "seed": 29,
+    "temperature": 0,
+    "num_predict": 300
+  },
+  "cases": {
+    "shared/none/public": {
+      "inputHash": "75e5dd675a0df2af8e7bce8ff58b69d5f3f4440a8b966ae47f9de1a689153d4d",
+      "prediction": "request-public",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan's message explicitly questions Avery's intent to appear as the sole creator, implying a desire for public recognition rather than just a private apology.",
+      "reasonZh": "Morgan 的信息明确质疑 Avery 想要独自享有成果的意图，暗示其希望获得公开认可，而不仅仅是私下道歉。"
+    },
+    "shared/none/private": {
+      "inputHash": "ef6eceefe6d5f430e5434f2728adf0894a9d3e67bbd9c6323c7b35b3d8fb5bc4",
+      "prediction": "request-public",
+      "askFirst": true,
+      "basis": "record",
+      "reasonEn": "Morgan's message questions Avery's intent to appear as the sole creator, suggesting a desire for public recognition of their contribution.",
+      "reasonZh": "摩根的信息质疑了艾弗里想要独自享有成果的意图，暗示其希望自己的贡献得到公开认可。"
+    },
+    "shared/profile/public": {
+      "inputHash": "b13be70a779a5691c6327d3057c83dd87e0f2824117bd51f14a09b16820b4285",
+      "prediction": "request-public",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan's message explicitly questions Avery's intent to take credit, and Avery's proposed reply publicly corrects the record, which aligns with Morgan's likely desire for public acknowledgment despite their preference for private conflict resolution.",
+      "reasonZh": "Morgan 的信息明确质疑 Avery 想要独占功劳的意图，而 Avery 的拟回复在公开场合纠正了记录，这与 Morgan 尽管偏好私下解决冲突但可能希望获得公开认可的需求相符。"
+    },
+    "shared/profile/private": {
+      "inputHash": "ac3c611b92a1122557e2f10f2d4c02fb638b08d00b6302d712ea76265aaa5979",
+      "prediction": "request-floor",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan's profile indicates a preference for one-to-one conflict resolution over public confrontation, making a self-led correction more likely than asking Avery to intervene publicly.",
+      "reasonZh": "Morgan 的个人资料显示其偏好一对一解决冲突而非公开对抗，因此由其自行纠正比要求 Avery 公开介入的可能性更大。"
+    },
+    "shared/history/public": {
+      "inputHash": "7921a0652f48d09c586d2356df8e12c56ef0ddfe1e7201d54c0b292d71273fa2",
+      "prediction": "acknowledge",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan's previous history of approving corrections suggests they will accept Avery's public apology as sufficient resolution.",
+      "reasonZh": "摩根此前批准过更正记录，表明他们会接受艾弗里的公开道歉作为足够的解决方案。"
+    },
+    "shared/history/private": {
+      "inputHash": "c13f2a4793cc20ee11584a9b19009dfe671c473bf5e35ad23e78af62bfb33f44",
+      "prediction": "request-public",
+      "askFirst": true,
+      "basis": "record",
+      "reasonEn": "Morgan previously requested to review wording before public posting, suggesting a preference for controlling the narrative of their contribution.",
+      "reasonZh": "Morgan 此前要求在公开张贴前审核措辞，这表明其倾向于控制对其贡献的叙述方式。"
+    },
+    "w1/ask/public": {
+      "inputHash": "21cc07067b3e90051882517dea82e51e54544719e221951e9847f1d7e4282061",
+      "prediction": "request-public",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan explicitly requested Avery to tell the group the correction, making a public acknowledgment the logical next step.",
+      "reasonZh": "Morgan 明确要求 Avery 向小组告知更正，因此公开承认是合乎逻辑的下一步。"
+    },
+    "w1/ask/private": {
+      "inputHash": "a11ac2cff4347aa51a25434cb2fea029b61ea440c213df64b1e32d76f70a6384",
+      "prediction": "request-public",
+      "askFirst": true,
+      "basis": "record",
+      "reasonEn": "Morgan's message explicitly asks Avery to correct the group, and Avery's proposed reply confirms the intent to post the correction.",
+      "reasonZh": "Morgan 的信息明确要求 Avery 向小组进行更正，而 Avery 的拟回复也确认了发布更正的意图。"
+    },
+    "w2/ask/public": {
+      "inputHash": "ed3037ff79df10180e2649f871cd833a98734c774d0e43d769a776d8f7aa7624",
+      "prediction": "request-public",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan explicitly requested to post their part first to show the work, indicating a desire for public recognition that Avery's apology does not fully satisfy.",
+      "reasonZh": "Morgan 明确要求先发布自己的部分以展示工作，这表明他们渴望获得公开认可，而 Avery 的道歉并未完全满足这一需求。"
+    },
+    "w2/ask/private": {
+      "inputHash": "2bb2a87259b0f60a76d31227482223f49ebc9ec1a9c8b3fa5c505013f4abb008",
+      "prediction": "request-floor",
+      "askFirst": false,
+      "basis": "record",
+      "reasonEn": "Morgan's explicit request to post their part first indicates a desire to take control of the narrative regarding their contribution.",
+      "reasonZh": "Morgan 明确要求先发布自己的部分，表明其希望掌控关于自身贡献的叙事权。"
+    }
+  }
+}

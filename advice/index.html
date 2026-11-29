@@ -5,11 +5,13 @@
   <title>AI Advice and Trust · Jun Lu</title>
   <meta name="description" content="Change one advisor message and follow how eight neighbors respond.">
   <link rel="canonical" href="https://yedons.github.io/advice/">
-  <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="advice.css">
+  <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="advice.css"><link rel="stylesheet" href="./case-nav.css">
+  <script type="module" src="./case-nav.mjs"></script>
 </head>
 <body class="lab-shell">
   <header id="site-header"></header>
   <main class="lab-main" id="main">
+    <nav class="case-switch" data-case-nav aria-label="Advisor cases"></nav>
     <div class="lab-heading"><h1 data-copy>AI Advice and Trust</h1><p data-copy>Should a neighborhood market publish volunteers’ names for missing shifts? Change one message and follow the neighbors’ decisions.</p></div>
     <p id="notice" role="status" hidden></p>
     <div id="study" hidden>
