@@ -4,6 +4,8 @@
 
 Edit [content.json](content.json) to update the projects, research interests, manuscripts, experience or education. Commit the change to `main` to publish it at the same address. The [deployment history](https://github.com/YeDonS/yedons.github.io/actions/workflows/pages.yml) shows when the update goes live.
 
+The two homepage previews use the study material directly. The film controls read the English cuts from `drama/continuity-model.mjs`. The advisor controls read Avery’s openings, Morgan’s first replies and the response labels from `advice/dialogue-example-en.json`. Their static HTML and native radio controls work before JavaScript loads. React, GSAP and an adaptation of [React Bits AnimatedContent](https://reactbits.dev/animations/animated-content) animate changes to the selected evidence.
+
 For manuscripts under review, the homepage displays the title, confirmed authors and submission status. Leave the authors field empty until the list is confirmed. Preprints and published papers can include a public URL.
 
 [Faces in Short Drama](https://yedons.github.io/drama/) opens with *Last Bus*. Visitors compare Aya’s original ending with a face edit and a dialogue rewrite. Recordings of the same line use the same audio file, and the rewrite reuses the original still. The face edit changes only the facial region. The fictional viewer interpretations and the bilingual story are in `drama/continuity-model.mjs`. The published stills and four short voice tracks live in `drama/continuity-media/`. The synthesized dialogue uses the Mandarin zf_xiaoxiao and English af_heart voices from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Visitors receive ordinary image and audio files.
@@ -22,4 +24,4 @@ The live lab keeps drafts and the latest completed comparison in the current tab
 
 Both studies support `?lang=en` and `?lang=zh`. The language switch remembers the visitor’s preference and keeps replay state intact. When adding recorded dialogue, put its Simplified Chinese display translation in `advice/recorded-text.mjs` and keep the original in the replay.
 
-To preview the site locally, run `node build.mjs` followed by `python3 -m http.server --bind 127.0.0.1 --directory dist 8000`. Open `http://127.0.0.1:8000/`. The public site is the permitted origin for online sharing and data submission.
+To preview the site locally, run `npm ci`, `npm run build` and then `python3 -m http.server --bind 127.0.0.1 --directory dist 8000`. Open `http://127.0.0.1:8000/`. Use `npm test` to run the study checks. The public site is the permitted origin for online sharing and data submission.

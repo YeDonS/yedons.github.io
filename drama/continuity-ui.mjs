@@ -56,6 +56,7 @@ export function mountContinuity(host,{media={}}={}) {
   let drafts=!fromShare && local?.drafts && typeof local.drafts==='object' ? local.drafts : {};
   let editing=!fromShare && local?.editing===cut ? cut : null;
   let peek=null, shareCopy='', audio=null, soundError=false, disposed=false;
+  let showReference=false, split=50, spokenCut=null;
   let outcome=!snapshot && location.hash.startsWith(sharePrefix) ? tr('This shared reading could not be restored. Your own visit is open.','这个链接无法还原分享内容。现在显示的是你自己的体验。') : '';
   const $ = selector=>host.querySelector(selector);
   const data = ()=>getContinuityCase(lang());
@@ -75,6 +76,7 @@ export function mountContinuity(host,{media={}}={}) {
   };
   function stopSound() {
     if (audio) { audio.onended=null; audio.onerror=null; audio.pause(); audio=null; }
+    spokenCut=null;
   }
   function latestViewer() {
     const heard=entry().heard;
@@ -82,6 +84,17 @@ export function mountContinuity(host,{media={}}={}) {
     return byId(data().viewers,id);
   }
   function cutLabel(id) { return byId(data().variants,id).title; }
+  function splitText(amount) {
+    return tr(`Original ${amount}%, face swap ${100-amount}%`,`原版 ${amount}%，换脸版 ${100-amount}%`);
+  }
+  function soundLabel(id, paired) {
+    if (audio && spokenCut===id) return tr('Stop audio','停止播放');
+    if (!paired) return tr('Play dialogue','播放对白');
+    return id==='original' ? tr('Play original','听原版') : tr('Play rewrite','听改写版');
+  }
+  function soundButton(id, paired=false) {
+    return `<button type="button" class="cb-audio" data-cb-action="sound" data-voice="${id}" data-paired="${paired}">${soundLabel(id,paired)}</button>`;
+  }
   function renderScene() {
     const d=data(), isMemory=season==='memory', selected=byId(d.variants,cut);
     const scene=isMemory ? d.memories[memory] : selected;
@@ -90,6 +103,15 @@ export function mountContinuity(host,{media={}}={}) {
       ? tr('Aya at the wheel with the alternate synthetic face.','换上另一张合成面孔的阿遥坐在驾驶座上。')
       : tr('Aya at the wheel with her original face.','阿遥用原来的面孔坐在驾驶座上。'));
     const sound=assets.audio?.[lang()]?.[cut==='swap'?'original':cut];
+    const canCompare=!isMemory && cut!=='original';
+    const compare=canCompare && showReference;
+    const faceWipe=compare && cut==='swap', twoLines=compare && cut==='rewrite';
+    const original=byId(d.variants,'original');
+    const faceLayers=faceWipe ? `<img class="cb-orig-layer" src="${escape(assets.original)}" alt="">
+      <span class="cb-wipe-divider" aria-hidden="true"><i></i></span>
+      <input type="range" class="cb-wipe-range" data-cb-split min="0" max="100" value="${split}"
+        aria-label="${tr('Reveal the original face from the left','从左往右显示原版面孔')}" aria-valuetext="${splitText(split)}">` : '';
+    const caption=(label,line)=>`<span class="cb-film-label">${escape(label)}</span><p class="cb-line ${isMemory?'cb-scene-title':''}">${escape(line)}</p>`;
     const version=d.variants.map(item=>{
       const active=item.id===cut;
       return `<button type="button" class="cb-cut" data-cb-cut="${item.id}" aria-pressed="${active}"><strong>${escape(item.title)}</strong><span>${escape(item.description)}</span></button>`;
@@ -98,14 +120,16 @@ export function mountContinuity(host,{media={}}={}) {
       <div class="cb-cinema-bar"><span class="cb-film-name">${escape(d.title)}</span><div class="cb-season" role="group" aria-label="${tr('Choose a season','选择剧集')}">
         <button type="button" data-cb-season="memory" aria-pressed="${isMemory}">${tr('Season one','第一季')}</button><button type="button" data-cb-season="sequel" aria-pressed="${!isMemory}">${tr('The sequel','续集')}</button>
       </div></div>
-      <figure class="cb-frame ${isMemory?'cb-memory-frame':'cb-ending-frame'}">
+      <figure class="cb-frame ${isMemory?'cb-memory-frame':'cb-ending-frame'}" style="--cb-split:${split}%">
         <img src="${escape(image)}" alt="${escape(alt)}" fetchpriority="high">
-        <figcaption><span class="cb-film-label">${escape(isMemory ? tr('Season one','第一季') : selected.title)}</span>
-          <p class="cb-line ${isMemory?'cb-scene-title':''}">${escape(isMemory ? scene.title : scene.line)}</p>
-        </figcaption>
+        ${faceLayers}
+        ${canCompare ? `<button type="button" class="cb-reference" data-cb-action="reference" aria-pressed="${compare}">${tr('Compare with original','与原版对照')}</button>` : ''}
+        ${twoLines ? `<figcaption class="cb-line-pair"><div>${caption(original.title,original.line)}</div><div>${caption(selected.title,scene.line)}</div></figcaption>`
+          : `<figcaption>${caption(isMemory ? tr('Season one','第一季') : faceWipe ? tr('Same spoken line','两版同一句对白') : selected.title,isMemory ? scene.title : scene.line)}</figcaption>`}
       </figure>
+      ${faceWipe ? `<p class="cb-wipe-key"><span>${escape(original.title)}</span><span>${tr('Drag the divider','拖动分界线')}</span><span>${escape(selected.title)}</span></p>` : ''}
       ${isMemory ? '' : `<div class="cb-cut-menu" role="group" aria-label="${tr('Compare the cuts','对照三个版本')}">${version}</div>
-        <div class="cb-encounter"><p>${escape(d.encounter.text)}</p>${sound ? button('sound',audio ? tr('Stop audio','停止播放') : tr('Play dialogue','播放对白'),'audio') : ''}</div>
+        <div class="cb-encounter"><p>${escape(d.encounter.text)}</p>${sound ? `<div class="cb-voice-actions">${twoLines ? soundButton('original',true)+soundButton(cut,true) : soundButton(cut)}</div>` : ''}</div>
         <p class="cb-audio-status" role="status" ${soundError?'':'hidden'}>${tr('Audio could not play. The full line appears on the still.','音频暂时无法播放，画面上可读完整台词。')}</p>`}
     </div>`;
   }
@@ -193,7 +217,7 @@ export function mountContinuity(host,{media={}}={}) {
     host.innerHTML=`<header class="cb-intro"><h1>${escape(d.hook)}</h1><p>${escape(d.setup)}</p></header>
       ${fromShare ? `<div class="cb-replay"><span>${tr('A shared visitor reading','正在回看分享者的判断')}</span>${button('mine',tr('Start my own visit','进入我自己的体验'))}</div>` : ''}
       <div class="cb-composition">${renderScene()}<section class="cb-panel" aria-label="${tr('Interactive screening','互动放映')}">${panel()}</section></div>
-      <p class="cb-provenance">${tr('A fictional photo story with AI-generated stills and a synthesized voice.','虚构短剧，以 AI 剧照和合成配音呈现。')}</p>
+      <p class="cb-provenance">${tr('The scene, three cuts and questions are scripted. Stills and voice are AI-generated. The audience readings are fictional.','场景、三个版本和提问按研究设计编排。剧照与配音由 AI 生成，观众解读为虚构。')}</p>
       ${acrossCuts(d)}
       ${Object.values(run.variants).some(p=>p.initial) ? `<div class="cb-tools">${button('share',tr('Share readings and notes','分享判断与文字'))}${button('download',tr('Download this visit','下载本次记录'))}
           <span>${fromShare ? tr('The link includes the shared visitor’s notes.','链接包含分享者写下的文字。') : tr('Saved in this tab. Sharing includes your written notes.','记录留在此标签页，分享链接会包含你写的文字。')}</span></div>` : ''}
@@ -208,20 +232,23 @@ export function mountContinuity(host,{media={}}={}) {
   function focusPanel() { $('.cb-panel h2')?.focus({preventScroll:true}); }
   function toCut(next) {
     stopSound();cut=next;season='sequel';editing=null;peek=null;reviewOpen=false;soundError=false;
+    if (cut==='original') showReference=false;
     clearFeedback();persist();render();
   }
   function updateSoundControl() {
-    const control=$('[data-cb-action="sound"]');
-    if(control) control.textContent=audio ? tr('Stop audio','停止播放') : tr('Play dialogue','播放对白');
+    for(const control of host.querySelectorAll('[data-cb-action="sound"]')) {
+      control.textContent=soundLabel(control.dataset.voice,control.dataset.paired==='true');
+    }
     const status=$('.cb-audio-status');
     if(status) status.hidden=!soundError;
   }
-  function play() {
-    const url=assets.audio?.[lang()]?.[cut==='swap'?'original':cut];
+  function play(id) {
+    const url=assets.audio?.[lang()]?.[id==='swap'?'original':id];
     if (!url) return;
-    if (audio) {stopSound();updateSoundControl();return;}
+    if (audio && spokenCut===id) {stopSound();updateSoundControl();return;}
+    stopSound();
     soundError=false;
-    const player=new Audio(url);audio=player;
+    const player=new Audio(url);audio=player;spokenCut=id;
     const finish=failed=>{if(audio!==player)return;stopSound();soundError=failed;updateSoundControl();};
     player.onended=()=>finish(false); player.onerror=()=>finish(true);updateSoundControl();
     player.play().catch(()=>finish(true));
@@ -247,6 +274,12 @@ export function mountContinuity(host,{media={}}={}) {
     }
   }
   function input(event) {
+    if (event.target.matches('[data-cb-split]')) {
+      split=event.target.valueAsNumber;
+      event.target.setAttribute('aria-valuetext',splitText(split));
+      $('.cb-frame').style.setProperty('--cb-split',split+'%');
+      return;
+    }
     if (fromShare || !event.target.matches('.cb-form textarea')) return;
     const field=event.target;
     const text=[...field.value].slice(0,maxContinuityNoteLength).join('');
@@ -284,7 +317,8 @@ export function mountContinuity(host,{media={}}={}) {
       return;
     }
     if (cbMemory!==undefined) { memory=Number(cbMemory);clearFeedback();persist();render();return; }
-    if (cbAction==='sound') {play();return;}
+    if (cbAction==='reference') {stopSound();showReference=!showReference;render();return;}
+    if (cbAction==='sound') {play(target.dataset.voice);return;}
     if (cbAction==='download') {saveFile();return;}
     if (cbAction==='share') {
       const recorded=entry().initial ? cut : cuts.find(id=>run.variants[id].initial);
@@ -317,7 +351,7 @@ export function mountContinuity(host,{media={}}={}) {
   function onHash() {
     if(!location.hash.startsWith(sharePrefix))return;
     const shared=readShare(); if(!shared) return;
-    stopSound();run=shared.run;cut=shared.cut;season='sequel';fromShare=true;editing=null;peek=null;reviewOpen=false;clearFeedback();render();
+    stopSound();run=shared.run;cut=shared.cut;season='sequel';fromShare=true;editing=null;peek=null;reviewOpen=false;showReference=false;clearFeedback();render();
   }
   window.addEventListener('hashchange',onHash);
   render();

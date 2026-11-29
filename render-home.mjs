@@ -1,3 +1,5 @@
+import { renderPreview } from './showcase/static.mjs';
+
 function escape(value) {
   if (typeof value !== 'string') throw new TypeError('Expected a text value.');
   return value.replace(/[&<>"']/g, (char) => ({
@@ -36,23 +38,25 @@ function interestEntry({ title, demo }) {
   return `<li>${demo ? `<a href="${escape(demo)}">${escape(title)}</a>` : escape(title)}</li>`;
 }
 
-function projectEntry({ title, stage, action, question, description, demo, scene, sceneLabel, image, filmPair, imageAlt, github, preview, extraLink, extraLabel }) {
+function projectEntry({ title, stage, action, question, description, demo, scene, sceneLabel, image, filmPair, imageAlt, github, preview, extraLink, extraLabel, showcase, contribution }) {
   let visual;
-  if (filmPair) {
-    visual = `<div class="film-diptych" role="img" aria-label="${escape(imageAlt)}">${filmPair.map(src =>
-      `<span><img src="${escape(src)}" width="1536" height="1024" alt=""></span>`).join('')}</div>`;
+  if (showcase === 'drama' || showcase === 'advice') {
+    visual = renderPreview(showcase);
+  } else if (filmPair) {
+    visual = `<a class="film-diptych" href="${escape(demo)}" aria-label="${escape(imageAlt)}">${filmPair.map(src =>
+      `<span><img src="${escape(src)}" width="1536" height="1024" alt=""></span>`).join('')}</a>`;
   } else {
     visual = image
-    ? `<img src="${escape(image)}" width="1536" height="1024" alt="${escape(imageAlt)}">`
-    : `<div class="decision-preview" aria-hidden="true"><strong>${escape(preview.question)}</strong>
-      <div class="diagram-voices">${preview.voices.map(voice => `<span>${escape(voice)}</span>`).join('')}</div>
-      <span class="diagram-end">${escape(preview.decision)}</span></div>`;
+      ? `<a class="project-image" href="${escape(demo)}"><img src="${escape(image)}" width="1536" height="1024" alt="${escape(imageAlt)}"></a>`
+      : preview ? `<div class="decision-preview"><strong>${escape(preview.question)}</strong><p>${preview.voices.map(escape).join(' · ')}</p><span>${escape(preview.decision)}</span></div>` : '';
   }
-  return `<article class="project">
-    <a class="project-visual" href="${escape(demo)}" aria-label="Explore ${escape(title)}">${visual}</a>
-    <div>${stage ? `<p class="project-stage">${escape(stage)}</p>` : ''}
-    <h3><a href="${escape(demo)}">${escape(title)}</a></h3>
-    <p class="question">${escape(question)}</p><p>${escape(description)}</p>
+  return `<article class="project"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
+    <header class="project-heading">${stage ? `<p class="project-stage">${escape(stage)}</p>` : ''}
+      <h3><a href="${escape(demo)}">${escape(title)}</a></h3>
+      ${question ? `<p class="question">${escape(question)}</p>` : ''}</header>
+    <div class="project-visual">${visual}</div>
+    <div class="project-foot">
+    ${contribution ? `<dl class="contribution"><dt>What I built</dt><dd>${escape(contribution)}</dd></dl>` : description ? `<p>${escape(description)}</p>` : ''}
     <div class="actions"><a class="primary" href="${escape(demo)}">${escape(action ?? 'Try the demo')}</a>${scene ? `<a href="${escape(scene)}">${escape(sceneLabel ?? 'Audience network')}</a>` : ''}
     ${extraLink ? `<a href="${escape(extraLink)}">${escape(extraLabel)}</a>` : ''}
     ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div></div></article>`;
@@ -68,7 +72,9 @@ export function renderHome(profile, template) {
     NAME: escape(profile.name),
     HOMEPAGE_URL: escape(homepageUrl.href),
     INITIALS: escape(profile.initials),
-    BIO: escape(profile.bio),
+    BIO: escape(profile.background ? profile.bio + ' ' + profile.background : profile.bio),
+    RESEARCH_INTRO: escape(profile.bio),
+    BACKGROUND: profile.background ? `<p>${escape(profile.background)}</p>` : '',
     CONTACT: profile.email
       ? `<a class="contact-link" href="mailto:${escape(profile.email)}">${escape(profile.email)}</a>`
       : '',
@@ -94,8 +100,11 @@ export function renderHome(profile, template) {
     const navLabel = {interests: 'Research', manuscripts: 'Manuscripts'}[id] ?? title;
     navigation.push({ position, link: `<a href="#${id}">${navLabel}</a>` });
     const body = entries.map(render).join('\n');
+    const quickLinks = id === 'projects' ? entries.filter(entry => entry.showcase && entry.shortTitle)
+      .map(entry => `<a href="#project-${escape(entry.showcase)}">${escape(entry.shortTitle)}</a>`).join('') : '';
+    const sectionTitle = `<h2 class="section-heading" id="${id}-heading">${title}</h2>`;
     values[token] = `<section class="cv-section" id="${id}" aria-labelledby="${id}-heading">
-    <h2 class="section-heading" id="${id}-heading">${title}</h2>
+    ${quickLinks ? `<div class="projects-heading">${sectionTitle}<nav class="project-shortcuts" aria-label="Jump to a project">${quickLinks}</nav></div>` : sectionTitle}
     ${id === 'interests' ? `<ul class="topic-list">${body}</ul>` : `<div class="entry-list">${body}</div>`}
   </section>`;
   }

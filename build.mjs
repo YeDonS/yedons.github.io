@@ -1,4 +1,6 @@
 import { copyFile, cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { renderHome } from './render-home.mjs';
 
 const file = path => new URL(path, import.meta.url);
@@ -6,11 +8,41 @@ const [content, template] = await Promise.all([
   readFile(file('content.json'), 'utf8'),
   readFile(file('index.template.html'), 'utf8'),
 ]);
-const html = renderHome(JSON.parse(content), template);
 
 // Pages caches scripts independently. Keep a returning visitor's map, study and
 // comparison rules on the same deployment when they refresh a saved replay.
 const release = process.env.GITHUB_SHA?.match(/^[a-f0-9]{40}$/)?.[0].slice(0, 12);
+const homepageTemplate = release
+  ? template.replace(/(src|href)="(\.\/[^"]+\.(?:css|js))"/g, `$1="$2?v=${release}"`)
+  : template;
+
+async function buildShowcase() {
+  const fonts = [
+    ['@fontsource/instrument-serif', 'instrument-serif-latin-400-normal.woff2'],
+    ['@fontsource-variable/instrument-sans', 'instrument-sans-latin-wght-normal.woff2'],
+  ];
+  await mkdir(file('dist/fonts/'), { recursive: true });
+  await Promise.all(fonts.flatMap(([pkg, name]) => [
+    copyFile(file('node_modules/' + pkg + '/files/' + name), file('dist/fonts/' + name)),
+    copyFile(file('node_modules/' + pkg + '/LICENSE'), file('dist/fonts/' + name + '.LICENSE')),
+  ]));
+  await Promise.all([
+    copyFile(file('showcase/preview.css'), file('dist/project-previews.css')),
+    copyFile(file('showcase/React-Bits-LICENSE.txt'), file('dist/React-Bits-LICENSE.txt')),
+    build({
+      entryPoints: [fileURLToPath(file('home.mjs'))],
+      outfile: fileURLToPath(file('dist/project-previews.js')),
+      bundle: true,
+      minify: true,
+      format: 'esm',
+      jsx: 'automatic',
+      target: 'es2020',
+      define: { 'process.env.NODE_ENV': '"production"' },
+      legalComments: 'linked',
+    }),
+  ]);
+}
+
 async function buildStudy(study) {
   await cp(file(study + '/'), file('dist/' + study + '/'), { recursive: true });
   if (!release) return;
@@ -33,7 +65,8 @@ async function buildStudy(study) {
 
 await mkdir(file('dist/'), { recursive: true });
 await Promise.all([
-  writeFile(file('dist/index.html'), html),
+  writeFile(file('dist/index.html'), renderHome(JSON.parse(content), homepageTemplate)),
+  buildShowcase(),
   copyFile(file('styles.css'), file('dist/styles.css')),
   cp(file('images/'), file('dist/images/'), { recursive: true }),
   cp(file('lab-ui/'), file('dist/lab-ui/'), { recursive: true }),

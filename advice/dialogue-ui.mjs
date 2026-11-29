@@ -50,6 +50,7 @@ export function mountDialogueLab(host,{getContext}) {
   if (draft.context && draft.owner && sameContext(owner,draft.owner)) context=tidyContext(draft.context);
   let result = incoming || readLocalResult(), source = incoming ? 'shared' : result ? 'saved' : null;
   let current = null, partial = null, status = null;
+  let navigatedRound=0, navigationRun=null;
   let modelReady = false, detailsOpen = false;
   let lastLanguage = draft.language;
   const save = () => { try {sessionStorage.setItem(draftKey,JSON.stringify({...draft,context,owner}));} catch { /* Draft stays in memory. */ } };
@@ -189,16 +190,30 @@ export function mountDialogueLab(host,{getContext}) {
   }
   function transcriptRow(data,n) {
     const turns=branches.map(b=>data[b].turns[n-1]);
-    const firstWords=data.firstWordingChange===n, firstAction=data.firstActionChange===n;
     const difference=data.differences?.find(item=>item.round===n);
-    const unchangedAction=difference?.wordingChanged && !difference.actionChanged;
-    return `<section class="dl-turn${firstAction || firstWords ? ' dl-changed' : ''}" aria-labelledby="dl-turn-${n}"><header><h4 tabindex="-1" id="dl-turn-${n}">${roundLabel(n)} · Morgan</h4>
-      ${firstWords ? `<span>${tr('First wording change','措辞首次不同')}</span>` : ''}${firstAction ? `<span>${tr('First action change','回应类型首次不同')}</span>` : ''}${unchangedAction ? `<span>${tr('Same response type','回应类型相同')}</span>` : ''}</header>
+    return `<section class="dl-turn${difference?.actionChanged ? ' dl-changed' : ''}${navigatedRound===n ? ' dl-target' : ''}" aria-labelledby="dl-turn-${n}"><header><h4 tabindex="-1" id="dl-turn-${n}">${roundLabel(n)} · Morgan</h4>
+      ${difference ? `<span>${changeLabel(difference)}</span>` : ''}</header>
       <div class="dl-pair">${branches.map((b,i)=>outputCell(turns[i],'morgan',b,data.language)).join('')}</div>
       ${turns.some(t=>t?.avery) ? `<h5 tabindex="-1" id="dl-avery-${n}">Avery · ${tr('follow-up','跟进回复')}${data.firstGeneratedDifference?.speaker==='Avery' && data.firstGeneratedDifference.round===n ? `<span> · ${tr('Conversation first diverges here','两条对话从这里分开')}</span>` : ''}</h5><div class="dl-pair dl-follow">${branches.map((b,i)=>outputCell(turns[i],'avery',b,data.language)).join('')}</div>` : ''}</section>`;
   }
-  function jumpSummary(heading,round,speaker='') {
-    return `<div><span>${heading}</span>${round ? `<button type="button" class="dl-jump" data-jump="${round}" data-speaker="${speaker}">${roundLabel(round)}${speaker ? ' · '+speaker : ''}</button>` : `<strong>${tr('No change','各轮相同')}</strong>`}</div>`;
+  function changeLabel(row) {
+    if (row.actionChanged) return row.wordingChanged ? tr('Different response types','回应类型不同') : tr('Same words, different labels','措辞相同，标签不同');
+    return row.wordingChanged ? tr('New wording, same type','措辞不同，类型相同') : tr('Same words and type','措辞和类型均相同');
+  }
+  function firstJump(label,round,speaker='Morgan') {
+    return `<button type="button" class="dl-jump" data-jump="${round}" data-speaker="${speaker}">${label} · ${roundLabel(round)}</button>`;
+  }
+  function roundMap(data) {
+    const jumps=[];
+    if (data.firstGeneratedDifference?.speaker==='Avery') {
+      jumps.push(firstJump(tr('First difference · Avery','最早分歧 · Avery'),data.firstGeneratedDifference.round,'Avery'));
+    }
+    if (data.firstWordingChange) jumps.push(firstJump(tr('First change in Morgan’s wording','Morgan 措辞首次不同'),data.firstWordingChange));
+    if (data.firstActionChange) jumps.push(firstJump(tr('First change in type','类型首次不同'),data.firstActionChange));
+    return `<section class="dl-round-map" aria-labelledby="dl-map-heading"><h3 id="dl-map-heading">${tr('Where do Morgan’s replies differ?','Morgan 从哪一轮开始回应得不一样？')}</h3>
+      <p>${tr('The two openings are supplied. With the same history, perspectives and seeds, the model writes the next turns and labels Morgan’s responses.','两句开场由人给定。两边的经历、各自知道的事和随机种子相同，后续对话和 Morgan 的回应类型由模型生成。')}</p>
+      <div class="dl-round-links">${data.differences.map(row=>`<button type="button" data-round-link data-jump="${row.round}" aria-controls="dl-turn-${row.round}" ${row.round===navigatedRound ? 'aria-current="location"' : ''} class="dl-beat${row.actionChanged ? ' dl-type-change' : ''}"><strong>${roundLabel(row.round)}</strong><span>${changeLabel(row)}</span></button>`).join('')}</div>
+      ${jumps.length ? `<div class="dl-first-links">${jumps.join('')}</div>` : ''}</section>`;
   }
   function conditions(data) {
     const clue=getClue(data.world,data.clue,lang());
@@ -211,6 +226,7 @@ export function mountDialogueLab(host,{getContext}) {
   }
   function renderOutput() {
     const output=$('.dl-output'), data=partial || result;
+    if (data!==navigationRun) {navigationRun=data;navigatedRound=0;}
     if (!data) {output.replaceChildren();return;}
     const complete=!partial;
     const titles={example:tr('Recorded model example','录制的模型示例'),shared:tr('Shared model conversation','分享的模型对话'),saved:tr('Last run in this tab','本标签页上次的推演')};
@@ -219,7 +235,7 @@ export function mountDialogueLab(host,{getContext}) {
     const turnsShown=complete ? data.rounds : Math.max(...branches.map(b=>data[b].turns.length));
     output.innerHTML=`<div class="dl-results-heading"><h2 tabindex="-1">${title}</h2><small>${tr('Model simulation','模型模拟')} · ${languageName(data.language)}${model ? ' · '+escape(model) : ''}</small></div>
       <p class="dl-stale"${isStale() && complete ? '' : ' hidden'}>${tr('Your draft has changed. These are the replies from the last run.','草稿已修改，以下对话对应上次运行时的开场。')}</p>
-      ${complete ? `<div class="dl-summary">${jumpSummary(tr('First generated line to differ','最早不同的模型台词'),data.firstGeneratedDifference?.round,data.firstGeneratedDifference?.speaker)}${jumpSummary(tr('Morgan’s wording first differs','Morgan 的措辞最早不同'),data.firstWordingChange)}${jumpSummary(tr('First change in Morgan’s action label','Morgan 的行动标签最早不同'),data.firstActionChange)}</div>${conditions(data)}` : ''}
+      ${complete ? roundMap(data)+conditions(data) : ''}
       <div class="dl-pair dl-branch-titles">${branches.map(b=>`<strong class="dl-${b}"><i aria-hidden="true"></i>${branchLabel(b)}</strong>`).join('')}</div>
       <div class="dl-opening"><h4>Avery · ${tr('Opening message','开场私信')}</h4><div class="dl-pair">${branches.map(b=>`<div class="dl-cell dl-${b}"><p lang="${data.language}">${escape(data[b].opening)}</p></div>`).join('')}</div></div>
       ${Array.from({length:turnsShown},(_,i)=>transcriptRow(data,i+1)).join('')}
@@ -337,7 +353,15 @@ export function mountDialogueLab(host,{getContext}) {
     } else if (action==='edit') {
       $('[data-opening="edited"]').focus();
     } else if (button.dataset.jump) {
-      const target=$((button.dataset.speaker==='Avery' ? '#dl-avery-' : '#dl-turn-')+Number(button.dataset.jump)); target?.focus({preventScroll:true}); target?.scrollIntoView({block:'start'});
+      navigatedRound=Number(button.dataset.jump);
+      for (const step of host.querySelectorAll('[data-round-link]')) {
+        if (Number(step.dataset.jump)===navigatedRound) step.setAttribute('aria-current','location');
+        else step.removeAttribute('aria-current');
+      }
+      $('.dl-turn.dl-target')?.classList.remove('dl-target');
+      const target=$((button.dataset.speaker==='Avery' ? '#dl-avery-' : '#dl-turn-')+navigatedRound);
+      target?.closest('.dl-turn').classList.add('dl-target');
+      target?.focus({preventScroll:true}); target?.scrollIntoView({block:'start'});
     } else if (action==='use-example' && result) {
       leaveExampleLink(); context=tidyContext(result);
       draft={original:result.original.opening,edited:result.edited.opening,rounds:result.rounds,language:lang()};
