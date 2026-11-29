@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { cases, acknowledgment, timings } from '../advice/ack-model.mjs';
 import { renderPreview } from '../showcase/static.mjs';
 import { getContinuityCase } from '../drama/continuity-model.mjs';
 
@@ -23,16 +23,10 @@ test('the film preview publishes each matched cut before JavaScript loads', () =
   }
 });
 
-test('each advisor preview pairs the supplied opening with Morgan’s recorded reply from that branch', async () => {
-  const path = new URL('../advice/dialogue-example-en.json', import.meta.url);
-  const recording = JSON.parse(await readFile(path, 'utf8')).result;
-  const { markup, data } = preview('advice');
-  assert.deepEqual(data.variants.map(variant => variant.id), ['original', 'edited']);
-  for (const variant of data.variants) {
-    const branch = recording[variant.id];
-    assert.equal(variant.shared + variant.edit, branch.opening);
-    assert.equal(variant.response, branch.turns[0].morgan.line);
-    assert.equal(variant.sameType, branch.turns[0].morgan.action === recording.original.turns[0].morgan.action);
-    assert.ok(markup.includes(variant.response));
-  }
+test('the advisor preview uses the same claims and fixed reply as the study in all three timing conditions', () => {
+  const {markup, data} = preview('advice');
+  assert.deepEqual(data.variants.map(v => v.id).sort(), [...timings].sort());
+  assert.deepEqual(data.claims, cases[0].claims.map(claim => claim.en));
+  assert.equal(data.reply, acknowledgment.en);
+  for (const text of [...data.claims, data.reply]) assert.ok(markup.includes(text));
 });

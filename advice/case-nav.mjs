@@ -2,11 +2,18 @@ import {onLanguageChange,tr,withLanguage} from '../lab-ui/language.mjs';
 
 const nav = document.querySelector('[data-case-nav]');
 const cases = [
-  {path:'/advice/', title:() => tr('Neighborhood market','社区集市')},
+  {path:'/advice/acknowledgment.html', title:() => tr('The advisor’s nod','顾问的一次点头')},
+  {path:'/advice/sources.html', title:() => tr('Trace the sources','追溯意见来源')},
   {path:'/advice/after-the-talk.html', title:() => tr('After the talk','展示之后')},
+  {path:'/advice/', title:() => tr('Neighborhood market','社区集市')},
 ];
 function destination(path) {
   const url = withLanguage(new URL(path,location.origin));
+  if (path === '/advice/') url.searchParams.set('case','market');
+  if (path === '/advice/after-the-talk.html') {
+    url.searchParams.set('mode','live');
+    url.searchParams.set('example','1');
+  }
   const person = new URL(location.href).searchParams.get('person');
   if (/^p[1-8]$/.test(person)) url.searchParams.set('person',person);
   return url.pathname+url.search;

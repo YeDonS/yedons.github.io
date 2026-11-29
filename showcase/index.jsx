@@ -18,6 +18,30 @@ function Frame({children, type, selected}) {
   useLayoutEffect(() => {
     const old = previous.current;
     previous.current = selected;
+    if (type === 'advice' && old !== selected && selected !== 'none') {
+      const video = ref.current.querySelector('video');
+      const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (media.matches) return;
+      let cancelled = false;
+      const stop = () => {
+        cancelled = true;
+        video.pause();
+        delete video.dataset.playing;
+      };
+      const start = () => { if (!cancelled) video.dataset.playing = ''; };
+      video.onplaying = start;
+      video.onended = stop;
+      video.onerror = stop;
+      media.addEventListener('change', stop);
+      if (!video.getAttribute('src')) video.src = '/advice/media/nod.mp4';
+      video.currentTime = 0;
+      video.play().catch(stop);
+      return () => {
+        stop();
+        media.removeEventListener('change', stop);
+        video.onplaying = video.onended = video.onerror = null;
+      };
+    }
     if (type !== 'drama' || old === selected || (selected !== 'swap' && old !== 'swap')) return;
     const stage = ref.current;
     const photo = stage.querySelector('.pv-face-alternate');

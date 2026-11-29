@@ -7,7 +7,10 @@
   font-size: .88rem;
   line-height: 1.4;
 }
-.case-switch > * { padding-block: .4rem; }
+.case-switch > * { display: inline-flex; align-items:center; min-height:2.75rem; padding-block:.4rem; }
 .case-switch a { color: var(--teal); text-underline-offset: .23rem; }
 .case-switch [aria-current] { color: var(--ink); font-weight: 650; border-bottom: 2px solid #326d5c; }
 .case-switch + .lab-heading { margin-top: clamp(1.1rem,3vw,2rem); }
+@media (max-width: 38rem) {
+  .case-switch { margin-top:.55rem; column-gap:1rem; row-gap:0; }
+}

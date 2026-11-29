@@ -16,6 +16,12 @@ const homepageTemplate = release
   ? template.replace(/(src|href)="(\.\/[^"]+\.(?:css|js))"/g, `$1="$2?v=${release}"`)
   : template;
 
+const browserBundle = {
+  bundle: true, minify: true, format: 'esm', jsx: 'automatic',
+  target: 'es2020', define: { 'process.env.NODE_ENV': '"production"' },
+  legalComments: 'linked',
+};
+
 async function buildShowcase() {
   const fonts = [
     ['@fontsource/instrument-serif', 'instrument-serif-latin-400-normal.woff2'],
@@ -32,15 +38,18 @@ async function buildShowcase() {
     build({
       entryPoints: [fileURLToPath(file('home.mjs'))],
       outfile: fileURLToPath(file('dist/project-previews.js')),
-      bundle: true,
-      minify: true,
-      format: 'esm',
-      jsx: 'automatic',
-      target: 'es2020',
-      define: { 'process.env.NODE_ENV': '"production"' },
-      legalComments: 'linked',
+      ...browserBundle,
     }),
   ]);
+}
+
+async function buildSharedUI() {
+  await cp(file('lab-ui/'), file('dist/lab-ui/'), {recursive: true});
+  await build({
+    ...browserBundle,
+    entryPoints: [fileURLToPath(file('lab-ui/study-motion.mjs'))],
+    outfile: fileURLToPath(file('dist/lab-ui/study-motion.mjs')),
+  });
 }
 
 async function buildStudy(study) {
@@ -69,7 +78,7 @@ await Promise.all([
   buildShowcase(),
   copyFile(file('styles.css'), file('dist/styles.css')),
   cp(file('images/'), file('dist/images/'), { recursive: true }),
-  cp(file('lab-ui/'), file('dist/lab-ui/'), { recursive: true }),
+  buildSharedUI(),
   buildStudy('drama'),
   buildStudy('advice'),
 ]);

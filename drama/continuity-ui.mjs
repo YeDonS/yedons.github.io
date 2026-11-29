@@ -1,7 +1,8 @@
+import {gsap,mountEvidence,unmountEvidence} from '../lab-ui/study-motion.mjs';
 import {lang, tr, onLanguageChange} from '../lab-ui/language.mjs';
 import {
   getContinuityCase, createContinuityRun, restoreContinuityRun,
-  saveInitial, hearViewer, saveFinal, setObjection, setFairness, maxContinuityNoteLength,
+  saveInitial, hearViewer, saveFinal, setObjection, setFairness, pinShot, compareShot, reflect, invitationUrl, maxContinuityNoteLength,
 } from './continuity-model.mjs';
 
 const cuts = ['original','swap','rewrite'];
@@ -15,8 +16,8 @@ const defaultMedia = {
   memories:['./continuity-media/memory-1.webp','./continuity-media/memory-2.webp','./continuity-media/memory-3.webp'],
   original:'./continuity-media/ending-original.webp',swap:'./continuity-media/ending-swap.webp',rewrite:'./continuity-media/ending-original.webp',
 };
-function readLocal() {
-  try { return JSON.parse(sessionStorage.getItem(sessionKey)); } catch { return null; }
+function readLocal(key=sessionKey) {
+  try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
 }
 function readShare() {
   if (!location.hash.startsWith(sharePrefix) || location.hash.length>40000) return null;
@@ -46,17 +47,32 @@ function button(action,label,style='subtle') {
 
 export function mountContinuity(host,{media={}}={}) {
   const assets={...defaultMedia,...media};
-  const local=readLocal();
-  let snapshot=readShare();
+  const requestedCut=new URL(location.href).searchParams.get('invite');
+  const invite=cuts.includes(requestedCut) ? requestedCut : null;
+  let storageKey=sessionKey;
+  if(invite) {
+    // A new invite gets its own draft; reloading this exact history entry resumes it.
+    const ticket=history.state?.lastBusGuest || crypto.randomUUID();
+    history.replaceState({...history.state,lastBusGuest:ticket},'');
+    storageKey=sessionKey+'.guest.'+ticket;
+  }
+  const local=readLocal(storageKey);
+  let snapshot=invite ? null : readShare();
   let fromShare=!!snapshot;
   let run=snapshot?.run || restoreContinuityRun(local?.run) || createContinuityRun();
-  let cut=snapshot?.cut || (cuts.includes(local?.cut) ? local.cut : 'original');
+  let cut=snapshot?.cut || (cuts.includes(local?.cut) ? local.cut : invite || 'original');
   let season=snapshot || local?.season==='sequel' ? 'sequel' : 'memory';
   let memory=Number.isInteger(local?.memory) && local.memory>=0 && local.memory<3 ? local.memory : 0;
   let drafts=!fromShare && local?.drafts && typeof local.drafts==='object' ? local.drafts : {};
   let editing=!fromShare && local?.editing===cut ? cut : null;
   let peek=null, shareCopy='', audio=null, soundError=false, disposed=false;
   let showReference=false, split=50, spokenCut=null;
+  const shotSeconds=4;
+  const reelSeconds=shotSeconds*assets.memories.length;
+  let position=memory*shotSeconds, playing=false, animation=0, playOrigin=0, lastTick=-1;
+  let deskShot=null, selectedReading=0, quoteHost=null, frameMotion=null;
+  const clock=seconds=>'0:'+String(Math.floor(seconds)).padStart(2,'0');
+  const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let outcome=!snapshot && location.hash.startsWith(sharePrefix) ? tr('This shared reading could not be restored. Your own visit is open.','这个链接无法还原分享内容。现在显示的是你自己的体验。') : '';
   const $ = selector=>host.querySelector(selector);
   const data = ()=>getContinuityCase(lang());
@@ -72,7 +88,7 @@ export function mountContinuity(host,{media={}}={}) {
   }
   const persist = ()=>{
     if (fromShare) return;
-    try { sessionStorage.setItem(sessionKey,JSON.stringify({run,cut,season,memory,drafts,editing})); } catch { /* This visit remains usable. */ }
+    try { sessionStorage.setItem(storageKey,JSON.stringify({run,cut,season,memory,drafts,editing})); } catch { /* This visit remains usable. */ }
   };
   function stopSound() {
     if (audio) { audio.onended=null; audio.onerror=null; audio.pause(); audio=null; }
@@ -95,9 +111,78 @@ export function mountContinuity(host,{media={}}={}) {
   function soundButton(id, paired=false) {
     return `<button type="button" class="cb-audio" data-cb-action="sound" data-voice="${id}" data-paired="${paired}">${soundLabel(id,paired)}</button>`;
   }
+  function filmstrip(d) {
+    return `<div class="cb-console">
+      <div class="cb-transport"><button type="button" class="cb-transport-key" data-cb-action="play-reel" aria-pressed="${playing}"><span aria-hidden="true" class="cb-play-symbol"></span><span data-play-label>${playing ? tr('Pause','暂停') : tr('Play shots','播放镜头')}</span></button>
+        <input type="range" min="0" max="${reelSeconds}" step=".1" value="${position}" data-cb-seek aria-label="${tr('Seek through the three shots','定位三个镜头')}" aria-valuetext="${clock(position)} / ${clock(reelSeconds)}">
+        <span class="cb-time"><output>${clock(position)}</output> / ${clock(reelSeconds)}</span></div>
+      <div class="cb-filmstrip" role="group" aria-label="${tr('Choose a shot','选择镜头')}">${d.memories.map((scene,i)=>`<button type="button" class="cb-shot" data-cb-memory="${i}" aria-pressed="${memory===i}">
+        <span class="cb-shot-img"><img src="${escape(assets.memories[i])}" alt=""><span>${clock(i*shotSeconds)}</span></span>
+        <strong>${escape(scene.title)}</strong></button>`).join('')}</div></div>`;
+  }
+  function stopReel() {
+    playing=false;cancelAnimationFrame(animation);animation=0;lastTick=-1;
+  }
+  function updatePlayLabel() {
+    const control=$('[data-cb-action="play-reel"]');
+    if(!control)return;
+    control.setAttribute('aria-pressed',String(playing));
+    control.querySelector('[data-play-label]').textContent=playing ? tr('Pause','暂停') : (position>=reelSeconds ? tr('Replay shots','重播镜头') : tr('Play shots','播放镜头'));
+  }
+  function markPin() {
+    const id=data().memories[memory].id, pinned=run.pinnedShot===id;
+    const control=$('[data-cb-action="pin"]');
+    if(control){
+      control.textContent=pinned ? tr('Unpin this shot','取消标记') : tr('Pin this shot','标记这个镜头');
+      control.setAttribute('aria-pressed',String(pinned));
+    }
+    const label=$('[data-pin-label]');
+    if(label)label.textContent=run.pinnedShot ? tr('Pinned','已标记')+' · '+byId(data().memories,run.pinnedShot).title : '';
+  }
+  function moveReel(value,animate) {
+    if(season!=='memory')return;
+    position=Math.min(reelSeconds,Math.max(0,value));
+    const index=Math.min(assets.memories.length-1,Math.floor(position/shotSeconds));
+    if(index!==memory){
+      memory=index;
+      const scene=data().memories[memory], frame=$('.cb-memory-frame img');
+      frame.src=assets.memories[memory];frame.alt=scene.text;
+      $('.cb-memory-frame .cb-line').textContent=scene.title;
+      $('[data-scene-description]').textContent=scene.text;
+      $('[data-scene-heading]').textContent=scene.title;
+      $('[data-scene-clock]').textContent=clock(index*shotSeconds)+' – '+clock((index+1)*shotSeconds);
+      for(const shot of host.querySelectorAll('[data-cb-memory]')) shot.setAttribute('aria-pressed',String(Number(shot.dataset.cbMemory)===index));
+      markPin();persist();
+      if(animate && !reduceMotion()) {
+        frameMotion?.kill();
+        frameMotion=gsap.fromTo(frame,{opacity:.65},{opacity:1,duration:.32,clearProps:'opacity',ease:'power2.out'});
+      }
+    }
+    const seek=$('[data-cb-seek]');
+    if(seek) {
+      seek.value=String(position);seek.setAttribute('aria-valuetext',clock(position)+' / '+clock(reelSeconds));
+      seek.style.setProperty('--played',(100*position/reelSeconds)+'%');
+      $('.cb-time output').textContent=clock(position);
+    }
+  }
+  function tick(time) {
+    if(!playing)return;
+    if(time-lastTick>80 || time-playOrigin>=reelSeconds*1000) {
+      lastTick=time;moveReel((time-playOrigin)/1000,true);
+    }
+    if(position>=reelSeconds) {stopReel();updatePlayLabel();return;}
+    animation=requestAnimationFrame(tick);
+  }
   function renderScene() {
     const d=data(), isMemory=season==='memory', selected=byId(d.variants,cut);
+    const evidence=!isMemory && deskShot && byId(d.memories,deskShot);
     const scene=isMemory ? d.memories[memory] : selected;
+    if(evidence) {
+      const index=d.memories.indexOf(evidence);
+      return `<div class="cb-cinema cb-projector" tabindex="-1"><div class="cb-cinema-bar"><span class="cb-film-name">${escape(d.title)}</span>${button('leave-desk',tr('Return to the sequel','回到续集'),'back-film')}</div>
+        <figure class="cb-frame"><img src="${escape(assets.memories[index])}" alt="${escape(evidence.text)}"><figcaption><span class="cb-film-label">${tr('Season one','第一季')} · ${clock(index*shotSeconds)}</span><p class="cb-line cb-scene-title">${escape(evidence.title)}</p></figcaption></figure>
+        <div class="cb-strip-key">${tr('Rewatch the evidence','回看作为依据的镜头')}</div><div class="cb-filmstrip" role="group" aria-label="${tr('Select a shot to interpret','选择要解读的镜头')}">${d.memories.map((item,i)=>`<button type="button" data-cb-evidence-shot="${item.id}" class="cb-shot" aria-pressed="${deskShot===item.id}"><span class="cb-shot-img"><img src="${escape(assets.memories[i])}" alt=""><span>${clock(i*shotSeconds)}</span></span><strong>${escape(item.title)}</strong></button>`).join('')}</div></div>`;
+    }
     const image=isMemory ? assets.memories[memory] : assets[cut];
     const alt=isMemory ? scene.text : (cut==='swap'
       ? tr('Aya at the wheel with the alternate synthetic face.','换上另一张合成面孔的阿遥坐在驾驶座上。')
@@ -128,17 +213,18 @@ export function mountContinuity(host,{media={}}={}) {
           : `<figcaption>${caption(isMemory ? tr('Season one','第一季') : faceWipe ? tr('Same spoken line','两版同一句对白') : selected.title,isMemory ? scene.title : scene.line)}</figcaption>`}
       </figure>
       ${faceWipe ? `<p class="cb-wipe-key"><span>${escape(original.title)}</span><span>${tr('Drag the divider','拖动分界线')}</span><span>${escape(selected.title)}</span></p>` : ''}
-      ${isMemory ? '' : `<div class="cb-cut-menu" role="group" aria-label="${tr('Compare the cuts','对照三个版本')}">${version}</div>
+      ${isMemory ? filmstrip(d) : `<div class="cb-cut-menu" role="group" aria-label="${tr('Compare the cuts','对照三个版本')}">${version}</div>
         <div class="cb-encounter"><p>${escape(d.encounter.text)}</p>${sound ? `<div class="cb-voice-actions">${twoLines ? soundButton('original',true)+soundButton(cut,true) : soundButton(cut)}</div>` : ''}</div>
         <p class="cb-audio-status" role="status" ${soundError?'':'hidden'}>${tr('Audio could not play. The full line appears on the still.','音频暂时无法播放，画面上可读完整台词。')}</p>`}
     </div>`;
   }
   function memories() {
-    const d=data();
-    return `<div class="cb-panel-head"><h2 tabindex="-1">${tr('Remember her night shift','记住她的夜班')}</h2></div>
-      <div class="cb-beats" role="group" aria-label="${tr('Scenes from season one','第一季的镜头')}">${d.memories.map((scene,i)=>
-        `<button type="button" class="cb-beat" data-cb-memory="${i}" aria-pressed="${i===memory}"><img src="${escape(assets.memories[i])}" alt=""><span><strong>${escape(scene.title)}</strong><small>${escape(scene.text)}</small></span></button>`).join('')}</div>
-      <div class="cb-actions">${button('sequel',tr('Compare the sequel','看续集的三个版本'),'primary')}</div>`;
+    const d=data(), scene=d.memories[memory], pin=run.pinnedShot && byId(d.memories,run.pinnedShot);
+    return `<div class="cb-sheet-top"><span>${tr('Shot notebook','镜头手记')}</span><span data-scene-clock>${clock(memory*shotSeconds)} – ${clock((memory+1)*shotSeconds)}</span></div>
+      <div class="cb-panel-head"><h2 data-scene-heading tabindex="-1">${escape(scene.title)}</h2></div>
+      <p class="cb-scene-description" data-scene-description>${escape(scene.text)}</p>
+      <div class="cb-pin-line">${fromShare ? '' : `<button type="button" class="cb-pin" data-cb-action="pin" aria-pressed="${pin?.id===scene.id}">${pin?.id===scene.id ? tr('Unpin this shot','取消标记') : tr('Pin this shot','标记这个镜头')}</button>`}<span data-pin-label>${pin?tr('Pinned','已标记')+' · '+escape(pin.title):''}</span></div>
+      <div class="cb-next"><p>${tr('Which moment would you take into the sequel?','看续集时，你会记住哪个瞬间？')}</p>${button('sequel',tr('Compare the sequel','看续集的三个版本'),'primary')}</div>`;
   }
   function form() {
     const d=data(), a=draft(), revision=!!entry().initial;
@@ -148,6 +234,7 @@ export function mountContinuity(host,{media={}}={}) {
       ${group('liking',tr('Do you like this ending?','你喜欢这个结局吗？'),d.likingOptions,a.liking)}
       <div class="cb-detail"><label for="cb-detail-id">${tr('Which detail mattered to you?','哪个细节影响了你？')}</label>
         <select id="cb-detail-id" name="detail"><option value="">${tr('Choose a detail','选一个细节')}</option>${d.detailOptions.map(x=>`<option value="${escape(x.id)}" ${x.id===a.detail?'selected':''}>${escape(x.label)}</option>`).join('')}</select></div>
+      ${run.pinnedShot ? `<p class="cb-cited">${tr('Your pinned shot','你标记的镜头')} · ${escape(byId(d.memories,run.pinnedShot).title)}</p>` : ''}
       <details class="cb-note" ${noteOpen?'open':''}><summary>${tr('Put it in your own words','用自己的话说')}</summary>
         <textarea name="note" rows="2" aria-label="${tr('Your own observation','你看到的细节')}" placeholder="${tr('Which moment stayed with you?','哪个瞬间让你这么想？')}">${escape(a.note)}</textarea></details>
       <div class="cb-actions"><button type="submit" class="cb-primary" ${validDraft()?'':'disabled'}>${revision ? tr('Save my judgment','记下现在的判断') : tr('Record my first reading','记下我的判断')}</button>
@@ -158,9 +245,22 @@ export function mountContinuity(host,{media={}}={}) {
     return !!a.continuity && !!a.liking && !!a.detail && (a.detail!=='other' || !!a.note?.trim());
   }
   function answerLabel(options,id) { return byId(options,id)?.label || ''; }
+  function openDeskButton() {
+    return `<div class="cb-desk-launch"><span>${tr('Season one, revisited','重看第一季')}</span>${button('open-desk',tr('One shot, two readings','同一镜头，两种解读'),'secondary')}</div>`;
+  }
+  function evidencePanel() {
+    const d=data(), shot=byId(d.memories,deskShot);
+    return `<div class="cb-sheet-top"><span>${tr('Evidence notebook','镜头手记')}</span><span>${escape(shot.title)}</span></div>
+      <div class="cb-panel-head"><h2 tabindex="-1">${tr('One shot, two readings','同一镜头，两种解读')}</h2></div>
+      <p class="cb-disclosure">${tr('Two fictional viewers look at this exact frame.','两位虚构观众看的都是这一个镜头。')}</p>
+      <div class="cb-reading-tabs" role="group" aria-label="${tr('Fictional viewers','虚构观众')}">${['Robin','Jules'].map((name,i)=>`<button type="button" data-cb-reading="${i}" aria-pressed="${selectedReading===i}">${name}</button>`).join('')}</div>
+      <blockquote class="cb-desk-quote" data-desk-quote></blockquote>
+      <div class="cb-other-reading"><span>${selectedReading===0?'Jules':'Robin'}</span><p>${escape(d.readings[deskShot][1-selectedReading])}</p></div>
+      ${fromShare ? '' : `<div class="cb-actions">${button('desk-keep',tr('Keep my judgment','坚持原判断'),'primary')}${button('desk-revise',tr('Revise my judgment','修改判断'),'secondary')}</div>`}`;
+  }
   function interpretation() {
     const d=data(), part=entry(), viewer=latestViewer();
-    return `<div class="cb-panel-head"><h2 tabindex="-1">${tr('Whose reading would you hear?','你想听谁解释？')}</h2></div>
+    return `${openDeskButton()}<div class="cb-panel-head"><h2 tabindex="-1">${tr('Whose reading would you hear?','你想听谁解释？')}</h2></div>
       <p class="cb-disclosure">${tr('Three fictional audience perspectives','三位虚构观众的解读')}</p>
       <div class="cb-voices" role="group" aria-label="${tr('Audience perspectives','观众解读')}">${d.viewers.map(v=>`<button type="button" data-cb-viewer="${v.id}" aria-pressed="${v.id===viewer?.id}">${escape(v.title)}</button>`).join('')}</div>
       ${viewer ? `<blockquote class="cb-quote"><p>${escape(viewer.quote[cut])}</p></blockquote>` : ''}
@@ -183,14 +283,19 @@ export function mountContinuity(host,{media={}}={}) {
     ];
     return `<div class="cb-panel-head"><h2 tabindex="-1">${fromShare ? tr('Shared reading','分享的判断') : tr('How your reading changed','判断前后')}</h2><span>${escape(cutLabel(cut))}</span></div>
       <table class="cb-record"><thead><tr><th scope="col"><span class="cb-sr">${tr('Judgment','判断')}</span></th><th scope="col">${tr('First reading','最初')}</th><th scope="col">${p.final ? tr('Final reading','最后') : tr('Still open','待判断')}</th></tr></thead><tbody>${aspects.map(([label,opts,id])=>`<tr><th scope="row">${escape(label)}</th><td>${escape(answerLabel(opts,p.initial[id]))}</td><td class="${p.final && p.initial[id]!==p.final[id]?'cb-changed':''}">${p.final?escape(answerLabel(opts,p.final[id])):'—'}</td></tr>`).join('')}</tbody></table>
+      ${(p.initial.shot || final.shot) ? `<p class="cb-cited">${tr('Shot cited in the first reading','最初判断引用的镜头')} · ${escape(byId(d.memories,p.initial.shot)?.title || '—')}${p.final && p.final.shot!==p.initial.shot ? `<br>${tr('Shot cited in the final reading','最后判断引用的镜头')} · ${escape(byId(d.memories,p.final.shot)?.title || '—')}` : ''}</p>` : ''}
       ${final.note ? `<p class="cb-own-note">${escape(final.note)}</p>` : ''}
       ${p.heard.length ? `<div class="cb-heard"><small>${tr('Read audience perspectives','看过的解读')}</small><div class="cb-voices">${p.heard.map(id=>`<button type="button" data-cb-peek="${id}" aria-pressed="${peek===id}">${escape(byId(d.viewers,id).title)}</button>`).join('')}</div></div>` : ''}
       ${peek && viewer ? `<blockquote class="cb-quote"><p>${escape(viewer.quote[cut])}</p></blockquote>` : ''}
+      ${openDeskButton()}
+      ${p.final ? [['loss',tr('What feels missing, if anything?','你觉得少了什么吗？')],['keep',tr('What would you want a future writer to keep?','如果再改写一次，你最想保留什么？')]].filter(([field])=>!fromShare||p[field]).map(([field,label])=>
+        `<div class="cb-reflect"><label for="cb-${field}">${label}</label>${fromShare ? `<p>${escape(p[field])}</p>` : `<textarea id="cb-${field}" data-cb-${field} rows="2" placeholder="${tr('Optional reflection','可以留空')}">${escape(p[field])}</textarea>`}</div>`).join('') : ''}
       ${ethics()}
       ${fromShare ? '' : `<div class="cb-actions">${button('compare',tr('Try another cut','对照另一版'),'primary')}${button('reopen',tr('Hear another reading','再听一个解读'))}</div>`}`;
   }
   function panel() {
     if (season==='memory') return memories();
+    if (deskShot && entry().initial) return evidencePanel();
     if (fromShare) return entry().initial ? summary() : `<div class="cb-panel-head"><h2>${escape(cutLabel(cut))}</h2></div><p>${tr('This cut has no recorded judgment in the shared visit.','分享者还没有评价这一版。')}</p>`;
     if (!entry().initial || editing===cut) return form();
     if (entry().final && !reviewOpen) return summary();
@@ -207,21 +312,36 @@ export function mountContinuity(host,{media={}}={}) {
         return `<tr><th scope="row">${escape(cutLabel(id))}<small>${row.final ? tr('Final reading','最后判断') : tr('First reading','最初判断')}</small></th><td>${escape(answerLabel(d.continuityOptions,a.continuity))}</td><td>${escape(answerLabel(d.likingOptions,a.liking))}</td></tr>`;
       }).join('')}</tbody></table></details>`;
   }
+  function guestTools() {
+    const recorded=entry().initial ? cut : cuts.find(id=>run.variants[id].initial);
+    if(!recorded)return '';
+    const url=invitationUrl(location.href,lang(),cut);
+    return `<div class="cb-tools">${button('share',tr('Share this reading as a replay','分享判断回放'))}${button('download',tr('Download this visit','下载本次记录'))}
+      <span>${fromShare ? tr('The replay includes the shared viewer’s notes.','回放包含分享者写下的文字。') : tr('The replay includes your judgments and notes.','回放包含你的判断和文字。')}</span></div>
+      <div class="cb-invitation"><div><strong>${tr('Invite another viewer','邀请另一位观众')}</strong><p>${tr('Ask which shot shaped their reading of Aya. The invitation opens the same cut with a blank notebook.','请对方指出，哪个镜头影响了对阿遥的判断。邀请链接会打开同一版本，手记从空白开始。')}</p></div>
+        <div><a data-cb-invitation href="${escape(url)}">${tr('Open guest screening','打开独立放映')}</a>${button('copy-invite',tr('Copy invitation','复制邀请链接'))}</div></div>`;
+  }
   function render() {
     if (disposed) return;
     if ($('.cb-comparison')) compareOpen=$('.cb-comparison').open;
     const d=data(), active=host.contains(document.activeElement) ? document.activeElement : null;
+    const title=lang()==='zh' ? `<span>${escape(d.hook).replace('。','。</span><span>')}</span>` : escape(d.hook);
     const control=active?.getAttributeNames().find(name=>name.startsWith('data-cb-'));
     const value=control ? active.getAttribute(control) : '';
-    host.classList.add('cb');
-    host.innerHTML=`<header class="cb-intro"><h1>${escape(d.hook)}</h1><p>${escape(d.setup)}</p></header>
+    if(quoteHost) {unmountEvidence(quoteHost);quoteHost=null;}
+    frameMotion?.kill();frameMotion=null;
+    host.classList.add('cb');host.dataset.season=season;
+    host.innerHTML=`<header class="cb-intro"><h1>${title}</h1><p>${escape(d.setup)}</p></header>
       ${fromShare ? `<div class="cb-replay"><span>${tr('A shared visitor reading','正在回看分享者的判断')}</span>${button('mine',tr('Start my own visit','进入我自己的体验'))}</div>` : ''}
+      ${invite ? `<div class="cb-guest" data-guest-screening><strong>${tr('Independent screening','独立放映')} · ${escape(cutLabel(invite))}</strong><a href="?mode=story&amp;lang=${lang()}">${tr('Return to my own visit','返回我的原有记录')}</a></div>` : ''}
       <div class="cb-composition">${renderScene()}<section class="cb-panel" aria-label="${tr('Interactive screening','互动放映')}">${panel()}</section></div>
       <p class="cb-provenance">${tr('The scene, three cuts and questions are scripted. Stills and voice are AI-generated. The audience readings are fictional.','场景、三个版本和提问按研究设计编排。剧照与配音由 AI 生成，观众解读为虚构。')}</p>
       ${acrossCuts(d)}
-      ${Object.values(run.variants).some(p=>p.initial) ? `<div class="cb-tools">${button('share',tr('Share readings and notes','分享判断与文字'))}${button('download',tr('Download this visit','下载本次记录'))}
-          <span>${fromShare ? tr('The link includes the shared visitor’s notes.','链接包含分享者写下的文字。') : tr('Saved in this tab. Sharing includes your written notes.','记录留在此标签页，分享链接会包含你写的文字。')}</span></div>` : ''}
+      ${guestTools()}
       <div class="cb-status" role="status">${escape(outcome)}${shareCopy ? `<input type="url" readonly aria-label="${tr('Share link','分享链接')}" value="${escape(shareCopy)}">` : ''}</div>`;
+    if(season==='memory'){moveReel(position,false);updatePlayLabel();}
+    quoteHost=$('[data-desk-quote]');
+    if(quoteHost)mountEvidence(quoteHost,d.readings[deskShot][selectedReading],{animate:true});
     if (control) {
       const match=Array.from(host.querySelectorAll('['+control+']')).find(el=>el.getAttribute(control)===value &&
         (control!=='data-cb-fair' || el.value===active.value));
@@ -231,7 +351,7 @@ export function mountContinuity(host,{media={}}={}) {
   function clearFeedback() { outcome='';shareCopy=''; }
   function focusPanel() { $('.cb-panel h2')?.focus({preventScroll:true}); }
   function toCut(next) {
-    stopSound();cut=next;season='sequel';editing=null;peek=null;reviewOpen=false;soundError=false;
+    stopReel();deskShot=null;stopSound();cut=next;season='sequel';editing=null;peek=null;reviewOpen=false;soundError=false;
     if (cut==='original') showReference=false;
     clearFeedback();persist();render();
   }
@@ -274,6 +394,14 @@ export function mountContinuity(host,{media={}}={}) {
     }
   }
   function input(event) {
+    if (event.target.matches('[data-cb-seek]')) {
+      stopReel();moveReel(event.target.valueAsNumber,false);updatePlayLabel();return;
+    }
+    if (!fromShare && event.target.matches('[data-cb-keep], [data-cb-loss]')) {
+      const field=event.target, note=[...field.value].slice(0,maxContinuityNoteLength).join('');
+      if(field.value!==note)field.value=note;
+      run=reflect(run,cut,field.hasAttribute('data-cb-loss')?'loss':'keep',note);persist();return;
+    }
     if (event.target.matches('[data-cb-split]')) {
       split=event.target.valueAsNumber;
       event.target.setAttribute('aria-valuetext',splitText(split));
@@ -290,7 +418,7 @@ export function mountContinuity(host,{media={}}={}) {
     if (!event.target.matches('.cb-form')) return;
     event.preventDefault();
     if(fromShare || !validDraft())return;
-    const a=draft(), value={continuity:a.continuity,liking:a.liking,detail:a.detail,note:a.note||''};
+    const a=draft(), value={continuity:a.continuity,liking:a.liking,detail:a.detail,note:a.note||'',shot:run.pinnedShot};
     const key=draftKey();
     if (entry().initial) run=saveFinal(run,cut,value);
     else run=saveInitial(run,cut,value);
@@ -306,9 +434,39 @@ export function mountContinuity(host,{media={}}={}) {
     const target=event.target.closest('button');
     if (!target || !host.contains(target)) return;
     const {cbCut,cbSeason,cbMemory,cbAction,cbViewer,cbPeek}=target.dataset;
+    if(cbAction==='play-reel') {
+      if(playing)stopReel();
+      else {
+        if(position>=reelSeconds)moveReel(0,false);
+        playing=true;playOrigin=performance.now()-position*1000;animation=requestAnimationFrame(tick);
+      }
+      updatePlayLabel();return;
+    }
+    if(cbAction==='pin' && !fromShare) {
+      stopReel();updatePlayLabel();
+      const id=data().memories[memory].id;
+      run=pinShot(run,run.pinnedShot===id ? null : id);markPin();persist();return;
+    }
+    if(cbAction==='open-desk' || target.dataset.cbEvidenceShot) {
+      if(!entry().initial)return;
+      deskShot=target.dataset.cbEvidenceShot || entry().initial.shot || run.pinnedShot || data().memories[fromShare ? 0 : memory].id;
+      selectedReading=0;stopSound();
+      if(!fromShare) {run=compareShot(run,cut,deskShot);persist();}
+      render();if(cbAction==='open-desk')focusPanel();return;
+    }
+    if(target.dataset.cbReading!==undefined && deskShot) {
+      selectedReading=Number(target.dataset.cbReading);render();return;
+    }
+    if(cbAction==='leave-desk') {deskShot=null;render();focusPanel();return;}
+    if(cbAction==='desk-keep'||cbAction==='desk-revise') {
+      if(fromShare)return;deskShot=null;reviewOpen=false;peek=null;
+      if(cbAction==='desk-keep')run=saveFinal(run,cut,entry().final || entry().initial);
+      else editing=cut;
+      persist();render();focusPanel();return;
+    }
     if (cbCut) { if(cbCut!==cut) toCut(cbCut);return; }
     if (cbSeason || cbAction==='sequel') {
-      stopSound();soundError=false;season=cbSeason || 'sequel';clearFeedback();persist();render();
+      stopReel();deskShot=null;stopSound();soundError=false;season=cbSeason || 'sequel';clearFeedback();persist();render();
       if(cbAction==='sequel') {
         if(matchMedia('(max-width:675px)').matches) {
           $('.cb-cinema').focus({preventScroll:true});$('.cb-cinema').scrollIntoView({block:'start'});
@@ -316,22 +474,21 @@ export function mountContinuity(host,{media={}}={}) {
       }
       return;
     }
-    if (cbMemory!==undefined) { memory=Number(cbMemory);clearFeedback();persist();render();return; }
+    if (cbMemory!==undefined) {stopReel();moveReel(Number(cbMemory)*shotSeconds,true);updatePlayLabel();clearFeedback();persist();return;}
     if (cbAction==='reference') {stopSound();showReference=!showReference;render();return;}
     if (cbAction==='sound') {play(target.dataset.voice);return;}
     if (cbAction==='download') {saveFile();return;}
-    if (cbAction==='share') {
+    if (cbAction==='share' || cbAction==='copy-invite') {
       const recorded=entry().initial ? cut : cuts.find(id=>run.variants[id].initial);
-      const address=shareUrl(run,recorded);shareCopy='';
-      try {await navigator.clipboard.writeText(address);outcome=tr('Link copied.','已复制链接。');}
-      catch {shareCopy=address;outcome=tr('Copy the link to share this visit.','复制链接即可分享本次体验。');}
+      const inviting=cbAction==='copy-invite';
+      const address=inviting ? invitationUrl(location.href,lang(),cut) : shareUrl(run,recorded);shareCopy='';
+      try {await navigator.clipboard.writeText(address);outcome=inviting ? tr('Invitation copied.','已复制独立放映邀请。') : tr('Replay link copied.','已复制回放链接。');}
+      catch {shareCopy=address;outcome=inviting ? tr('Copy this invitation.','复制这个邀请链接。') : tr('Copy this replay link.','复制这个回放链接。');}
       render();$('.cb-status input')?.select();return;
     }
     if(cbPeek){peek=peek===cbPeek ? null : cbPeek;render();return;}
     if (cbAction==='mine') {
-      const url=new URL(location.href); url.hash='';history.replaceState(history.state,'',url);
-      const saved=readLocal();run=restoreContinuityRun(saved?.run) || createContinuityRun();drafts=saved?.drafts || {};
-      fromShare=false;snapshot=null;editing=null;peek=null;reviewOpen=false;clearFeedback();persist();render();return;
+      location.assign('?mode=story&lang='+lang());return;
     }
     if (fromShare || season!=='sequel') return;
     if (cbViewer) {run=hearViewer(run,cut,cbViewer);peek=cbViewer;}
@@ -346,16 +503,19 @@ export function mountContinuity(host,{media={}}={}) {
     clearFeedback();persist();render();if(cbAction==='hold'||cbAction==='revise')focusPanel();
   }
   host.addEventListener('click',click);host.addEventListener('input',input);host.addEventListener('change',change);host.addEventListener('submit',submit);
-  const translate=()=>{stopSound();soundError=false;clearFeedback();render();};
+  const visibility=()=>{if(document.hidden){stopReel();stopSound();updatePlayLabel();updateSoundControl();}};
+  document.addEventListener('visibilitychange',visibility);
+  const translate=()=>{stopReel();stopSound();soundError=false;clearFeedback();render();};
   const unsubscribe=onLanguageChange(translate);
   function onHash() {
-    if(!location.hash.startsWith(sharePrefix))return;
+    if(invite || !location.hash.startsWith(sharePrefix))return;
     const shared=readShare(); if(!shared) return;
-    stopSound();run=shared.run;cut=shared.cut;season='sequel';fromShare=true;editing=null;peek=null;reviewOpen=false;showReference=false;clearFeedback();render();
+    stopReel();deskShot=null;stopSound();run=shared.run;cut=shared.cut;season='sequel';fromShare=true;editing=null;peek=null;reviewOpen=false;showReference=false;clearFeedback();render();
   }
   window.addEventListener('hashchange',onHash);
   render();
-  return {refresh:render,deactivate:stopSound,destroy(){
+  return {refresh:render,deactivate(){stopReel();stopSound();},destroy(){
+    stopReel();frameMotion?.kill();if(quoteHost)unmountEvidence(quoteHost);document.removeEventListener('visibilitychange',visibility);
     disposed=true;stopSound();unsubscribe();window.removeEventListener('hashchange',onHash);
     host.removeEventListener('click',click);host.removeEventListener('input',input);host.removeEventListener('change',change);host.removeEventListener('submit',submit);
   }};

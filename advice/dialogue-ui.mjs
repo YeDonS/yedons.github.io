@@ -1,4 +1,5 @@
 import {lang,tr,onLanguageChange} from '../lab-ui/language.mjs';
+import {gsap, mountEvidence, unmountEvidence} from '../lab-ui/study-motion.mjs';
 import {getCreditCase,getClue,getDebrief} from './credit-model.mjs';
 import {readDialogueReplay,loadDialogueExample,shareDialogue,downloadDialogue,validateDialogue} from './dialogue-store.mjs';
 
@@ -51,6 +52,7 @@ export function mountDialogueLab(host,{getContext}) {
   let result = incoming || readLocalResult(), source = incoming ? 'shared' : result ? 'saved' : null;
   let current = null, partial = null, status = null;
   let navigatedRound=0, navigationRun=null;
+  let watchRound=1, watchTimer=null, watchMotion=null, watchEvidence=null;
   let modelReady = false, detailsOpen = false;
   let lastLanguage = draft.language;
   const save = () => { try {sessionStorage.setItem(draftKey,JSON.stringify({...draft,context,owner}));} catch { /* Draft stays in memory. */ } };
@@ -81,6 +83,7 @@ export function mountDialogueLab(host,{getContext}) {
         '实时推演在你的设备上运行 '+model+'。首次点「在本机推演」后，这个浏览器从 Hugging Face 获取约 1.7 GB（GPU）或 2.0 GB（CPU）的模型文件，之后可复用缓存。CPU 推演可能需要几分钟。');
   }
   function renderFrame() {
+    clearWatch();
     host.classList.add('dl-lab');
     host.innerHTML = contextMarkup()+`<section class="dl-editor" aria-labelledby="dl-write-title">
       <div class="dl-editor-head"><h2 id="dl-write-title">${tr('Your message as Avery','以 Avery 的身份写私信')}</h2>
@@ -200,6 +203,85 @@ export function mountDialogueLab(host,{getContext}) {
     if (row.actionChanged) return row.wordingChanged ? tr('Different response types','回应类型不同') : tr('Same words, different labels','措辞相同，标签不同');
     return row.wordingChanged ? tr('New wording, same type','措辞不同，类型相同') : tr('Same words and type','措辞和类型均相同');
   }
+  function watchPanel(data) {
+    const rounds = data.differences.map((difference, index) => {
+      const pair = branches.map(branch => {
+        const response = data[branch].turns[index].morgan;
+        const tag = tr(...(actionLabels[response.action] || actionLabels.other));
+        const opening = branch==='original' ? tr('After Avery’s original opening','听过 Avery 原开场后') : tr('After Avery’s edited opening','听过 Avery 改写的开场后');
+        return `<div class="dl-watch-branch"><strong>${opening}</strong><blockquote lang="${escape(data.language)}">${escape(response.line)}</blockquote><span>${escape(tag)}</span></div>`;
+      }).join('');
+      return `<div class="dl-watch-pair" data-watch-round="${difference.round}" aria-hidden="true" inert>${pair}</div>`;
+    }).join('');
+    return `<section class="dl-watch" aria-labelledby="dl-watch-title"><div class="dl-watch-head">
+      <h3 id="dl-watch-title">${tr('Morgan, side by side','并排看 Morgan 的回应')}</h3>
+      <span data-watch-index></span></div><div class="dl-watch-screen">${rounds}</div>
+      <div class="dl-watch-readout" aria-live="polite"><div data-watch-verdict></div></div>
+      <div class="dl-watch-controls"><button type="button" data-do="watch-play"></button>
+      <button type="button" data-do="watch-back">${tr('Previous round','上一轮')}</button>
+      <button type="button" data-do="watch-forward">${tr('Next round','下一轮')}</button></div></section>`;
+  }
+  function stopWatch() {
+    clearTimeout(watchTimer);
+    watchTimer=null;
+    const play=$('[data-do="watch-play"]');
+    if (play) {
+      play.textContent=tr('Play comparison','播放对照');
+      play.setAttribute('aria-pressed','false');
+    }
+  }
+  function clearWatch() {
+    stopWatch();
+    watchMotion?.revert();
+    watchMotion=null;
+    if (watchEvidence) unmountEvidence(watchEvidence);
+    watchEvidence=null;
+  }
+  function showWatch(animate=false) {
+    const panel=$('.dl-watch');
+    if (!panel || !result) return;
+    watchMotion?.revert();
+    watchMotion=null;
+    for (const row of panel.querySelectorAll('[data-watch-round]')) {
+      const active=Number(row.dataset.watchRound)===watchRound;
+      row.inert=!active;
+      row.setAttribute('aria-hidden',String(!active));
+    }
+    const difference=result.differences[watchRound-1];
+    panel.dataset.typeChange=String(difference.actionChanged);
+    $('[data-watch-index]').textContent=roundLabel(watchRound)+' / '+result.rounds;
+    watchEvidence=$('[data-watch-verdict]');
+    const reading=difference.actionChanged && !difference.wordingChanged
+      ? tr('Same wording · different model labels','措辞相同 · 模型分类不同')
+      : difference.actionChanged ? tr('Different wording · different model labels','措辞不同 · 模型分类不同')
+      : difference.wordingChanged ? tr('Different wording · same model label','措辞不同 · 模型分类相同')
+      : tr('Same wording · same model label','措辞相同 · 模型分类相同');
+    mountEvidence(watchEvidence,reading,{animate});
+    $('[data-do="watch-back"]').disabled=watchRound===1;
+    $('[data-do="watch-forward"]').disabled=watchRound===result.rounds;
+    const play=$('[data-do="watch-play"]');
+    play.textContent=watchTimer ? tr('Pause','暂停') : tr('Play comparison','播放对照');
+    play.setAttribute('aria-pressed',String(!!watchTimer));
+    if (animate) {
+      watchMotion=gsap.matchMedia();
+      watchMotion.add('(prefers-reduced-motion: no-preference)',()=>{
+        const row=panel.querySelector('[aria-hidden="false"]');
+        gsap.fromTo(row.querySelectorAll('blockquote'),{y:4,opacity:.55},{y:0,opacity:1,stagger:.08,duration:.3,ease:'power2.out',clearProps:'opacity,transform'});
+      },panel);
+    }
+  }
+  function scheduleWatch() {
+    // Give the longer of these two actual responses time to be read.
+    const length=Math.max(...branches.map(b=>result[b].turns[watchRound-1].morgan.line.length));
+    const dwell=Math.min(14000,Math.max(6500,length*(result.language==='zh'?180:76)));
+    watchTimer=setTimeout(()=>{
+      watchTimer=null;
+      if (host.hidden || document.hidden || !result || !$('.dl-watch')) {stopWatch();return;}
+      watchRound++;
+      if (watchRound<result.rounds) scheduleWatch();
+      showWatch(true);
+    },dwell);
+  }
   function firstJump(label,round,speaker='Morgan') {
     return `<button type="button" class="dl-jump" data-jump="${round}" data-speaker="${speaker}">${label} · ${roundLabel(round)}</button>`;
   }
@@ -225,8 +307,9 @@ export function mountDialogueLab(host,{getContext}) {
     return !!result && ['live','saved'].includes(source) && (branches.some(b=>draft[b].trim()!==result[b].opening) || result.rounds!==draft.rounds || !sameContext(context,result));
   }
   function renderOutput() {
+    clearWatch();
     const output=$('.dl-output'), data=partial || result;
-    if (data!==navigationRun) {navigationRun=data;navigatedRound=0;}
+    if (data!==navigationRun) {navigationRun=data;navigatedRound=0;watchRound=1;}
     if (!data) {output.replaceChildren();return;}
     const complete=!partial;
     const titles={example:tr('Recorded model example','录制的模型示例'),shared:tr('Shared model conversation','分享的模型对话'),saved:tr('Last run in this tab','本标签页上次的推演')};
@@ -235,13 +318,14 @@ export function mountDialogueLab(host,{getContext}) {
     const turnsShown=complete ? data.rounds : Math.max(...branches.map(b=>data[b].turns.length));
     output.innerHTML=`<div class="dl-results-heading"><h2 tabindex="-1">${title}</h2><small>${tr('Model simulation','模型模拟')} · ${languageName(data.language)}${model ? ' · '+escape(model) : ''}</small></div>
       <p class="dl-stale"${isStale() && complete ? '' : ' hidden'}>${tr('Your draft has changed. These are the replies from the last run.','草稿已修改，以下对话对应上次运行时的开场。')}</p>
-      ${complete ? roundMap(data)+conditions(data) : ''}
+      ${complete ? watchPanel(data)+roundMap(data)+conditions(data) : ''}
       <div class="dl-pair dl-branch-titles">${branches.map(b=>`<strong class="dl-${b}"><i aria-hidden="true"></i>${branchLabel(b)}</strong>`).join('')}</div>
       <div class="dl-opening"><h4>Avery · ${tr('Opening message','开场私信')}</h4><div class="dl-pair">${branches.map(b=>`<div class="dl-cell dl-${b}"><p lang="${data.language}">${escape(data[b].opening)}</p></div>`).join('')}</div></div>
       ${Array.from({length:turnsShown},(_,i)=>transcriptRow(data,i+1)).join('')}
       ${complete ? `<p class="dl-method">${tr('Wording compares the generated lines. The model labels Morgan’s main action in each reply.','措辞按两栏原话比较。每条回复的主要行动由模型归类。')}</p>
       <div class="dl-tools">${source==='example' || source==='shared' ? `<button type="button" class="dl-secondary" data-do="use-example">${tr('Edit these openings','用这组开场改写')}</button>` : `<button type="button" class="dl-secondary" data-do="edit">${tr('Revise a reply','再改一句')}</button>`}
       <button type="button" class="dl-secondary" data-do="share">${tr('Share conversation text','分享对话全文')}</button><button type="button" class="dl-text" data-do="download">${tr('Download this run','下载本轮记录')}</button></div><div class="dl-share-result" role="status"></div>` : ''}`;
+    if (complete) showWatch();
   }
   function cancel(announce=true) {
     if (!current) return;
@@ -339,6 +423,16 @@ export function mountDialogueLab(host,{getContext}) {
       await loadExample();return;
     }
     if (current) return;
+    if (action==='watch-play' && result) {
+      if (watchTimer) {stopWatch();return;}
+      if (watchRound===result.rounds) watchRound=1;
+      scheduleWatch();showWatch(true);return;
+    }
+    if ((action==='watch-back' || action==='watch-forward') && result) {
+      stopWatch();
+      watchRound=Math.min(result.rounds,Math.max(1,watchRound+(action==='watch-forward'?1:-1)));
+      showWatch(true);return;
+    }
     if (button.dataset.rounds) {
       leaveExampleLink();draft.rounds=Number(button.dataset.rounds);save();controls();
       const stale=$('.dl-stale'); if(stale)stale.hidden=!isStale();
@@ -353,6 +447,7 @@ export function mountDialogueLab(host,{getContext}) {
     } else if (action==='edit') {
       $('[data-opening="edited"]').focus();
     } else if (button.dataset.jump) {
+      stopWatch();
       navigatedRound=Number(button.dataset.jump);
       for (const step of host.querySelectorAll('[data-round-link]')) {
         if (Number(step.dataset.jump)===navigatedRound) step.setAttribute('aria-current','location');
@@ -404,5 +499,6 @@ export function mountDialogueLab(host,{getContext}) {
     queueMicrotask(()=>{if (!host.hidden && !current) void loadExample();});
   }
   onLanguageChange(updateLanguage);
-  return {refresh,deactivate:()=>cancel(false)};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) stopWatch();});
+  return {refresh,deactivate:()=>{stopWatch();cancel(false);}};
 }

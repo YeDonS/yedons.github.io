@@ -141,3 +141,32 @@
   .dl-turn.dl-changed { border-inline-start:2px solid Highlight; }
   .dl-rounds button[aria-pressed=true] { outline:2px solid Highlight; }
 }
+
+.dl-watch {
+  margin: 1rem 0; padding: clamp(.9rem, 2vw, 1.6rem);
+  color: #fbf9ec; background: #17372d;
+}
+.dl-watch-head, .dl-watch-controls { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.dl-watch h3 { font: 400 clamp(1.65rem, 3.1vw, 2.75rem)/1.15 var(--lab-serif); letter-spacing: -.025em; color: #f6f6e9; }
+:lang(zh) .dl-watch h3 { font-size: clamp(1.4rem, 2.6vw, 2rem); }
+.dl-watch-head > span { color: #ccdfc9; font-size: .92rem; }
+.dl-watch-screen { display: grid; margin: .85rem 0 .65rem; }
+.dl-watch-pair { display: grid; grid-area: 1/1; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .55rem; }
+.dl-watch-pair[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.dl-watch-branch { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; padding: clamp(.8rem,2vw,1.35rem); min-width: 0; background: #f1f2e7; color: #243b2e; }
+.dl-watch-branch + .dl-watch-branch { background: #dce8d8; }
+.dl-watch-branch strong, .dl-watch-branch span { font-size: .82rem; line-height: 1.25; }
+.dl-watch-branch blockquote { flex: 1; font-size: clamp(.97rem, 1.4vw, 1.18rem); line-height: 1.4; white-space: pre-wrap; }
+.dl-watch-branch span { border-top: 1px solid #9eaf99; padding-top: .33rem; font-weight: 600; }
+.dl-watch-readout { color: #e4edcf; font-size: .9rem; font-weight: 600; }
+.dl-watch[data-type-change="true"] .dl-watch-readout { color: #ffda95; }
+.dl-watch[data-type-change="true"] .dl-watch-branch + .dl-watch-branch span { border-color: #9c6219; color: #764719; }
+.dl-watch-controls { justify-content: flex-start; margin-top: .65rem; gap: .4rem; }
+.dl-watch-controls button { border: 1px solid #9eb29b; border-radius: 3px; background: transparent; color: #f5f7ea; font: 600 .9rem/1.25 var(--lab-font); padding: .45rem .75rem; min-height: 44px; }
+.dl-watch-controls button:first-child { background: #f4e7b9; color: #243b2e; border-color: #f4e7b9; }
+.dl-watch-controls button:hover:not(:disabled) { border-color: #ffdc81; }
+.dl-watch-controls button:focus-visible { outline-color: #ffda95; }
+@media(max-width:32rem) {
+  .dl-watch-pair { grid-template-columns: minmax(0,1fr); gap: .35rem; }
+  .dl-watch-branch { gap: .35rem; padding: .7rem; }
+}

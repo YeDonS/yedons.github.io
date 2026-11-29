@@ -1,36 +1,38 @@
 {
   "name": "Jun Lu",
   "initials": "JL",
-  "bio": "I study how language models respond to feedback and how people decide which AI advice to trust.",
+  "bio": "I study how people interpret an AI’s agreement and what makes a fictional character feel like the same person across a story.",
   "background": "I hold an M.S.E. in Electrical and Computer Engineering from Johns Hopkins University and a B.S. in Software Engineering from Wuhan University.",
   "email": "jlu107@alumni.jh.edu",
   "homepageUrl": "https://yedons.github.io/",
   "projects": [
     {
+      "title": "AI Advice and Trust",
+      "showcase": "advice",
+      "shortTitle": "AI advice",
+      "question": "When an advisor nods, which claim does the listener hear it endorse?",
+      "contribution": "I paired a supported claim with an unsupported one and held the reply fixed. You can move the nod, record your reading and check it against the handbook.",
+      "action": "Play the nod study",
+      "imageAlt": "A fictional advisor listening as the student makes two claims.",
+      "demo": "/advice/acknowledgment.html",
+      "extraLabel": "Compare Morgan’s replies",
+      "extraLink": "/advice/after-the-talk.html?mode=live&example=1",
+      "image": "./advice/media/advisor.webp",
+      "scene": "/advice/sources.html",
+      "sceneLabel": "Trace three opinions"
+    },
+    {
       "title": "Faces in Short Drama",
       "showcase": "drama",
       "shortTitle": "Short drama",
       "question": "You know this face. Do you still know her?",
-      "contribution": "I designed three matched cuts so viewers can say they like an ending and still feel it belongs to a different character.",
-      "action": "Play Last Bus",
+      "contribution": "I built a screening desk where viewers pin the shot that shaped their judgment, then compare two readings of that very same moment.",
+      "action": "Enter the screening room",
       "demo": "/drama/",
       "imageAlt": "Aya holds the bus door open as a passenger runs through the rain.",
       "image": "./drama/continuity-media/memory-1.webp",
       "extraLink": "/drama/?mode=faces",
       "extraLabel": "Explore the face map"
-    },
-    {
-      "title": "AI Advice and Trust",
-      "showcase": "advice",
-      "shortTitle": "AI advice",
-      "question": "Change one reply. Does Morgan change course?",
-      "contribution": "I built a replay that holds each speaker’s history fixed and tracks when Morgan changes wording or response type across two conversations.",
-      "action": "Open the dialogue lab",
-      "imageAlt": "The revised reply reaches Avery, Sam and Drew in sequence, with a second branch to Casey.",
-      "demo": "/advice/after-the-talk.html?mode=live&example=1",
-      "extraLabel": "Explore the advice network",
-      "extraLink": "/advice/",
-      "image": "./images/advisor-preview.svg"
     }
   ],
   "interests": [

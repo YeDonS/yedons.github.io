@@ -53,6 +53,7 @@ function closeStorage() {panelLocale=()=>{};storageEpoch++;$('persist-panel').hi
 function saveAddress() {
   const url = new URL(location.href);
   url.search='';
+  url.searchParams.set('case','market');
   if (source) url.searchParams.set('run',source);
   else if (mode==='custom') url.searchParams.set('view','draft');
   else if (mode==='baseline') url.searchParams.set('view','original');

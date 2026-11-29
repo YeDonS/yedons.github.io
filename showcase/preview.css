@@ -28,7 +28,7 @@
   border-radius: .2rem; font: 600 .86rem/1.15 var(--sans, system-ui, sans-serif);
 }
 .pv-controls input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 2px }
-.pv-film-frame, .pv-transcript { min-height: max(17.5rem, 60cqi) }
+.pv-film-frame, .pv-nod-frame { min-height: max(17.5rem, 60cqi) }
 .pv-topline {
   display: flex; align-items: baseline; justify-content: space-between; gap: .7rem;
   font: 500 .82rem/1.3 var(--sans, system-ui, sans-serif);
@@ -58,9 +58,7 @@
 }
 .pv-drama:has(input[value="original"]:checked) [data-version="original"],
 .pv-drama:has(input[value="swap"]:checked) [data-version="swap"],
-.pv-drama:has(input[value="rewrite"]:checked) [data-version="rewrite"],
-.pv-advice:has(input[value="original"]:checked) [data-version="original"],
-.pv-advice:has(input[value="edited"]:checked) [data-version="edited"] { visibility: visible }
+.pv-drama:has(input[value="rewrite"]:checked) [data-version="rewrite"] { visibility: visible }
 .pv-drama .pv-topline, .pv-drama .pv-caption { color: #fffdf4; text-shadow: 0 1px 12px #08120e }
 .pv .pv-caption p {
   color: inherit; margin: .3rem 0 0; max-width: 95%;
@@ -71,42 +69,36 @@
 .pv-drama .pv-controls label:hover span { border-color: #778d7f }
 .pv-drama .pv-controls input:checked + span { color: #13231b; background: #eff1df }
 
-.pv-advice { background: #dbe3d8 }
-.pv-transcript {
-  display: flex; flex-direction: column; justify-content: flex-start;
-  background: #dbe3d8; padding: var(--pv-pad); color: #233c30;
-}
-.pv-transcript .pv-topline { margin-bottom: clamp(.6rem, 3cqi, 1.15rem) }
-.pv-sheet {
-  position: relative; display: grid; flex: 1; padding: clamp(.8rem, 3.6cqi, 1.35rem);
-  border: 1px solid #c6cbbd; background: #fcfbf4; box-shadow: 0 2px 0 #c7cec1;
-}
-.pv-exchange {
-  visibility: hidden; display: flex; flex-direction: column; justify-content: space-between;
-  gap: clamp(.55rem, 2.2cqi, .85rem); grid-area: 1 / 1; min-width: 0;
-}
-.pv-turn { border-left: 2px solid #4b7059; padding-left: clamp(.55rem, 2cqi, .85rem) }
-.pv-turn.pv-opening { border-color: #b2b5a5 }
-.pv-turn .pv-speaker { color: #254330 }
-.pv .pv-turn p {
-  margin: .22rem 0 0; color: #24362b; font: 450 clamp(.91rem, 3.25cqi, 1.1rem)/1.35 var(--sans, system-ui, sans-serif);
-}
-.pv-opening strong { font-weight: 660 }
-.pv-attribution, .pv-coding { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .65rem }
-.pv-attribution > span:last-child, .pv-coding {
-  color: #546356; font: 500 .77rem/1.25 var(--sans, system-ui, sans-serif);
-}
-.pv-coding { justify-content: space-between; border-top: 1px solid #d9ddce; padding-top: .54rem }
-.pv-coding b { font-weight: 650; color: #2a4f38 }
+.pv-advice { background:#dbe3d8; }
+.pv-nod-frame { display:grid; grid-template-columns:minmax(0,.76fr) minmax(0,1fr); background:#e3e8dc; }
+.pv-nod-photo { position:relative; min-width:0; overflow:hidden; background:#9a9e91; }
+.pv-nod-photo img,.pv-nod-motion { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.pv-nod-motion { opacity:0; }
+.pv-nod-motion[data-playing] { opacity:1; }
+.pv-avatar-label { position:absolute; bottom:0; inset-inline:0; padding:1.4rem .65rem .6rem; background:linear-gradient(transparent,#112c24c9); color:white; font-size:.76rem; }
+.pv-nod-copy { display:flex; flex-direction:column; justify-content:center; padding:clamp(.75rem,3.3cqi,1.45rem); color:#273e32; }
+.pv-nod-copy .pv-topline { margin-bottom:clamp(.6rem,2.1cqi,1.1rem); }
+.pv-nod-copy .pv-speaker { font-size:.81rem; }
+.pv-claims { list-style:none; display:grid; gap:.13rem; padding:0; margin:.25rem 0 .65rem; }
+.pv-claims li { border-left:2px solid #b3c0af; padding:.38rem .5rem; line-height:1.32; font-size:clamp(.9rem,2.9cqi,1.02rem); }
+.pv-advice:has(input[value="first"]:checked) [data-clause="first"],
+.pv-advice:has(input[value="second"]:checked) [data-clause="second"] { border-color:#246b4d; background:#f9fbf1; font-weight:620; }
+.pv-fixed-reply { border-top:1px solid #b6c2b1; padding-top:.6rem; }
+.pv-fixed-reply p { margin:.2rem 0; font:400 clamp(1.22rem,4cqi,1.65rem)/1.1 var(--serif); }
+.pv-cue-readout { display:grid; font-size:.79rem; line-height:1.3; color:#465b4c; margin-top:.5rem; }
+.pv-cue-readout > span { grid-area:1/1; visibility:hidden; }
+.pv-advice:has(input[value="none"]:checked) [data-version="none"],
+.pv-advice:has(input[value="first"]:checked) [data-version="first"],
+.pv-advice:has(input[value="second"]:checked) [data-version="second"] { visibility:visible; }
 .pv-advice .pv-controls { border-top: 1px solid #bcc9b9; background: #dbe3d8; color: #344d3c }
 .pv-advice .pv-controls label:hover span { border-color: #819880 }
 .pv-advice .pv-controls input:checked + span { background: #244531; color: #fffef7 }
 @container (max-width: 23rem) {
   .pv-topline { font-size: .77rem }
   .pv-stage .pv-film-frame { min-height: 16rem }
-  .pv-transcript { min-height: 0 }
-  .pv-turn p { line-height: 1.37 }
-  .pv-coding { font-size: .75rem }
+  .pv-nod-frame { grid-template-columns:minmax(0,.53fr) minmax(0,1fr); }
+  .pv-advice .pv-controls { padding-inline:.3rem; gap:0; }
+  .pv-avatar-label { font-size:.72rem; }
 }
 @media (pointer: coarse) { .pv-controls label span { min-height: 44px } }
 @media (forced-colors: active) {

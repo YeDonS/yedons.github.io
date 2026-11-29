@@ -1,3 +1,4 @@
+const shotIds = ['wait','empty','sea'];
 const variantIds = ['original','swap','rewrite'];
 const viewerIds = ['regular','newcomer','creator'];
 const fairnessIds = ['character','viewers','creators','nobody','other'];
@@ -26,6 +27,17 @@ export function getContinuityCase(language='en') {
         text:t('Across the road, a bus bound for the sea pulls away. Aya watches it go.',
           '马路对面，一辆开往海边的车出站了。阿遥一直望着它。')},
     ],
+    readings:{
+      wait:[
+        t('She holds the doors because this route is her promise to the people who run for it. I want to keep that promise in the story.','她开着车门，是因为有人赶着来，而她答应了要等。我想看到她守住这种约定。'),
+        t('Nobody made her wait. What I recognize is that she decides when to close those doors. She can decide to leave, too.','没人规定她一定要等。让我认出她的是，她自己决定什么时候关门。她也可以自己决定离开。')],
+      empty:[
+        t('She stays in her seat even with nobody to drive. That empty bus feels like a place she has chosen for herself.','车上已经没人，她还坐在原位。我觉得这个空车厢是她给自己选的地方。'),
+        t('Her shift is over, but she hasn’t moved. I see somebody rehearsing how to leave a life she knows by heart.','下班了，她迟迟没有起身。我看见一个人正试着告别再熟悉不过的日子。')],
+      sea:[
+        t('She watches the other bus go and stays in her seat. To me, the distance between wanting to go and actually leaving is part of her.','她目送对面的车开走，自己仍留在座位上。对我来说，想走却没有走的那段距离，就是她的一部分。'),
+        t('I remember how long she looks after that bus. When she finally asks to go to the sea, I recognize the wish that was already there.','我记得她的目光一直跟着那辆车。后来她终于说想去海边，我认出来的正是早就有的心愿。')],
+    },
     encounter:{
       title:t('The relief driver','来接班的人'),
       text:t('A driver comes to take her shift. “I can cover for you. Where would you like to go tomorrow morning?”',
@@ -81,17 +93,18 @@ export function getContinuityCase(language='en') {
   };
 }
 
-const emptyVariant = () => ({initial:null,heard:[],final:null,objection:false,fairness:[]});
+const emptyVariant = () => ({initial:null,heard:[],comparedShots:[],final:null,loss:'',keep:'',objection:false,fairness:[]});
 
 export function createContinuityRun() {
-  return {version:1,caseId:'last-bus',variants:Object.fromEntries(variantIds.map(id=>[id,emptyVariant()]))};
+  return {version:1,caseId:'last-bus',pinnedShot:null,variants:Object.fromEntries(variantIds.map(id=>[id,emptyVariant()]))};
 }
 
 function judgment(value) {
   if (!value || !continuityIds.includes(value.continuity) || !likingIds.includes(value.liking) || !detailIds.includes(value.detail)) return null;
   const note = value.note === undefined ? '' : value.note;
   if (typeof note !== 'string' || [...note].length>maxContinuityNoteLength || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(note)) return null;
-  return {continuity:value.continuity,liking:value.liking,detail:value.detail,note:note.trim()};
+  if (value.shot != null && !shotIds.includes(value.shot)) return null;
+  return {continuity:value.continuity,liking:value.liking,detail:value.detail,note:note.trim(), ...(value.shot ? {shot:value.shot} : {})};
 }
 
 function validIds(list,ids) {
@@ -104,13 +117,18 @@ function validFairness(list) {
 export function restoreContinuityRun(value) {
   if (value?.caseId!=='last-bus' || value.version!==1 || !value.variants) return null;
   const result=createContinuityRun();
+  if (value.pinnedShot != null && !shotIds.includes(value.pinnedShot)) return null;
+  result.pinnedShot=value.pinnedShot ?? null;
   for (const id of variantIds) {
     const row=value.variants[id];
     if (!row || !validIds(row.heard,viewerIds) || !validFairness(row.fairness) || typeof row.objection!=='boolean') return null;
     const initial=judgment(row.initial), final=judgment(row.final);
     if ((!initial && row.initial!==null) || (!final && row.final!==null) ||
         (!initial && (row.heard.length || final)) || (!final && row.objection) || (!row.objection && row.fairness.length)) return null;
-    result.variants[id]={initial,heard:[...row.heard],final,objection:row.objection,fairness:[...row.fairness]};
+    const comparedShots=row.comparedShots ?? [], loss=row.loss ?? '', keep=row.keep ?? '';
+    if (!validIds(comparedShots,shotIds) || (comparedShots.length && !initial) ||
+        [loss,keep].some(text=>typeof text!=='string' || [...text].length>maxContinuityNoteLength || (text && !initial))) return null;
+    result.variants[id]={initial,heard:[...row.heard],comparedShots:[...comparedShots],loss,keep,final,objection:row.objection,fairness:[...row.fairness]};
   }
   return result;
 }
@@ -137,7 +155,7 @@ export function hearViewer(run,id,viewerId) {
 export function saveFinal(run,id,answer) {
   const row=cut(run,id), final=judgment(answer);
   if (!row.initial || !final) throw new RangeError('A review needs an initial reading and a complete final reading.');
-  if (row.final && Object.keys(final).every(key=>row.final[key]===final[key])) return run;
+  if (row.final && row.final.shot===final.shot && Object.keys(final).every(key=>row.final[key]===final[key])) return run;
   return update(run,id,{final,objection:false,fairness:[]});
 }
 export function setObjection(run,id,objection) {
@@ -149,4 +167,27 @@ export function setFairness(run,id,ids) {
   const row=cut(run,id);
   if (!row.objection || !validFairness(ids)) throw new RangeError('Fairness needs an explicit objection and valid choices.');
   return update(run,id,{fairness:[...ids]});
+}
+
+export function pinShot(run, shot) {
+  if (shot !== null && !shotIds.includes(shot)) throw new RangeError('Unknown shot.');
+  return {...run,pinnedShot:shot};
+}
+export function compareShot(run,id,shot) {
+  const row=cut(run,id);
+  if (!row.initial || !shotIds.includes(shot)) throw new RangeError('A first reading must precede a shot comparison.');
+  return row.comparedShots.includes(shot) ? run : update(run,id,{comparedShots:[...row.comparedShots,shot]});
+}
+export function reflect(run,id,field,note) {
+  if (!['loss','keep'].includes(field) || !cut(run,id).final || typeof note!=='string' || [...note].length>maxContinuityNoteLength) throw new RangeError('Invalid reflection.');
+  return update(run,id,{[field]:note});
+}
+
+export function invitationUrl(base,language,cutId) {
+  if (!variantIds.includes(cutId)) throw new RangeError('Unknown screening cut.');
+  const url=new URL('./',base);
+  url.searchParams.set('lang',language==='zh'?'zh':'en');
+  url.searchParams.set('mode','story');
+  url.searchParams.set('invite',cutId);
+  return url.href;
 }

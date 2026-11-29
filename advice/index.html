@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="selecting-case">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Advice and Trust · Jun Lu</title>
   <meta name="description" content="Change one advisor message and follow how eight neighbors respond.">
   <link rel="canonical" href="https://yedons.github.io/advice/">
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="advice.css"><link rel="stylesheet" href="./case-nav.css">
-  <script type="module" src="./case-nav.mjs"></script>
+  <style>.selecting-case #main,.selecting-case #site-header{display:none}</style>
+  <script type="module" src="./entry.mjs"></script>
 </head>
 <body class="lab-shell">
   <header id="site-header"></header>
@@ -50,6 +51,6 @@
       <div id="persist-panel" hidden></div><p id="persist-status" role="status" hidden></p>
     </div>
     <p id="loader" role="status">Opening the neighborhood…</p>
-    <noscript>Enable JavaScript to explore the neighborhood. 请启用 JavaScript 以体验社区模拟。</noscript>
-  </main><script type="module" src="app.mjs"></script>
+  </main>
+  <noscript><p><a href="./acknowledgment.html">What did the advisor agree with?</a> · <a href="./acknowledgment.html?lang=zh">顾问到底同意了哪一句？</a></p></noscript>
 </body></html>

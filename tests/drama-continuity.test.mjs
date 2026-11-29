@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createContinuityRun, getContinuityCase, hearViewer, restoreContinuityRun,
-  saveFinal, saveInitial, setFairness, setObjection,
+  saveFinal, saveInitial, setFairness, setObjection, pinShot, compareShot, reflect, invitationUrl,
 } from '../drama/continuity-model.mjs';
 
 const first={continuity:'different',liking:'like',detail:'line',note:'Her silence meant something to me.'};
@@ -80,4 +80,36 @@ test('replays reject impossible phases, unknown codes and oversized notes',()=>{
     assert.equal(restoreContinuityRun({...fresh,variants:{...fresh.variants,original:{...fresh.variants.original,...bad}}}),null);
   }
   assert.equal(restoreContinuityRun({...valid,caseId:'other'}),null);
+});
+
+test('original shots can be pinned before a reading and interpreted after one',()=>{
+  const fresh=pinShot(createContinuityRun(),'sea');
+  assert.throws(()=>pinShot(fresh,'unknown'),RangeError);
+  assert.throws(()=>compareShot(fresh,'rewrite','sea'),RangeError);
+  let run=saveInitial(fresh,'rewrite',{...first,shot:fresh.pinnedShot});
+  run=compareShot(run,'rewrite','sea');
+  assert.equal(compareShot(run,'rewrite','sea'),run);
+  run=pinShot(run,'wait');
+  run=saveFinal(run,'rewrite',{...second,shot:run.pinnedShot});
+  run=reflect(run,'rewrite','keep','Keep her deciding for herself.');
+  run=reflect(run,'rewrite','loss','I missed the silence.');
+  assert.equal(run.variants.rewrite.initial.shot,'sea');
+  assert.equal(run.variants.rewrite.final.shot,'wait');
+  assert.deepEqual(restoreContinuityRun(JSON.parse(JSON.stringify(run))),run);
+  const legacy=JSON.parse(JSON.stringify(createContinuityRun()));
+  delete legacy.pinnedShot;
+  for(const variant of Object.values(legacy.variants)){delete variant.comparedShots;delete variant.keep;delete variant.loss;}
+  assert.deepEqual(restoreContinuityRun(legacy),createContinuityRun());
+  for(const language of ['en','zh'])for(const shot of getContinuityCase(language).memories){
+    const pair=getContinuityCase(language).readings[shot.id];
+    assert.equal(new Set(pair).size,2);
+  }
+});
+
+test('an invitation contains only the named cut and language even when copied from a private replay',()=>{
+  const url=new URL(invitationUrl('https://study.example/drama/?person=p3&seed=17#last-bus=private-notes','zh','rewrite'));
+  assert.equal(url.pathname,'/drama/');
+  assert.deepEqual(Object.fromEntries(url.searchParams),{lang:'zh',mode:'story',invite:'rewrite'});
+  assert.equal(url.hash,'');
+  assert.throws(()=>invitationUrl(url,'en','unknown'),RangeError);
 });

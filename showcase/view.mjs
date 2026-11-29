@@ -3,7 +3,7 @@ import {createElement as h, useState} from 'react';
 function Controls({data, onChange}) {
   const groupName = 'pv-' + data.type;
   return h('fieldset', {className: 'pv-controls'},
-    h('legend', {className: 'pv-sr'}, data.type === 'drama' ? 'Choose a cut of Last Bus' : 'Choose Avery’s opening'),
+    h('legend', {className: 'pv-sr'}, data.type === 'drama' ? 'Choose a cut of Last Bus' : 'Choose when the advisor nods'),
     data.variants.map((variant, index) => h('label', {key: variant.id},
       h('input', {type: 'radio', name: groupName, value: variant.id, defaultChecked: index === 0, onChange: () => onChange(variant.id)}),
       h('span', null, variant.label)
@@ -26,23 +26,25 @@ function Film({data, choice, Evidence}) {
     )));
 }
 
-function Dialogue({data, choice, Evidence}) {
-  return h('div', {className: 'pv-transcript'},
-    h('div', {className: 'pv-topline'}, h('i', null, data.title), h('span', null, 'Round 1')),
-    h('div', {className: 'pv-sheet'},
-      data.variants.map(variant => h('div', {key: variant.id, className: 'pv-exchange', 'data-version': variant.id},
-        h('div', {className: 'pv-turn pv-opening'},
-          h('span', {className: 'pv-speaker'}, 'Avery'),
-          h(Evidence, {active: choice.id === variant.id && !!choice.prior},
-            h('p', null, variant.shared, h('strong', null, variant.edit)))),
-        h('div', {className: 'pv-turn'},
-          h('div', {className: 'pv-attribution'}, h('span', {className: 'pv-speaker'}, 'Morgan'), h('span', null, 'Recorded model reply')),
-          h(Evidence, {active: choice.id === variant.id && !!choice.prior, delay: .07},
-            h('p', null, variant.response))),
-        h('div', {className: 'pv-coding'},
-          h('span', null, data.modelName),
-          h('span', null, variant.id === 'original' ? 'Model label · ' : (variant.sameType ? 'Same model label · ' : 'Changed model label · '), h('b', null, variant.action)))
-      ))));
+function Nod({data, choice, Evidence}) {
+  return h('div', {className:'pv-nod-frame'},
+    h('div', {className:'pv-nod-photo'},
+      h('img', {src:'/advice/media/advisor.webp', width:680, height:680, alt:'A fictional advisor listening.'}),
+      h('video', {className:'pv-nod-motion', muted:true, playsInline:true, preload:'none', 'aria-hidden':true}),
+      h('span', {className:'pv-avatar-label'}, 'Simulated advisor')),
+    h('div', {className:'pv-nod-copy'},
+      h('div', {className:'pv-topline'}, h('i', null, data.title)),
+      h('span', {className:'pv-speaker'}, 'The student'),
+      h('ol', {className:'pv-claims'}, data.claims.map((line, index) =>
+        h('li', {key:line, 'data-clause':index === 0 ? 'first' : 'second'}, line))),
+      h('div', {className:'pv-fixed-reply'},
+        h('span', {className:'pv-speaker'}, 'The advisor’s reply'),
+        h('p', null, '“' + data.reply + '”')),
+      h('div', {className:'pv-cue-readout'}, data.variants.map(variant =>
+        h('span', {key:variant.id, 'data-version':variant.id},
+          h(Evidence, {active:variant.id === choice.id && !!choice.prior},
+            variant.id === 'none' ? 'The advisor listens without nodding.' :
+              'The nod falls on the ' + (variant.id === 'first' ? 'first' : 'second') + ' claim.'))))));
 }
 
 function PlainFrame({children}) {
@@ -57,7 +59,7 @@ export function Preview({data, Motion = PlainFrame, Evidence = PlainEvidence}) {
   const [choice, setChoice] = useState({id: data.variants[0].id, prior: null});
   const choose = id => setChoice(current => id === current.id ? current : {id, prior: current.id});
   return h('div', {className: 'pv pv-' + data.type},
-    h(Motion, {type: data.type, selected: choice.id}, h(data.type === 'drama' ? Film : Dialogue, {data, choice, Evidence})),
+    h(Motion, {type: data.type, selected: choice.id}, h(data.type === 'drama' ? Film : Nod, {data, choice, Evidence})),
     h(Controls, {data, onChange: choose})
   );
 }
