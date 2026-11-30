@@ -5,10 +5,10 @@ function Controls({data, onChange}) {
   return h('fieldset', {className: 'pv-controls'},
     h('legend', {className: 'pv-sr'}, data.type === 'drama' ? 'Choose a cut of Last Bus' : 'Choose when the advisor nods'),
     h('span', {className:'pv-invite', 'aria-hidden':'true'}, data.type === 'drama' ? 'Switch the cut' : 'Move the nod'),
-    data.variants.map((variant, index) => h('label', {key: variant.id},
+    h('div', {className: 'pv-options'}, data.variants.map((variant, index) => h('label', {key: variant.id},
       h('input', {type: 'radio', name: groupName, value: variant.id, defaultChecked: index === 0, onChange: () => onChange(variant.id)}),
       h('span', null, variant.label)
-    )));
+    ))));
 }
 
 function Film({data, choice, Evidence}) {
@@ -31,8 +31,7 @@ function Nod({data, choice, Evidence}) {
   return h('div', {className:'pv-nod-frame'},
     h('div', {className:'pv-nod-photo'},
       h('img', {src:'/advice/media/advisor.webp', width:680, height:680, alt:'A fictional advisor listening.'}),
-      h('video', {className:'pv-nod-motion', muted:true, playsInline:true, preload:'none', 'aria-hidden':true}),
-      h('span', {className:'pv-avatar-label'}, 'Simulated advisor')),
+      h('video', {className:'pv-nod-motion', muted:true, playsInline:true, preload:'none', 'aria-hidden':true})),
     h('div', {className:'pv-nod-copy'},
       h('div', {className:'pv-topline'}, h('i', null, data.title)),
       h('span', {className:'pv-speaker'}, 'The student'),

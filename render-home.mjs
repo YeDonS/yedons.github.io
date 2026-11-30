@@ -40,7 +40,7 @@ function interestEntry({ title, demo }) {
   return `<li>${demo ? `<a href="${escape(demo)}">${escape(title)}</a>` : escape(title)}</li>`;
 }
 
-function projectEntry({ title, category, method, status, paper, action, question, description, demo, image, filmPair, imageAlt, github, preview, secondaryActions = [], showcase, contribution }) {
+function projectEntry({ title, category, method, status, paper, action, question, description, demo, image, filmPair, imageAlt, github, preview, secondaryActions = [], showcase, contribution }, index = 0) {
   let visual;
   if (showcase === 'drama' || showcase === 'advice') {
     visual = renderPreview(showcase);
@@ -53,22 +53,23 @@ function projectEntry({ title, category, method, status, paper, action, question
       : preview ? `<div class="decision-preview"><strong>${escape(preview.question)}</strong><p>${preview.voices.map(escape).join(' · ')}</p><span>${escape(preview.decision)}</span></div>` : '';
   }
   return `<article class="project"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
-    <header class="project-heading">
+    <div class="project-narrative"><header class="project-heading">
+      <p class="project-meta">${[String(index + 1).padStart(2, '0'), category].filter(Boolean).map(escape).join(' <span aria-hidden="true">·</span> ')}</p>
       <h3><a href="${escape(demo)}">${escape(title)}</a></h3>
-      <p class="project-meta">${[category, method, status].filter(Boolean).map(escape).concat(paper ? [`<a href="${escape(paper.href)}">${escape(paper.label)} ↓</a>`] : []).join(' <span aria-hidden="true">·</span> ')}</p>
       ${question ? `<p class="question">${escape(question)}</p>` : ''}</header>
-    <div class="project-visual">${visual}</div>
     <div class="project-foot">
-    ${contribution ? `<dl class="contribution"><dt>What I built</dt><dd>${escape(contribution)}</dd></dl>` : description ? `<p>${escape(description)}</p>` : ''}
+    ${contribution ? `<p class="project-summary">${escape(contribution)}</p>` : description ? `<p>${escape(description)}</p>` : ''}
+    ${method || status ? `<p class="project-details">${[method, status].filter(Boolean).map(escape).join(' · ')}</p>` : ''}
     <div class="actions"><a class="primary" href="${escape(demo)}">${escape(action ?? 'Try the demo')} <span aria-hidden="true">→</span></a>
+    ${paper ? `<a class="project-paper" href="${escape(paper.href)}">${escape(paper.label)}</a>` : ''}
     ${secondaryActions.length ? `<ul class="related-activities">${secondaryActions.map(({label, type, href}) => `<li><a href="${escape(href)}"><span>${escape(label)}</span> <small>${escape(type)}</small></a></li>`).join('')}</ul>` : ''}
-    ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div></div></article>`;
+    ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div></div></div><div class="project-visual">${visual}</div></article>`;
 }
 
 function systemsEntry(work) {
   if (!work) return '';
   return `<aside class="systems-work" aria-labelledby="systems-heading"><h3 id="systems-heading">Selected systems work</h3>
-    <p><strong>${escape(work.title)}</strong> ${escape(work.detail)} <a href="${escape(work.link.href)}">${escape(work.link.label)} ↓</a></p></aside>`;
+    <p><strong>${escape(work.title)}</strong> ${escape(work.detail)} <a href="${escape(work.link.href)}">${escape(work.link.label)}</a></p></aside>`;
 }
 
 export function renderHome(profile, template) {

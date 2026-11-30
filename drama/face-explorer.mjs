@@ -103,7 +103,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
     const wires = visibleEdges(nodes, edges, state.selectedId).map(edge => {
       const p = pt.get(edge.a), q = pt.get(edge.b);
       const k = lerp(edge.score);
-      const level = `rgb(${Math.round(107 + 70*k)},${Math.round(141 + 74*k)},${Math.round(128 + 33*k)})`;
+      const level = `rgb(${Math.round(110 + 114*k)},${Math.round(112 + 106*k)},${Math.round(118 + 82*k)})`;
       const text = `${letters.get(edge.a)} ↔ ${letters.get(edge.b)} · ${tr('model cosine', '模型余弦相似度')} ${format(edge.score)}`;
       const geometry = `x1="${p.x}%" y1="${p.y}%" x2="${q.x}%" y2="${q.y}%"`;
       return `<g class="fx-edge" role="button" tabindex="0" data-edge-id="${escape(edge.id)}" aria-label="${escape(text)}" aria-pressed="${edge.id === selected?.id}" style="--wire:${level};--width:${(1.15 + k*3.5).toFixed(2)}px" data-dim="${Boolean(anchor && edge.a !== anchor && edge.b !== anchor)}"><title>${escape(text)}</title><line class="fx-ink" ${geometry}/><line class="fx-hit" ${geometry}/></g>`;
