@@ -180,7 +180,7 @@ export function mountContinuity(host,{media={}}={}) {
     if(evidence) {
       const index=d.memories.indexOf(evidence);
       return `<div class="cb-cinema cb-projector" tabindex="-1"><div class="cb-cinema-bar"><span class="cb-film-name">${escape(d.title)}</span>${button('leave-desk',tr('Return to the sequel','回到续集'),'back-film')}</div>
-        <figure class="cb-frame"><img src="${escape(assets.memories[index])}" alt="${escape(evidence.text)}"><figcaption><span class="cb-film-label">${tr('Season one','第一季')} · ${clock(index*shotSeconds)}</span><p class="cb-line cb-scene-title">${escape(evidence.title)}</p></figcaption></figure>
+        <figure class="cb-frame"><div class="cb-picture"><img src="${escape(assets.memories[index])}" alt="${escape(evidence.text)}"></div><figcaption><span class="cb-film-label">${tr('Season one','第一季')} · ${clock(index*shotSeconds)}</span><p class="cb-line cb-scene-title">${escape(evidence.title)}</p></figcaption></figure>
         <div class="cb-strip-key">${tr('Rewatch the evidence','回看作为依据的镜头')}</div><div class="cb-filmstrip" role="group" aria-label="${tr('Select a shot to interpret','选择要解读的镜头')}">${d.memories.map((item,i)=>`<button type="button" data-cb-evidence-shot="${item.id}" class="cb-shot" aria-pressed="${deskShot===item.id}"><span class="cb-shot-img"><img src="${escape(assets.memories[i])}" alt=""><span>${clock(i*shotSeconds)}</span></span><strong>${escape(item.title)}</strong></button>`).join('')}</div></div>`;
     }
     const image=isMemory ? assets.memories[memory] : assets[cut];
@@ -203,19 +203,17 @@ export function mountContinuity(host,{media={}}={}) {
     }).join('');
     return `<div class="cb-cinema" tabindex="-1">
       <div class="cb-cinema-bar"><span class="cb-film-name">${escape(d.title)}</span><div class="cb-season" role="group" aria-label="${tr('Choose a season','选择剧集')}">
-        <button type="button" data-cb-season="memory" aria-pressed="${isMemory}">${tr('Season one','第一季')}</button><button type="button" data-cb-season="sequel" aria-pressed="${!isMemory}">${tr('The sequel','续集')}</button>
+        <button type="button" data-cb-season="memory" aria-pressed="${isMemory}">${tr('Season 1 Memory Anchors','第一季记忆锚点')}</button><button type="button" data-cb-season="sequel" aria-pressed="${!isMemory}">${tr('Sequel 3 Cuts','续集三版本对照')}</button>
       </div></div>
       <figure class="cb-frame ${isMemory?'cb-memory-frame':'cb-ending-frame'}" style="--cb-split:${split}%">
-        <img src="${escape(image)}" alt="${escape(alt)}" fetchpriority="high">
-        ${faceLayers}
-        ${canCompare ? `<button type="button" class="cb-reference" data-cb-action="reference" aria-pressed="${compare}">${tr('Compare with original','与原版对照')}</button>` : ''}
+        <div class="cb-picture"><img src="${escape(image)}" alt="${escape(alt)}" fetchpriority="high">${faceLayers}</div>
         ${twoLines ? `<figcaption class="cb-line-pair"><div>${caption(original.title,original.line)}</div><div>${caption(selected.title,scene.line)}</div></figcaption>`
           : `<figcaption>${caption(isMemory ? tr('Season one','第一季') : faceWipe ? tr('Same spoken line','两版同一句对白') : selected.title,isMemory ? scene.title : scene.line)}</figcaption>`}
       </figure>
-      ${faceWipe ? `<p class="cb-wipe-key"><span>${escape(original.title)}</span><span>${tr('Drag the divider','拖动分界线')}</span><span>${escape(selected.title)}</span></p>` : ''}
+      ${canCompare ? `<div class="cb-compare-toolbar"><button type="button" class="cb-reference" data-cb-action="reference" aria-pressed="${compare}">${tr('Compare with original','与原版对照')}</button>${faceWipe ? `<p class="cb-wipe-key"><span>${escape(original.title)}</span><span>${tr('Drag the divider','拖动分界线')}</span><span>${escape(selected.title)}</span></p>` : ''}</div>` : ''}
       ${isMemory ? filmstrip(d) : `<div class="cb-cut-menu" role="group" aria-label="${tr('Compare the cuts','对照三个版本')}">${version}</div>
         <div class="cb-encounter"><p>${escape(d.encounter.text)}</p>${sound ? `<div class="cb-voice-actions">${twoLines ? soundButton('original',true)+soundButton(cut,true) : soundButton(cut)}</div>` : ''}</div>
-        <p class="cb-audio-status" role="status" ${soundError?'':'hidden'}>${tr('Audio could not play. The full line appears on the still.','音频暂时无法播放，画面上可读完整台词。')}</p>`}
+        <p class="cb-audio-status" role="status" ${soundError?'':'hidden'}>${tr('Audio could not play. The full line appears below the still.','音频暂时无法播放，剧照下方可读完整台词。')}</p>`}
     </div>`;
   }
   function memories() {
@@ -325,16 +323,14 @@ export function mountContinuity(host,{media={}}={}) {
     if (disposed) return;
     if ($('.cb-comparison')) compareOpen=$('.cb-comparison').open;
     const d=data(), active=host.contains(document.activeElement) ? document.activeElement : null;
-    const title=lang()==='zh' ? `<span>${escape(d.hook).replace('。','。</span><span>')}</span>` : escape(d.hook);
     const control=active?.getAttributeNames().find(name=>name.startsWith('data-cb-'));
     const value=control ? active.getAttribute(control) : '';
     if(quoteHost) {unmountEvidence(quoteHost);quoteHost=null;}
     frameMotion?.kill();frameMotion=null;
     host.classList.add('cb');host.dataset.season=season;
-    host.innerHTML=`<header class="cb-intro"><h1>${title}</h1><p>${escape(d.setup)}</p></header>
-      ${fromShare ? `<div class="cb-replay"><span>${tr('A shared visitor reading','正在回看分享者的判断')}</span>${button('mine',tr('Start my own visit','进入我自己的体验'))}</div>` : ''}
+    host.innerHTML=`${fromShare ? `<div class="cb-replay"><span>${tr('A shared visitor reading','正在回看分享者的判断')}</span>${button('mine',tr('Start my own visit','进入我自己的体验'))}</div>` : ''}
       ${invite ? `<div class="cb-guest" data-guest-screening><strong>${tr('Independent screening','独立放映')} · ${escape(cutLabel(invite))}</strong><a href="?mode=story&amp;lang=${lang()}">${tr('Return to my own visit','返回我的原有记录')}</a></div>` : ''}
-      <div class="cb-composition">${renderScene()}<section class="cb-panel" aria-label="${tr('Interactive screening','互动放映')}">${panel()}</section></div>
+      <div class="cb-composition">${renderScene()}<section class="cb-panel" aria-label="${tr('Character identity notebook','人物认同手记')}">${panel()}</section></div>
       <p class="cb-provenance">${tr('The scene, three cuts and questions are scripted. Stills and voice are AI-generated. The audience readings are fictional.','场景、三个版本和提问按研究设计编排。剧照与配音由 AI 生成，观众解读为虚构。')}</p>
       ${acrossCuts(d)}
       ${guestTools()}

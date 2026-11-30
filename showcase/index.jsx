@@ -45,7 +45,6 @@ function Frame({children, type, selected}) {
     if (type !== 'drama' || old === selected || (selected !== 'swap' && old !== 'swap')) return;
     const stage = ref.current;
     const photo = stage.querySelector('.pv-face-alternate');
-    photo.style.backgroundImage = 'url("/drama/continuity-media/ending-swap.webp")';
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const open = 'inset(0% 0% 0% 0%)', closed = 'inset(0% 100% 0% 0%)';

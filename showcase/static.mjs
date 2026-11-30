@@ -2,15 +2,26 @@ import {createElement} from 'react';
 import {renderToString} from 'react-dom/server';
 import {getContinuityCase} from '../drama/continuity-model.mjs';
 import {cases, acknowledgment} from '../advice/ack-model.mjs';
+import {proposal, rankDuties, stakeholderCohorts} from '../advice/proposal-framework.mjs';
 import {Preview} from './view.mjs';
 
 const film = getContinuityCase('en');
+const cutReadouts = {
+  original: {visual: 'Intact', narrative: 'Consistent', prompt: 'What makes this ending feel like Aya?'},
+  swap: {visual: 'Replaced', narrative: 'Same line', prompt: 'Does a new face break character identity?'},
+  rewrite: {visual: 'Intact', narrative: 'Altered', prompt: 'Can you like the ending and feel she is someone else?'},
+};
+const cohortExamples = {
+  operations: {stance: 'Publish', context: 'Shift leads have seen anonymous tallies miss coverage gaps and stalls open late.'},
+  volunteers: {stance: 'Keep private', context: 'The volunteer steward helped return a consent form that omitted who could read the roster.'},
+  community: {stance: 'Verify first', context: 'The neighborhood editor has seen a correction reach fewer readers than the original bulletin.'},
+};
 const previews = {
   drama: {
     type: 'drama', title: film.title,
     variants: film.variants.map(({id, title, line, face}) => ({
       id, label: title, line, alternateFace: face !== film.variants[0].face,
-      comparison: id === 'original' ? 'Original face & line' : (line === film.variants[0].line ? 'New face · Same line' : 'Same face · New line'),
+      ...cutReadouts[id],
     })),
   },
   advice: {
@@ -23,6 +34,14 @@ const previews = {
         insight: (cases[0].truth[index] ? 'Handbook agrees. ' : 'Handbook disagrees. ') + cases[0].evidence[index].en,
       })),
     ],
+  },
+  deliberation: {
+    type: 'deliberation', title: proposal.title.en, question: proposal.question.en,
+    variants: stakeholderCohorts.map(({id, label}) => ({
+      id, label: label.en,
+      duties: rankDuties(id).map(({id, label, weight}) => ({id, label: label.en, weight})),
+      ...cohortExamples[id],
+    })),
   },
 };
 

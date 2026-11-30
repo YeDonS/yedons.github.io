@@ -42,8 +42,8 @@ const explorer = mountFaceExplorer($('face-explorer'), {onSelect:selectPair,onNe
 let notice = null, loadFailed = false;
 const staticText = [...document.querySelectorAll('#face-view [data-zh], .drama-skip[data-zh]')].map(el => [el, el.textContent]);
 function translatePage() {
-  document.title = tr('Faces in Short Drama · Jun Lu','短剧中的面孔 · Jun Lu');
-  document.querySelector('meta[name="description"]').content=tr('Explore a map of fictional faces, compare two stills, and follow your judgment through a simulated audience.','探索虚构面孔的相似度，比较两张剧照，再看看你的判断如何在模拟观众间传开。');
+  document.title = tr('Face Map · Character Identity in Short Drama · Jun Lu','面孔图谱 · 短剧中的人物认同 · Jun Lu');
+  document.querySelector('meta[name="description"]').content=tr('Compare face-model similarity and your recognition of fictional performers, a visual baseline for character identity in Last Bus.','对照模型相似度与自己对虚构演员的辨认，为《末班车》人物认同研究提供视觉基线。');
   $('face-explorer').setAttribute('aria-label',tr('Face map','面孔图'));
   for (const [el,en] of staticText) el.textContent=tr(en,el.dataset.zh);
   if (!pair) {

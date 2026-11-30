@@ -123,7 +123,7 @@ function draw({ animate = false, focus = '' } = {}) {
   if (excerpt) { unmountEvidence(excerpt); excerpt = null; }
   traceAnimation?.revert();
   traceAnimation = null;
-  document.title = tr('Trace the sources · AI Advice and Trust · Jun Lu','追溯意见来源 · AI 建议与信任 · Jun Lu');
+  document.title = tr('Trace the sources · Proposal & Advice Lab · Jun Lu','追溯意见来源 · 提案与顾问实验 · Jun Lu');
   document.getElementById('st-title').textContent = tr('Three voices. How many sources?', '三人都同意，依据有几份？');
   document.getElementById('st-intro').textContent = tr('At a fictional market, Morgan, Casey and Drew all want the east gate to open thirty minutes earlier on Saturday. What would you do?', '在一个虚构集市里，Morgan、Casey 和 Drew 都建议周六让东门提早半小时开放。你会怎么决定？');
   const canCompare = !!state.shared.after;

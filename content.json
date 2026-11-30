@@ -1,30 +1,41 @@
 {
   "name": "Jun Lu",
   "initials": "JL",
-  "bio": "I study how people interpret an AI’s agreement and what makes a fictional character feel like the same person across a story.",
+  "bio": "I study what people take an AI to concede, how that concession travels, and why a character feels like the same person across cuts.",
   "background": "I hold an M.S.E. in Electrical and Computer Engineering from Johns Hopkins University and a B.S. in Software Engineering from Wuhan University.",
   "email": "jlu107@alumni.jh.edu",
   "homepageUrl": "https://yedons.github.io/",
   "projects": [
     {
-      "title": "AI Advice and Trust",
+      "title": "What Did the Advisor Admit?",
       "showcase": "advice",
-      "question": "When an advisor agrees, which claim did it accept?",
-      "contribution": "I built a sandbox where you score two parts of an advisor’s reply separately. Rewrite one sentence to see which residents change their decision and which give a new reason for the same choice.",
-      "action": "Enter the market sandbox",
-      "demo": "/advice/",
-      "category": "Human–AI interaction",
-      "method": "Target-specific evaluation",
+      "question": "When an AI advisor concedes, which claim did it accept?",
+      "contribution": "Move a nod between two claims while the advisor’s words stay fixed. Compare the endorsement you perceive with what the handbook actually supports.",
+      "action": "Open the nod study",
+      "demo": "/advice/acknowledgment.html",
+      "category": "Dyadic human–AI interaction",
+      "method": "Target-specific admission and endorsement timing",
+      "studyType": "Interactive User Study Protocol",
       "paper": {
         "label": "Related FAccT 2027 manuscript",
         "href": "#manuscript-advisor"
+      }
+    },
+    {
+      "title": "Pluralistic Multi-Agent Proposal Deliberation",
+      "showcase": "deliberation",
+      "bridge": {
+        "label": "From advisor to community",
+        "text": "An ambiguous concession can travel beyond the exchange. Follow a rewritten advisor reply through eight residents who know different parts of the case."
       },
+      "question": "How does a revised recommendation change what a community will do, and why?",
+      "contribution": "Inspect a proposal to publish volunteer absences by name. Compare how three stakeholder cohorts weigh W. D. Ross’s prima facie duties, what each resident knows, and why people who choose the same action can disagree on their reasons.",
+      "action": "Explore the proposal observatory",
+      "demo": "/advice/",
+      "category": "Multi-agent decision-making",
+      "method": "Cohort-adaptive duty weights and asymmetric records",
+      "studyType": "Multi-Agent Counterfactual Simulation",
       "secondaryActions": [
-        {
-          "label": "Move the nod",
-          "type": "Endorsement timing",
-          "href": "/advice/acknowledgment.html"
-        },
         {
           "label": "Trace three opinions",
           "type": "Source independence",
@@ -32,25 +43,25 @@
         },
         {
           "label": "Compare Morgan’s replies",
-          "type": "Paired model responses",
+          "type": "Asymmetric dialogue",
           "href": "/advice/after-the-talk.html?mode=live&example=1"
         }
       ]
     },
     {
-      "title": "Faces in Short Drama",
+      "title": "Character Identity in Short Drama",
       "showcase": "drama",
       "question": "You know this face. Do you still know her?",
-      "contribution": "I made three cuts of one scene. Mark the shot that shaped your judgment, then rate recognition and liking separately. The companion face map pairs your actor matches with InsightFace cosine scores.",
+      "contribution": "Screen three cuts of Last Bus to separate visual recognition, continuity of Aya’s choices, and liking. Compare how longtime viewers, newcomers, and fan-edit creators read the changes, then judge who is treated fairly.",
       "action": "Screen Last Bus",
       "demo": "/drama/?mode=story",
-      "category": "Character perception",
+      "category": "Character identity and identification",
       "method": "Controlled scene comparisons",
-      "status": "Research prototype",
+      "studyType": "Interactive User Study Protocol",
       "secondaryActions": [
         {
           "label": "Compare stills on the face map",
-          "type": "Visual similarity & recognition",
+          "type": "Visual similarity baseline",
           "href": "/drama/?mode=faces"
         }
       ]
@@ -85,7 +96,7 @@
       "id": "manuscript-advisor",
       "summary": "Evaluates which part of a criticism an AI advisor accepts when a user challenges both the basis for its advice and the recommendation itself.",
       "project": {
-        "label": "Explore AI Advice and Trust",
+        "label": "Explore the advisor admission study",
         "href": "#project-advice"
       }
     }

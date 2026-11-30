@@ -12,13 +12,14 @@ const activeView=faceView ? 'faces' : 'story';
 document.getElementById('story-view').hidden=faceView;
 document.getElementById('face-view').hidden=!faceView;
 document.documentElement.dataset.dramaView=activeView;
+const storyText=[...document.querySelectorAll('#story-view [data-zh]')].map(el=>[el,el.textContent]);
 
 function updateNavigation() {
   const nav=document.getElementById('drama-views');
-  nav.setAttribute('aria-label',tr('Drama studies','短剧体验'));
+  nav.setAttribute('aria-label',tr('Character identity studies','人物认同研究'));
   for (const link of nav.querySelectorAll('a')) {
     const view=link.dataset.view;
-    link.textContent=view==='story' ? tr('Last Bus · Character study','末班车 · 角色体验') : tr('Face map','面孔关系图');
+    link.textContent=view==='story' ? tr('Last Bus','末班车') : tr('Face Map','面孔图谱');
     if (view===activeView) {
       link.removeAttribute('href');
       link.setAttribute('aria-current','page');
@@ -32,10 +33,11 @@ function updateNavigation() {
     }
   }
   if (faceView) return;
-  document.title=tr('Last Bus · Faces in Short Drama · Jun Lu','末班车 · 短剧中的面孔 · Jun Lu');
+  for (const [el,en] of storyText) el.textContent=tr(en,el.dataset.zh);
+  document.title=tr('Last Bus · Character Identity in Short Drama · Jun Lu','末班车 · 短剧中的人物认同 · Jun Lu');
   document.querySelector('meta[name="description"]').content=tr(
-    'Three cuts of Last Bus. Decide whether Aya still feels like the same character, then hear another viewer’s reading.',
-    '同一个阿遥，三个版本的续集。先做出自己的判断，再听听别的观众看到了什么。');
+    'Compare three cuts of Last Bus to see how Aya’s face, choices, and audience perspectives shape character identity.',
+    '对照《末班车》的三个版本，看看阿遥的面孔、选择和不同观众的解读如何影响人物认同。');
   document.querySelector('.drama-skip').textContent=tr('Skip to the study','跳至互动体验');
   document.getElementById('research-prompt').textContent=tr('Why this scene?','为什么做这个场景？');
   document.getElementById('research-origin').textContent=tr(

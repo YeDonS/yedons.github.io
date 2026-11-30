@@ -54,7 +54,7 @@ export function mountHeader(container, {scenario, person = new URL(location.href
     return [el, el.textContent, el.dataset.crumbZh];
   });
   const nav = html('nav','lab-navigation');
-  const links = [['drama','Faces in Short Drama','短剧中的面孔'],['advice','AI Advice and Trust','AI 建议与信任']].filter(([id]) => id !== scenario).map(([id, en, zh]) => {
+  const links = [['drama','Character Identity in Short Drama','短剧人物认同'],['advice','Proposal & Advice Lab','提案与顾问实验']].filter(([id]) => id !== scenario).map(([id, en, zh]) => {
     const link = html('a','lab-project-link');
     nav.append(link);
     return {id, en, zh, link};

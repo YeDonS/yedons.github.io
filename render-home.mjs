@@ -40,9 +40,9 @@ function interestEntry({ title, demo }) {
   return `<li>${demo ? `<a href="${escape(demo)}">${escape(title)}</a>` : escape(title)}</li>`;
 }
 
-function projectEntry({ title, category, method, status, paper, action, question, description, demo, image, filmPair, imageAlt, github, preview, secondaryActions = [], showcase, contribution }, index = 0) {
+function projectEntry({ title, category, method, status, studyType, findings, paper, action, question, description, demo, image, filmPair, imageAlt, github, preview, secondaryActions = [], showcase, contribution, bridge }, index = 0) {
   let visual;
-  if (showcase === 'drama' || showcase === 'advice') {
+  if (['advice', 'deliberation', 'drama'].includes(showcase)) {
     visual = renderPreview(showcase);
   } else if (filmPair) {
     visual = `<a class="film-diptych" href="${escape(demo)}" aria-label="${escape(imageAlt)}">${filmPair.map(src =>
@@ -52,14 +52,22 @@ function projectEntry({ title, category, method, status, paper, action, question
       ? `<a class="project-image" href="${escape(demo)}"><img src="${escape(image)}" width="1536" height="1024" alt="${escape(imageAlt)}"></a>`
       : preview ? `<div class="decision-preview"><strong>${escape(preview.question)}</strong><p>${preview.voices.map(escape).join(' · ')}</p><span>${escape(preview.decision)}</span></div>` : '';
   }
-  return `<article class="project"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
+  return `${bridge ? `<aside class="project-bridge" aria-label="Connection between projects">
+    <a href="#project-${escape(showcase)}">${escape(bridge.label)} <span aria-hidden="true">↓</span></a>
+    <p>${escape(bridge.text)}</p>
+  </aside>` : ''}<article class="project"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
     <div class="project-narrative"><header class="project-heading">
       <p class="project-meta">${[String(index + 1).padStart(2, '0'), category].filter(Boolean).map(escape).join(' <span aria-hidden="true">·</span> ')}</p>
       <h3><a href="${escape(demo)}">${escape(title)}</a></h3>
       ${question ? `<p class="question">${escape(question)}</p>` : ''}</header>
     <div class="project-foot">
     ${contribution ? `<p class="project-summary">${escape(contribution)}</p>` : description ? `<p>${escape(description)}</p>` : ''}
-    ${method || status ? `<p class="project-details">${[method, status].filter(Boolean).map(escape).join(' · ')}</p>` : ''}
+    ${studyType || method || status ? `<dl class="project-details">
+      ${studyType ? `<div><dt>Study type</dt><dd>${escape(studyType)}</dd></div>` : ''}
+      ${method ? `<div><dt>Method</dt><dd>${escape(method)}</dd></div>` : ''}
+      ${status ? `<div><dt>Status</dt><dd>${escape(status)}</dd></div>` : ''}
+    </dl>` : ''}
+    ${findings ? `<section class="project-findings"><h4>Empirical findings</h4><p>${escape(findings)}</p></section>` : ''}
     <div class="actions"><a class="primary" href="${escape(demo)}">${escape(action ?? 'Try the demo')} <span aria-hidden="true">→</span></a>
     ${paper ? `<a class="project-paper" href="${escape(paper.href)}">${escape(paper.label)}</a>` : ''}
     ${secondaryActions.length ? `<ul class="related-activities">${secondaryActions.map(({label, type, href}) => `<li><a href="${escape(href)}"><span>${escape(label)}</span> <small>${escape(type)}</small></a></li>`).join('')}</ul>` : ''}

@@ -34,3 +34,18 @@ test('the advisor preview uses the same claims and fixed reply as the study in a
     assert.ok(variant.insight.includes(cases[0].truth[index] ? 'Handbook agrees.' : 'Handbook disagrees.'));
   }
 });
+
+test('the deliberation preview publishes all stakeholder lenses and ranked weights before JavaScript loads', () => {
+  const {markup, data} = preview('deliberation');
+  assert.equal(data.question, 'Should the market publish absent volunteers’ names?');
+  assert.deepEqual(data.variants.map(({id, label, stance, duties}) => [id, label, stance, duties.map(({id, weight}) => [id, weight])]), [
+    ['operations', 'Operations', 'Publish', [['fidelity', 38], ['beneficence', 26], ['justice', 18], ['nonMaleficence', 12], ['reparation', 6]]],
+    ['volunteers', 'Volunteers', 'Keep private', [['nonMaleficence', 40], ['justice', 26], ['reparation', 16], ['fidelity', 12], ['beneficence', 6]]],
+    ['community', 'Community press', 'Verify first', [['justice', 34], ['fidelity', 26], ['nonMaleficence', 22], ['beneficence', 10], ['reparation', 8]]],
+  ]);
+  for (const {id, label, stance, context, duties} of data.variants) {
+    assert.ok(markup.includes(`value="${id}"`));
+    assert.ok(markup.includes(`data-version="${id}"`));
+    for (const text of [label, stance, context, ...duties.map(({weight}) => `${weight}%`)]) assert.ok(markup.includes(text));
+  }
+});

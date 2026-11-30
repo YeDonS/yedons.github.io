@@ -219,7 +219,7 @@ function renderPanel() {
 }
 function render() {
   scenario = getCreditCase(lang());
-  document.title = tr('After the Talk · AI Advice and Trust · Jun Lu','展示之后 · AI 建议与信任 · Jun Lu');
+  document.title = tr('After the Talk · Proposal & Advice Lab · Jun Lu','展示之后 · 提案与顾问实验 · Jun Lu');
   $('#case-title').textContent = tr('After the Talk','展示之后');
   $('#case-intro').textContent = tr('Your collaborator was left out of the credits. What will they do when you reply?','搭档在展示中被漏了署名。你这样回复，对方接下来会怎么做？');
   document.querySelector('meta[name="description"]').content = $('#case-intro').textContent;

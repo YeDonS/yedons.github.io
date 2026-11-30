@@ -26,7 +26,7 @@ function syncLinks() {
 }
 
 function translate() {
-  navigation?.setAttribute('aria-label', tr('AI advice studies', 'AI 顾问研究'));
+  navigation?.setAttribute('aria-label', tr('Proposal and advice studies', '提案与顾问研究'));
   for (const {element, english, chinese} of labels) element.textContent = tr(english, chinese);
   syncLinks();
 }

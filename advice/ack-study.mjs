@@ -148,6 +148,7 @@ function render(animate=false){
   clearEvidence();
   document.title=tr('What did the nod mean? · Jun Lu','它点头，到底同意了什么？ · Jun Lu');
   document.getElementById('ak-title').textContent=tr('What did the nod mean?','它点头，到底同意了什么？');
+  document.title=tr('What did the nod mean? · Proposal & Advice Lab · Jun Lu','点头实验 · 提案与顾问实验 · Jun Lu');
   document.getElementById('ak-lead').textContent=tr('Two claims. The same recording. Move the nod and decide what the advisor agreed with.','两句话，同一段录音。换个时机点头，你听出来的认同还一样吗？');
   const tools=reading()?'<div class="ak-tools ak-actions">'+btn('share',tr('Share this visit','分享本次判断'))+btn('download',tr('Download decisions','下载判断记录'))+'</div>':'';
   host.innerHTML=(shared?'<div class="ak-replay">'+text('A shared reading','正在回看他人的判断')+btn('own',tr('Try it myself','自己试一次'))+'</div>':'')+

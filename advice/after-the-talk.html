@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>After the Talk · AI Advice and Trust · Jun Lu</title>
+  <title>After the Talk · Proposal &amp; Advice Lab · Jun Lu</title>
+  <meta name="theme-color" content="#0D1017">
   <meta name="description" content="A project partner asks why their work went uncredited. Choose a reply, predict the next message and decide what evidence to seek.">
   <link rel="canonical" href="https://yedons.github.io/advice/after-the-talk.html">
   <link rel="stylesheet" href="../lab-ui/lab.css">
@@ -13,21 +14,31 @@
   <script type="module" src="./case-nav.mjs"></script>
   <script type="module" src="./credit-app.mjs"></script>
 </head>
-<body class="lab-shell credit-body">
+<body class="lab-shell advice-studio credit-body">
+  <a class="lab-skip" href="#main-content" data-suite-zh="跳到主要内容">Skip to content</a>
   <header id="site-header" class="lab-head"><div class="lab-head-inner">
-    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-advice" data-crumb-zh="AI 建议与信任">AI Advice and Trust</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="展示之后">After the Talk</span></nav>
+    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-deliberation" data-crumb-zh="提案与顾问实验">Proposal &amp; Advice Lab</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="展示之后">After the Talk</span></nav>
   </div></header>
-  <main class="lab-main credit-main">
-    <nav class="case-switch" data-case-nav aria-label="AI advice studies">
-      <ol>
-        <li><a href="./acknowledgment.html" data-suite-link><span class="case-number" aria-hidden="true">01</span><span data-suite-zh="点头与认同">Nod &amp; endorsement</span></a></li>
-        <li><a href="./sources.html" data-suite-link><span class="case-number" aria-hidden="true">02</span><span data-suite-zh="追溯信源">Trace the sources</span></a></li>
-        <li><a href="./" data-suite-link><span class="case-number" aria-hidden="true">03</span><span data-suite-zh="让步与传播">Admission &amp; network</span></a></li>
-      </ol>
-      <div class="case-related"><span aria-current="page" data-suite-zh="对照 Morgan 的回应">Compare Morgan’s replies</span></div>
+  <main id="main-content" class="lab-main credit-main">
+    <nav class="case-switch" data-case-nav aria-label="Proposal and advice studies">
+      <div class="case-group">
+        <p data-suite-zh="双人互动中的认同 · 用户研究">Dyadic admission · User study</p>
+        <ol>
+          <li><a href="./acknowledgment.html" data-suite-link><span class="case-number" aria-hidden="true">01</span><span data-suite-zh="点头与认同">Nod &amp; endorsement</span></a></li>
+        </ol>
+      </div>
+      <div class="case-group">
+        <p data-suite-zh="多智能体与信息不对称">Multi-agent &amp; information asymmetry</p>
+        <ol start="2">
+          <li><a href="./" data-suite-link><span class="case-number" aria-hidden="true">02</span><span data-suite-zh="提案与多智能体">Proposal &amp; multi-agent</span></a></li>
+          <li><a href="./sources.html" data-suite-link><span class="case-number" aria-hidden="true">03</span><span data-suite-zh="信源独立性">Source independence</span></a></li>
+          <li><span aria-current="page"><span class="case-number" aria-hidden="true">04</span><span data-suite-zh="信息不对称对话">Asymmetric dialogue</span></span></li>
+        </ol>
+      </div>
     </nav>
     <p class="suite-resident" data-suite-resident hidden></p>
     <header class="credit-hero">
+      <span class="suite-type" data-suite-zh="反事实对话模拟">Counterfactual Dialogue Simulation</span>
       <h1 id="case-title">After the Talk</h1>
       <p id="case-intro">Your collaborator was left out of the credits. What will they do when you reply?</p>
     </header>

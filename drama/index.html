@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Faces in Short Drama · Jun Lu</title>
-  <meta name="description" content="Three cuts of Last Bus. Decide whether Aya still feels like the same character, then hear another viewer’s reading.">
+  <title>Character Identity in Short Drama · Jun Lu</title>
+  <meta name="description" content="Compare three cuts of Last Bus to see how Aya’s face, choices, and audience perspectives shape character identity.">
   <link rel="canonical" href="https://yedons.github.io/drama/">
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css"><link rel="stylesheet" href="./face-explorer.css">
   <link rel="stylesheet" href="./continuity.css">
@@ -11,25 +11,63 @@
 </head>
 <body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至互动体验">Skip to the study</a>
 <div class="lab-shell"><header id="site-head" class="lab-head"><div class="lab-head-inner">
-    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-drama" data-crumb-zh="短剧中的面孔">Faces in Short Drama</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="末班车">Last Bus</span></nav>
+    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-drama" data-crumb-zh="短剧人物认同">Character Identity in Short Drama</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="末班车">Last Bus</span></nav>
   </div></header>
 <main class="lab-main" id="main">
   <nav class="drama-views" id="drama-views" aria-label="Drama studies">
     <a data-view="story" href="?mode=story#story-view">Last Bus</a>
-    <a data-view="faces" href="?mode=faces#face-view">Face map</a>
+    <a data-view="faces" href="?mode=faces#face-view">Face Map</a>
   </nav>
   <div id="story-view">
+    <header class="drama-intro lab-heading">
+      <div>
+        <p class="drama-study-type" data-zh="交互式用户研究工具">Interactive User Study Instrument</p>
+        <h1 data-zh="短剧中的人物认同">Character Identity in Short Drama</h1>
+      </div>
+      <div class="drama-intro-copy">
+        <p class="drama-hook" data-zh="你认得这张脸。你还认得她吗？">You know this face. Do you still know her?</p>
+        <p data-zh="阿遥开夜班公交。三个版本的演职员表里，这位司机都叫阿遥。">Aya drives the night bus. In all three cuts, the credits name her as the same driver.</p>
+      </div>
+    </header>
+    <section class="identity-framework" aria-labelledby="identity-title">
+      <h2 id="identity-title" data-zh="《末班车》的人物认同维度">What makes Aya recognizable?</h2>
+      <dl class="identity-axes">
+        <div>
+          <dt data-zh="面孔连续性">Visual continuity</dt>
+          <dd data-zh="保留原来的面孔，或换脸但保留对白。">Keep Aya’s face, or replace it while keeping her line.</dd>
+        </div>
+        <div>
+          <dt data-zh="性格与行为认同">Narrative and agency continuity</dt>
+          <dd data-zh="同一张脸说出不同的决定。这个新动机符合她的性格吗？">Keep Aya’s face and change her decision. Does her new motivation fit the character?</dd>
+        </div>
+        <div>
+          <dt data-zh="认同感与好感度">Continuity and liking</dt>
+          <dd data-zh="分别判断她是否还是阿遥，以及你是否喜欢这个结局。">Judge whether she still feels like Aya and whether you like the ending separately.</dd>
+        </div>
+      </dl>
+      <div class="identity-audience">
+        <div>
+          <h3 data-zh="三种虚构观众视角">Three fictional audience perspectives</h3>
+          <ul><li data-zh="追完第一季的老粉">Longtime viewers</li><li data-zh="从续集入坑的新观众">Sequel newcomers</li><li data-zh="角色二创作者">Fan-edit creators</li></ul>
+        </div>
+        <p data-zh="改写是否公平？可以分别考虑阿遥、老观众和创作者。">If you object to the rewrite, consider whether it treats Aya, longtime viewers, or the creators unfairly.</p>
+      </div>
+    </section>
     <div id="continuity-case" class="cb">
-      <header class="cb-intro"><h1>You know this face. Do you still know her?</h1>
-        <p>In <i>Last Bus</i>, Aya waits for late passengers. At the end of her shift, she watches a bus leave for the sea.</p>
-      </header>
       <p>Compare three cuts of the handover. In the original, Aya stays. A face swap keeps her line and voice. A rewrite keeps her face and lets her leave for the coast.</p>
-      <p>Which shot made you recognize Aya? The screening desk records character continuity and liking separately, before and after a fictional viewer offers a reading.</p>
     </div>
     <details class="drama-research-note"><summary id="research-prompt">Why this scene?</summary><p id="research-origin">AI short-drama comment sections drew me in. Two viewers could watch the same choice and disagree about whether the character they knew would ever make it.</p><p id="research-question">Which details matter to longtime viewers and newcomers? The three viewpoints in this prototype are scripted. Answering that question calls for accounts from real audiences.</p></details>
   </div>
   <div id="face-view">
-  <div class="lab-heading"><h1 data-zh="短剧中的面孔">Faces in Short Drama</h1><p data-zh="两张剧照，同一位演员吗？从一条连线开始，再看看你的判断如何在观众间传开。">Could two roles share a performer? Start with a pair of stills, then follow your judgment through an audience.</p></div>
+  <header class="drama-intro lab-heading">
+    <div>
+      <p class="drama-study-type" data-zh="视觉相似度基线">Visual Similarity Baseline</p>
+      <h1 data-zh="面孔图谱">Face Map</h1>
+    </div>
+    <div class="drama-intro-copy">
+      <p data-zh="比较两张剧照，观察模型的面孔相似度与你的辨认是否一致。这个基线帮助《末班车》研究区分视觉相似与人物的行为、动机是否连贯。">Compare two stills and see how model similarity aligns with your recognition. This baseline helps the Last Bus study separate resemblance from continuity in a character’s actions and motives.</p>
+    </div>
+  </header>
   <fieldset id="measured-settings" class="trial-filters" disabled>
     <legend data-zh="抽取一组剧照">Draw a set of stills</legend>
     <label for="face-collection"><span data-zh="剧照来源">Collection</span>

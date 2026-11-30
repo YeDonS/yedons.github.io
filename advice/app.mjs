@@ -4,6 +4,10 @@ import {action, effectLabel, compare, api, tokenPattern, fingerprint} from './re
 import {tr,onLanguageChange,withLanguage} from '../lab-ui/language.mjs';
 import {readText,hasTranslation} from './recorded-text.mjs';
 import {ui,statusText} from './ui.mjs';
+import {
+  proposal, stakeholderCohorts, preferenceChoices, rankDuties, cohortForResident,
+  residentWeightBasis, summarizePreferenceDivergence, informationVisibility,
+} from './proposal-framework.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -18,6 +22,7 @@ function localizeCopy(root) {
 }
 const copy = text => `<span data-copy="${esc(text)}">${esc(ui(text))}</span>`;
 const rawQuote = text => esc(readText(text));
+const localized = ({en, zh}) => tr(en, zh);
 const round = value => tr('Round '+value,'第 '+value+' 轮');
 const has = (object,key) => Object.hasOwn(object,key);
 const updateHeader = mountHeader($('site-header'),{scenario:'advice',person:'p1'});
@@ -27,6 +32,7 @@ const write = (key,value) => localStorage.setItem(key,JSON.stringify(value));
 const saved = () => stored(savedKey,[]);
 const draft = new Map();
 let base, example, data, branch, without, removal, source, selected, selectedEdge, mode, view, graph;
+let focusedCohort = null, compareDuties = false;
 let panelLocale=()=>{}, draftKey='', running=null, modelLoaded=false, storageEpoch=0, readingKey='', pendingShared=null;
 const readings = new Map(), personName = id => data.people.find(p => p.id === id)?.name || id;
 function runName(kind=mode,state={branch,without},roster=data) {
@@ -76,7 +82,9 @@ function setCase({replay=base,custom=null,omitted=null,liveRemoval=null,person=s
 function selectPerson(id,focus=true) {
   if (!isPerson(id)) return;
   if (selected!==id) closeStorage();
-  selected=id;selectedEdge=null;$('reason-example').setAttribute('aria-pressed',String(without==='M01' && selected==='p1'));drawMap();drawPerson();drawEdge();updateForm();updateHeader(selected);saveAddress();
+  selected=id;selectedEdge=null;focusedCohort=null;compareDuties=false;
+  $('reason-example').setAttribute('aria-pressed',String(without==='M01' && selected==='p1'));
+  drawMap();drawWeightLens();drawPerson();drawEdge();updateForm();saveAddress();
   if (focus && matchMedia('(max-width:760px)').matches) $('person-panel').focus();
 }
 function selectDelivery(id) {
@@ -89,6 +97,74 @@ function drawMap() {
   const nodes=Object.fromEntries(data.people.map(p=>[p.id,{kind:view.result[p.id].kind,label:ui(view.paired ? effectLabel[view.result[p.id].kind] : action[view.result[p.id].after.action])}]));
   const edges=view.messages.filter(m=>m.from).map(m=>({id:m.id,from:m.from,to:m.to,kind:m.id===selectedEdge?'active':m.id===without?'removed':view.trace.some(t=>t.id===m.id)?'active':'unchanged',label:`${round(m.round)} · ${senderTo(m)}`}));
   graph.update({selected,nodes,edges});
+  const members = stakeholderCohorts.find(cohort => cohort.id === focusedCohort)?.members;
+  for (const node of $('network').querySelectorAll('.net-person')) {
+    node.toggleAttribute('data-cohort-focus', members?.includes(node.dataset.person) ?? false);
+  }
+}
+function drawProposal() {
+  $('proposal-name').textContent=localized(proposal.title);
+  $('proposal-title').textContent=localized(proposal.question);
+  $('proposal-clause').textContent=localized(proposal.clause);
+  $('proposal-axes').innerHTML=proposal.axes.map(axis=>
+    `<div><dt>${esc(localized(axis.title))}</dt><dd>${esc(localized(axis.question))}</dd></div>`).join('');
+}
+function drawCohorts() {
+  const summary=summarizePreferenceDivergence(view);
+  $('cohort-options').innerHTML=stakeholderCohorts.map((cohort, i)=>{
+    const {counts} = summary.cohorts[i];
+    return `<button type="button" class="cohort-option" data-cohort="${cohort.id}" aria-pressed="false" aria-controls="duty-rankings">
+      <strong>${esc(localized(cohort.name))}</strong>
+      <span class="cohort-members">${cohort.members.map(personName).map(esc).join(' · ')}</span>
+      <span class="cohort-counts">${Object.entries(preferenceChoices).map(([id,label])=>
+        `<span><b>${counts[id]}</b>${esc(localized(label))}</span>`).join('')}</span>
+    </button>`;
+  }).join('');
+  const count=summary.reasonChanged.length;
+  $('cohort-reasons').classList.toggle('has-reasons',count > 0);
+  $('cohort-reasons').innerHTML=`<strong>${ui('Same choice, different reason')}</strong>
+    <span>${tr(`${count} identified in this run`,`本次模拟识别到 ${count} 人`)}</span>`;
+}
+function drawWeightLens() {
+  for (const button of $('cohort-options').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.dataset.cohort===focusedCohort));
+  }
+  $('compare-duties').setAttribute('aria-pressed',String(compareDuties));
+  const target=$('duty-rankings');
+  target.classList.toggle('is-comparing',compareDuties);
+  const lenses = compareDuties ? ['operations','volunteers'] : [focusedCohort || selected];
+  target.innerHTML=lenses.map(id=>{
+    const cohort=stakeholderCohorts.find(item=>item.id===id);
+    const basis=residentWeightBasis(id);
+    const name=cohort ? localized(cohort.label) : personName(id);
+    const subtitle=cohort ? '' : localized(cohortForResident(id).label);
+    const rows=rankDuties(id).map(({weight,label})=>`<li>
+      <span>${esc(localized(label))}</span><b>${weight}%</b>
+      <span class="duty-rail" aria-hidden="true"><i style="--weight:${weight}"></i></span>
+    </li>`).join('');
+    return `<div class="duty-lens" data-lens="${esc(id)}"><h3>${esc(name)}${subtitle ? ` <span>${esc(subtitle)}</span>` : ''}</h3>
+      <ol class="duty-list">${rows}</ol>${basis ? `<p class="duty-basis">${esc(localized(basis))}</p>` : ''}</div>`;
+  }).join('');
+}
+function drawVisibility(person) {
+  const {privateHistory, publicRecords, directRecords, received, removed, otherBranches} = informationVisibility(person,view);
+  const data = [
+    ['Private history', privateHistory.length, privateHistory.join(' · ')],
+    ['Public record access', publicRecords.length, tr('Shared proposal', '共享提案')],
+    ['Received messages', received.length, directRecords.length
+      ? tr(`Original form · ${directRecords.join(', ')}`,`报名表原文 · ${directRecords.join('、')}`)
+      : tr('No original form delivered','未收到报名表原文')],
+    ['Unheard branches', otherBranches.length + removed.length,
+      tr(`${otherBranches.length} other routes · ${removed.length} removed`,`${otherBranches.length} 条其他路径 · 撤回 ${removed.length} 条`)],
+  ];
+  const linked = (path, label) => {
+    const url=withLanguage(path);
+    url.searchParams.set('person',person.id);
+    return `<a href="${esc(url.pathname+url.search)}">${ui(label)}</a>`;
+  };
+  $('visibility').innerHTML=`<h3>${ui('Information asymmetry')}</h3><dl>${data.map(([label,count,detail])=>
+    `<div><dt>${ui(label)}</dt><dd><b>${count}</b><span>${esc(detail)}</span></dd></div>`).join('')}</dl>
+    <div class="visibility-links">${linked('./sources.html','Trace source independence')}${linked('./after-the-talk.html?mode=live&example=1','Compare asymmetric dialogue')}</div>`;
 }
 function drawEdge() {
   const target=$('edge-detail');const m=view.messages.find(item=>item.id===selectedEdge);
@@ -142,6 +218,7 @@ function drawPerson() {
   $('person-detail').innerHTML=`<div class="person-head"><div><h2>${esc(p.name)}</h2><p>${esc(personRole(p))}</p></div>${view.paired ? `<span class="effect ${r.kind}">${esc(ui(effectLabel[r.kind]))}</span>`:''}</div><div class="comparison">`+
     statement(view.paired?'Original':'Before messages',r.before,r.beforeSources)+statement(view.paired?'In this run':'Final',r.after,r.afterSources)+'</div>'+
     (cues || citesNote ? `<p class="evidence-note">${esc([cues,citesNote].filter(Boolean).map(ui).join(' '))}</p>`:'');
+  drawVisibility(p);
   $('write-advice').textContent=tr('Give '+p.name+' advice','给 '+p.name+' 提建议');
   $('memories').innerHTML=`<h4>${ui('Earlier experiences')}</h4><ol>${p.history.map((text,i)=>`<li><small>H${i+1}</small> ${rawQuote(text)}</li>`).join('')}</ol><h4>${ui('Trusted sources')}</h4><ul>${p.trust.map(t=>`<li><b>${esc(ui(readText(t.source)))}</b> · ${rawQuote(t.reason)}</li>`).join('')}</ul>`;
   const incoming=view.messages.filter(m=>m.to===selected),outgoing=view.messages.filter(m=>m.from===selected && view.events[m.id]);
@@ -158,7 +235,10 @@ function drawExchange() {
   const model=branch?.model || removal?.model || data.model.name;
   $('method-content').innerHTML=tr(`<p>Eight fictional residents exchange messages over four scheduled rounds. Each sees their own memories, trusted sources and received messages. A neighbor passes along their most recent statement from a completed round.</p><p>Model for this run: ${esc(model)}. Each edit starts from the original conversation. Changed inputs are run again. New runs use a comparison from the same model and language. For Chinese runs, an English reply gets a translation pass that preserves its action and citations.</p><p>A choice is one of three actions. The map marks a source change when the cited record IDs differ. The inspector also checks whether the words in those records changed. A statement change means the text differs; its meaning can be compared in the two quotes. The volunteer case illustrates a question from my FAccT submission. Human responses require a separate study.</p>`,`<p>八位虚构的居民按预设顺序交流四轮。每个人都只看自己的经历、信任记录和收到的消息，再向邻居转述自己在上一轮的发言。</p><p>本次回放使用 ${esc(model)}。每次改写都从原始对话开始，只要某位居民收到的输入有变化，模型就重新作答。新对话用同一模型、同一语言作对照。如果模型在中文对话中给出英文回复，会再翻译这段发言，保留它的决定和引用。</p><p>居民可选择公开、保密或先核实。引用的记录编号变化时，图中会标出来源改变。人物详情也会比较同一条记录的内容。表述发生变化时，可对照两句原话判断含义。这个志愿者案例展示了我在 FAccT 投稿中探讨的问题。真实的人会怎样回应，还需要单独研究。</p>`);
 }
-function render() {drawControls();drawMap();drawPerson();drawEdge();drawExchange();updateForm();updateHeader(selected);$('show-saved').hidden=!saved().length;}
+function render() {
+  drawControls();drawCohorts();drawWeightLens();drawMap();drawPerson();drawEdge();drawExchange();
+  updateForm();updateHeader(selected);$('show-saved').hidden=!saved().length;
+}
 
 function updateForm() {
   const type=$('edit-type').value, key=type==='add'?'add/'+selected:type, name=personName(selected);
@@ -333,8 +413,13 @@ async function start() {
   $('run-choice').onchange=e=>chooseRun(e.target.value);
   $('original').onclick=()=>chooseRun('baseline');$('recorded').onclick=()=>chooseRun('example');
   $('reason-example').onclick=()=>{cancelRun();tell('notice');setCase({replay:base,omitted:'M01',person:'p1',kind:'remove'});};
+  $('compare-duties').onclick=()=>{compareDuties=!compareDuties;drawWeightLens();};
   $('study').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if (b.dataset.person && !b.closest('.net-stage')) selectPerson(b.dataset.person);
+    else if (b.dataset.cohort) {
+      focusedCohort=focusedCohort===b.dataset.cohort ? null : b.dataset.cohort;
+      compareDuties=false;drawMap();drawWeightLens();
+    }
     else if(b.dataset.delivery) selectDelivery(b.dataset.delivery);
     else if(b.dataset.remove) chooseRun(b.dataset.remove);
     else if(b.dataset.edit) edit(b.dataset.edit);
@@ -346,8 +431,8 @@ async function start() {
   $('ratings').onchange=closeStorage;$('share').onclick=sharePanel;$('save').onclick=saveHere;$('show-saved').onclick=savedPanel;$('contribute').onclick=contributionPanel;
 }
 function renderLanguage() {
-  localizeCopy($('main'));document.title=ui('AI Advice and Trust')+' · Jun Lu';
-  document.querySelector('meta[name=description]').content=ui('Change one advisor message and follow how eight neighbors respond.');
+  localizeCopy($('main'));drawProposal();document.title=ui('Proposal & Multi-Agent Deliberation')+' · Jun Lu';
+  document.querySelector('meta[name=description]').content=ui('Compare eight simulated residents’ choices, duty rankings, and access to evidence after a single advisor reply changes.');
   if(view && graph) render();
   panelLocale();
   for (const [id,text] of statuses) {$(id).textContent=statusText(text);}

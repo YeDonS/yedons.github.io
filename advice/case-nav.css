@@ -1,33 +1,47 @@
 .case-switch {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: .3rem 1.5rem;
-  margin: 1rem 0 0;
+  gap: .85rem 1.65rem;
+  margin: 1.15rem 0 0;
   border-bottom: 1px solid var(--line);
-  font-size: .86rem;
+  font-size: .88rem;
 }
-.case-switch ol { display: flex; flex-wrap: wrap; gap: 0 1.2rem; margin: 0; padding: 0; list-style: none; }
+.case-group + .case-group { border-inline-start: 1px solid var(--line-strong); padding-inline-start: 1.65rem; }
+.case-group p { margin: 0; color: var(--muted); font-size: .75rem; }
+.case-switch ol { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin: 0; padding: 0; list-style: none; }
 .case-switch a, .case-switch [aria-current] {
   display: inline-flex;
-  gap: .36rem;
+  gap: .45rem;
   align-items: baseline;
-  padding-block: .75rem;
+  min-height: 44px;
+  padding-block: .77rem;
   color: var(--muted);
   text-decoration: none;
 }
 .case-switch a:hover { color: var(--teal); text-decoration: underline; }
 .case-switch [aria-current] { font-weight: 650; color: var(--ink); box-shadow: inset 0 -2px var(--teal); }
-.case-number { font-size: .72em; font-variant-numeric: tabular-nums; color: var(--teal); }
-.case-related { margin-inline-start: auto; font-size: .82rem; }
-.suite-resident { margin: .4rem 0 0; color: var(--muted); font-size: .78rem; }
+.case-number { font-size: .78em; font-variant-numeric: tabular-nums; color: var(--teal); }
+.suite-resident { margin: .5rem 0 0; color: var(--muted); font-size: .8rem; }
+.suite-type {
+  width: fit-content;
+  display: block;
+  margin-bottom: .65rem;
+  padding: .27rem .55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .28rem;
+  background: var(--surface-subtle);
+  color: var(--teal);
+  font-size: .78rem;
+  font-weight: 620;
+  letter-spacing: .02em;
+}
+.suite-type:lang(zh) { letter-spacing: normal; }
 .suite-context, .suite-about, .suite-example { max-width: 65ch; color: var(--muted); font-size: .92rem; line-height: 1.55; }
 .suite-context { margin: 0 0 1.25rem; }
 .suite-context p, .suite-about p { margin: .35rem 0; }
-.market-question { margin-top: -1rem; }
 .suite-about { margin: -.25rem 0 1rem; }
 .suite-about summary { color: var(--teal); width: fit-content; padding: .3rem 0; }
-.suite-example { margin: 1.2rem 0; padding: .8rem 1.1rem; border-left: 2px solid var(--teal); }
+.suite-example { margin: 1.2rem 0; padding: .8rem 1.1rem; background: var(--panel); border-inline-start: 2px solid var(--teal); }
 .suite-example h2 { font-size: 1rem; color: var(--ink); }
 .suite-example p { margin: .3rem 0; }
 #readings { margin: 0 0 1.25rem; border-bottom: 1px solid var(--line); }
@@ -41,17 +55,16 @@
 .suite-next h2 { margin: 0; font: 400 clamp(1.55rem, 2.7vw, 2rem)/1.15 var(--lab-serif); color: var(--ink); }
 .suite-next p { max-width: 65ch; margin: .45rem 0; font-size: .94rem; line-height: 1.55; }
 .suite-next a { display: inline-block; padding: .4rem 0; font-weight: 600; }
-@media (max-width: 44rem) {
-  .case-switch { gap: 0 .85rem; margin-top: .5rem; }
-  .case-switch ol { gap: 0 .8rem; }
-  .case-related { margin-inline-start: 0; }
+:is(#ack-lab, #source-study) .suite-next { margin: 1rem 0 1.5rem; }
+@media (max-width: 57rem) {
+  .case-group + .case-group { border-inline-start: 0; padding-inline-start: 0; }
 }
-:is(#ack-lab, #source-study) .suite-next {
-  margin: 1rem 0 1.5rem;
-  padding: .9rem 1.1rem;
-  background: #f1efea;
-  border: 0;
-  border-inline-start: 2px solid var(--teal);
+@media (max-width: 42rem) {
+  .case-switch { display: grid; gap: .45rem; margin-top: .8rem; }
+  .case-switch ol { gap: 0 .85rem; }
+  .case-group + .case-group { border-top: 1px solid var(--line); padding-top: .52rem; }
 }
-:is(#ack-lab,#source-study) .suite-next { background:transparent; border:0; border-top:1px solid var(--line); padding-inline:0; }
-.case-switch a, .case-switch [aria-current] { min-height:44px; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ak-intro, .st-heading, .credit-hero) { animation: observatory-enter 340ms ease-out both; }
+  @keyframes observatory-enter { from { opacity: .55; transform: translateY(5px); } }
+}

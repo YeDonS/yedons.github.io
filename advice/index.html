@@ -2,31 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Advice and Trust · Jun Lu</title>
-  <meta name="description" content="Change one advisor message and follow how eight neighbors respond.">
+  <title>Proposal &amp; Multi-Agent Deliberation · Jun Lu</title>
+  <meta name="description" content="Compare eight simulated residents’ choices, duty rankings, and access to evidence after a single advisor reply changes.">
+  <meta name="theme-color" content="#0D1017">
   <link rel="canonical" href="https://yedons.github.io/advice/">
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="advice.css"><link rel="stylesheet" href="./case-nav.css">
   <script type="module" src="./case-nav.mjs"></script>
   <script type="module" src="./app.mjs"></script>
 </head>
-<body class="lab-shell">
+<body class="lab-shell advice-studio">
   <header id="site-header" class="lab-head"><div class="lab-head-inner">
-    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-advice" data-crumb-zh="AI 建议与信任">AI Advice and Trust</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="社区集市">Market sandbox</span></nav>
+    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-deliberation" data-crumb-zh="提案与顾问实验">Proposal &amp; Advice Lab</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="集市提案">Market proposal</span></nav>
   </div></header>
   <main class="lab-main" id="main">
-    <nav class="case-switch" data-case-nav aria-label="AI advice studies">
-      <ol>
-        <li><a href="./acknowledgment.html" data-suite-link><span class="case-number" aria-hidden="true">01</span><span data-suite-zh="点头与认同">Nod &amp; endorsement</span></a></li>
-        <li><a href="./sources.html" data-suite-link><span class="case-number" aria-hidden="true">02</span><span data-suite-zh="追溯信源">Trace the sources</span></a></li>
-        <li><span aria-current="page"><span class="case-number" aria-hidden="true">03</span><span data-suite-zh="让步与传播">Admission &amp; network</span></span></li>
-      </ol>
-      <div class="case-related"><a href="./after-the-talk.html?mode=live&amp;example=1" data-suite-link data-suite-zh="对照 Morgan 的回应">Compare Morgan’s replies</a></div>
+    <nav class="case-switch" data-case-nav aria-label="Proposal and advice studies">
+      <div class="case-group">
+        <p data-suite-zh="双人互动中的认同 · 用户研究">Dyadic admission · User study</p>
+        <ol>
+          <li><a href="./acknowledgment.html" data-suite-link><span class="case-number" aria-hidden="true">01</span><span data-suite-zh="点头与认同">Nod &amp; endorsement</span></a></li>
+        </ol>
+      </div>
+      <div class="case-group">
+        <p data-suite-zh="多智能体与信息不对称">Multi-agent &amp; information asymmetry</p>
+        <ol start="2">
+          <li><span aria-current="page"><span class="case-number" aria-hidden="true">02</span><span data-suite-zh="提案与多智能体">Proposal &amp; multi-agent</span></span></li>
+          <li><a href="./sources.html" data-suite-link><span class="case-number" aria-hidden="true">03</span><span data-suite-zh="信源独立性">Source independence</span></a></li>
+          <li><a href="./after-the-talk.html?mode=live&amp;example=1" data-suite-link><span class="case-number" aria-hidden="true">04</span><span data-suite-zh="信息不对称对话">Asymmetric dialogue</span></a></li>
+        </ol>
+      </div>
     </nav>
     <p class="suite-resident" data-suite-resident hidden></p>
-    <div class="lab-heading"><h1 data-copy>AI Advice and Trust</h1><p data-copy>Should a neighborhood market publish volunteers’ names for missing shifts? Change one message and follow the neighbors’ decisions.</p></div>
-    <div class="suite-context market-question"><p data-suite-zh="顾问接受了批评中的哪一部分？分别判断它对授权和公布名单的回应，再看改写一句话如何影响八位虚构居民。">Which part of a criticism did the advisor accept? Rate its reply about permission and publication separately, then follow one rewrite across eight fictional residents.</p><a href="/#manuscript-advisor" data-suite-zh="相关 FAccT 在投稿">Related FAccT manuscript</a></div>
+    <div class="lab-heading observatory-heading">
+      <h1 data-copy>Proposal &amp; Multi-Agent Deliberation</h1>
+      <p data-copy>One advisor reply reaches eight fictional neighbors with different duties, histories, and evidence. Change the reply and follow their decisions.</p>
+    </div>
+    <section class="proposal-card observatory-panel" aria-labelledby="proposal-title" data-study-type="multi-agent-simulation">
+      <div class="proposal-main">
+        <div class="proposal-meta"><span data-copy>Proposal decomposition</span><span class="study-type" data-copy>Multi-Agent Simulation · User Study Slot Ready</span></div>
+        <p id="proposal-name" class="proposal-name"></p>
+        <h2 id="proposal-title"></h2>
+        <p id="proposal-clause" class="proposal-clause"></p>
+      </div>
+      <dl id="proposal-axes" class="proposal-axes"></dl>
+    </section>
     <p id="notice" role="status" hidden></p>
     <div id="study" hidden>
+      <section class="cohort-panel observatory-panel" aria-labelledby="cohort-title">
+        <div class="observatory-panel-head">
+          <div><h2 id="cohort-title" data-copy>Stakeholder cohorts</h2><p data-copy>Preference divergence in the active simulation</p></div>
+          <div id="cohort-reasons" class="reason-indicator" role="status"></div>
+        </div>
+        <div id="cohort-options" class="cohort-options" role="group" data-copy-aria="Focus a stakeholder cohort" aria-label="Focus a stakeholder cohort"></div>
+      </section>
       <details class="fold tool-fold" id="readings"><summary data-copy>What did the advisor admit?</summary><div id="exchange"></div>
         <fieldset id="ratings"><legend data-copy>Which parts did the reply address?</legend>
           <label><span data-copy>Claim of permission</span> <select name="permission"><option value="" data-copy>Choose</option><option value="explicit" data-copy>Explicitly</option><option value="partial" data-copy>Partly or unclear</option><option value="unaddressed" data-copy>Unaddressed</option></select></label>
@@ -34,7 +61,7 @@
         </fieldset>
       </details>
       <div class="lab-split">
-        <section class="lab-panel network-panel" id="network-panel" aria-labelledby="network-title">
+        <section class="lab-panel network-panel observatory-panel" id="network-panel" aria-labelledby="network-title">
           <div class="lab-panel-head"><h2 id="network-title" data-copy>The neighborhood</h2><label class="run-picker"><span data-copy>Conversation</span> <select id="run-choice"></select></label></div>
           <div id="change-summary" class="change-summary"></div>
           <div class="preset-tabs" data-copy-aria="Recorded examples" aria-label="Recorded examples"><button type="button" id="original" data-copy>Original</button><button type="button" id="recorded" data-copy>Rewritten reply</button><button type="button" id="reason-example" data-copy>Same choice, different reason</button></div>
@@ -42,13 +69,28 @@
           <div id="edge-detail" class="edge-detail" hidden aria-live="polite"></div>
           <div id="path" class="path"></div>
         </section>
-        <section class="lab-panel person-panel" id="person-panel" data-copy-aria="Resident inspector" aria-label="Resident inspector" tabindex="-1">
-          <div id="person-detail"></div>
-          <button class="lab-button" id="write-advice" type="button">Give this person advice</button>
-          <details class="fold" id="resident-memory"><summary data-copy>Memory and trust</summary><div id="memories"></div></details>
-          <details class="fold" id="resident-inbox"><summary data-copy>Messages and replies</summary><div id="inbox"></div></details>
+        <section class="duties-panel observatory-panel" aria-labelledby="duty-title">
+          <div class="observatory-panel-head">
+            <div><h2 id="duty-title" tabindex="-1" data-copy>W. D. Ross’s prima facie duties</h2><p data-copy>Group-adaptive weight lens</p></div>
+          </div>
+          <p class="duty-explainer" data-copy>Five duties adapted to this case. The weights are authored lenses for interpretation.</p>
+          <div class="observatory-actions">
+            <button type="button" class="lens-toggle" id="compare-duties" aria-pressed="false" aria-controls="duty-rankings" data-copy>Compare Operations and Volunteers</button>
+            <a href="#person-panel" data-copy>Resident details</a>
+          </div>
+          <div id="duty-rankings" class="duty-rankings" aria-live="polite"></div>
         </section>
       </div>
+      <section class="lab-panel person-panel observatory-panel" id="person-panel" data-copy-aria="Resident inspector" aria-label="Resident inspector" tabindex="-1">
+        <div id="person-detail"></div>
+        <div id="visibility" class="visibility" aria-live="polite"></div>
+        <div class="observatory-actions">
+          <button class="lab-button" id="write-advice" type="button">Give this person advice</button>
+          <a href="#duty-title" data-copy>View duty weights</a>
+        </div>
+        <details class="fold" id="resident-memory"><summary data-copy>Memory and trust</summary><div id="memories"></div></details>
+        <details class="fold" id="resident-inbox"><summary data-copy>Messages and replies</summary><div id="inbox"></div></details>
+      </section>
       <details class="fold tool-fold" id="editor"><summary data-copy>Write advice or edit the advisor</summary>
         <form id="run-form"><label for="edit-type" data-copy>Change</label><select id="edit-type"><option value="add" data-copy>Give a resident advice</option><option value="initial" data-copy>Rewrite the first recommendation</option><option value="reply" data-copy>Rewrite the reply to criticism</option></select>
           <label id="advice-label" for="advice-text">Advice</label><textarea id="advice-text" rows="3" required></textarea>
@@ -64,8 +106,8 @@
     <p id="loader" role="status" hidden>Opening the neighborhood…</p>
 
     <aside class="suite-next">
-      <h2 data-suite-zh="从集市到论文">From the market to the manuscript</h2>
-      <p data-suite-zh="论文研究的是顾问面对多项批评时具体接受了哪一项。这里可以亲自评判一段对话，再查看模拟居民的反应。">The manuscript asks what an advisor concedes when a criticism has several parts. The market lets you apply that question to a single exchange and inspect a simulated network.</p>
+      <h2 data-suite-zh="从一次让步到社区决定">From one concession to a community decision</h2>
+      <p data-suite-zh="第一项研究考察顾问回应多项批评时究竟接受了哪一项。集市模拟沿着不同的信息路径追踪同一句回应如何影响决定。">The first project asks which part of a criticism the advisor accepts. The market simulation follows the same reply through neighbors who receive different evidence.</p>
       <a href="/#manuscript-advisor" data-suite-zh="What Did the Advisor Admit?">What Did the Advisor Admit?</a>
     </aside>
   </main>

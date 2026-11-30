@@ -103,7 +103,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
     const wires = visibleEdges(nodes, edges, state.selectedId).map(edge => {
       const p = pt.get(edge.a), q = pt.get(edge.b);
       const k = lerp(edge.score);
-      const level = `rgb(${Math.round(110 + 114*k)},${Math.round(112 + 106*k)},${Math.round(118 + 82*k)})`;
+      const level = `color-mix(in srgb, var(--fx-wire), var(--ink) ${Math.round(k*100)}%)`;
       const text = `${letters.get(edge.a)} ↔ ${letters.get(edge.b)} · ${tr('model cosine', '模型余弦相似度')} ${format(edge.score)}`;
       const geometry = `x1="${p.x}%" y1="${p.y}%" x2="${q.x}%" y2="${q.y}%"`;
       return `<g class="fx-edge" role="button" tabindex="0" data-edge-id="${escape(edge.id)}" aria-label="${escape(text)}" aria-pressed="${edge.id === selected?.id}" style="--wire:${level};--width:${(1.15 + k*3.5).toFixed(2)}px" data-dim="${Boolean(anchor && edge.a !== anchor && edge.b !== anchor)}"><title>${escape(text)}</title><line class="fx-ink" ${geometry}/><line class="fx-hit" ${geometry}/></g>`;
@@ -139,7 +139,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
         const title = model ? `${tr('Model cosine','模型余弦相似度')} ${format(edge.score)}` : result?.word || tr('No first call recorded','暂无首次判断');
         const titlePair = `${letters.get(edge.a)} ↔ ${letters.get(edge.b)} · ${title}`;
         const label = model ? format(edge.score).replace(/^(-?)0\./, '$1.') : ({correct:'✓', error:'×', unsure:'?'})[result?.kind] || '–';
-        const tint = model ? `style="--tint:${Math.round((1-lerp(edge.score))*76+19)}%"` : '';
+        const tint = model ? `style="--tint:${Math.round((1-lerp(edge.score))*56+39)}%"` : '';
         const pairId = escape(edge.id);
         return `<td><button type="button" class="fx-cell" data-state="${model ? 'model' : result?.kind || 'empty'}" data-edge-id="${pairId}" data-cell="${i}-${letters.get(other.id)}" aria-pressed="${selected?.id === edge.id}" aria-label="${escape(titlePair)}" title="${escape(titlePair)}" ${tint}>${label}</button></td>`;
       }).join('');
@@ -178,7 +178,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
     const restoreFocus = host.contains(active) && active !== host ? Array.from(active.attributes)
       .filter(attr => ['data-mode','data-node-id','data-cell','data-edge-id','data-new-set'].includes(attr.name)) : [];
     const selected = byId.get(state.selectedId);
-    host.innerHTML = `<div class="fx-head"><h2>${tr('Face map','面孔图谱')}</h2>${state.legacy ? `<button class="fx-new" type="button" data-new-set>${tr('Start a measured set','抽取实测组')}</button>` : ''}</div>
+    host.innerHTML = `<div class="fx-head"><h2>${tr('Still similarity','剧照面孔相似度')}</h2>${state.legacy ? `<button class="fx-new" type="button" data-new-set>${tr('Start a measured set','抽取实测组')}</button>` : ''}</div>
       <div class="fx-controls" role="group" aria-label="${tr('Explore faces','探索面孔')}">${switchButton('graph',tr('Network','关系网'),tab === 'graph',icon('graph'))}${switchButton('matrix',tr('Matrix','矩阵'),tab === 'matrix',icon('matrix'))}</div>
       ${tab === 'graph' ? graph(selected) : matrix(selected)}`;
     if (restoreFocus.length) host.querySelector(restoreFocus.map(attr => `[${attr.name}="${CSS.escape(attr.value)}"]`).join(''))?.focus({preventScroll:true});
