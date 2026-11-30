@@ -87,6 +87,10 @@ function saveUrl() {
   if (state.to) url.searchParams.set('to',state.to);
   if (state.omit) url.searchParams.set('omit',state.omit);
   history.replaceState(null,'',url); updateHeader(state.person);
+  const storyLink = document.querySelector('#drama-views [data-view="story"]');
+  const story = new URL(storyLink.href);
+  story.searchParams.set('person',state.person);
+  storyLink.href=story.pathname+story.search;
 }
 function shot(id,idx) {
   const title = showTitle(idx);
