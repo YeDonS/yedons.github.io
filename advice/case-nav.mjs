@@ -1,38 +1,44 @@
-import {onLanguageChange,tr,withLanguage} from '../lab-ui/language.mjs';
+import {linkedResident} from './suite-links.mjs';
+import {onLanguageChange, tr, withLanguage} from '../lab-ui/language.mjs';
+import {people} from '../lab-ui/network.mjs';
 
-const nav = document.querySelector('[data-case-nav]');
-const cases = [
-  {path:'/advice/acknowledgment.html', title:() => tr('The advisor’s nod','顾问的一次点头')},
-  {path:'/advice/sources.html', title:() => tr('Trace the sources','追溯意见来源')},
-  {path:'/advice/after-the-talk.html', title:() => tr('After the talk','展示之后')},
-  {path:'/advice/', title:() => tr('Neighborhood market','社区集市')},
-];
-function destination(path) {
-  const url = withLanguage(new URL(path,location.origin));
-  if (path === '/advice/') url.searchParams.set('case','market');
-  if (path === '/advice/after-the-talk.html') {
-    url.searchParams.set('mode','live');
-    url.searchParams.set('example','1');
+const navigation = document.querySelector('[data-case-nav]');
+const indicator = document.querySelector('[data-suite-resident]');
+const labels = [...document.querySelectorAll('[data-suite-zh]')].map(element => ({
+  element, english: element.textContent, chinese: element.dataset.suiteZh
+}));
+const links = [...document.querySelectorAll('[data-suite-link]')].map(element => ({
+  element, address: new URL(element.getAttribute('href'), location.href)
+}));
+
+function syncLinks() {
+  const id = linkedResident();
+  const resident = people.find(person => person.id === id);
+  for (const {element, address} of links) {
+    const url = withLanguage(address);
+    if (resident) url.searchParams.set('person', resident.id);
+    element.href = url.pathname + url.search + url.hash;
   }
-  const person = new URL(location.href).searchParams.get('person');
-  if (/^p[1-8]$/.test(person)) url.searchParams.set('person',person);
-  return url.pathname+url.search;
+  if (indicator) {
+    indicator.hidden = !resident;
+    indicator.textContent = resident ? tr('Linked market resident · ', '关联的集市居民 · ') + resident.name : '';
+  }
 }
-function draw() {
-  if (!nav) return;
-  const current = location.pathname.replace(/index\.html$/, '');
-  const items = cases.map(({path,title}) => {
-    const item = document.createElement(current === path ? 'span' : 'a');
-    item.textContent = title();
-    if (current === path) item.setAttribute('aria-current','page');
-    else {
-      item.href = destination(path);
-      item.addEventListener('click',() => { item.href=destination(path); });
-    }
-    return item;
-  });
-  nav.setAttribute('aria-label',tr('Advisor cases','顾问情境'));
-  nav.replaceChildren(...items);
+
+function translate() {
+  navigation?.setAttribute('aria-label', tr('AI advice studies', 'AI 顾问研究'));
+  for (const {element, english, chinese} of labels) element.textContent = tr(english, chinese);
+  syncLinks();
 }
-draw();
-onLanguageChange(draw);
+translate();
+onLanguageChange(translate);
+window.addEventListener('market-selection-change', syncLinks);
+window.addEventListener('pageshow', syncLinks);
+
+const continuation = document.querySelector('.suite-next');
+const page = continuation?.parentElement;
+export function placeContinuation(after) {
+  if (!continuation) return;
+  if (after) after.after(continuation);
+  else page.append(continuation);
+}

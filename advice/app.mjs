@@ -58,9 +58,10 @@ function saveAddress() {
   else if (mode==='custom') url.searchParams.set('view','draft');
   else if (mode==='baseline') url.searchParams.set('view','original');
   else if (without) url.searchParams.set('without',without);
-  if (selected!=='p1' || source) url.searchParams.set('person',selected);
+  url.searchParams.set('person',selected);
   const unsaved = mode==='custom' && !source ? {snapshot:snapshot(),replay:data===base ? null:data} : null;
   history.replaceState(unsaved,'',withLanguage(url));updateHeader(selected);
+  window.dispatchEvent(new Event('market-selection-change'));
 }
 function setCase({replay=base,custom=null,omitted=null,liveRemoval=null,person=selected,token=null,kind,writeAddress=true}) {
   if (readingKey) readings.set(readingKey,emitReadings());
@@ -234,7 +235,7 @@ function sharePanel() {
     } catch (error) {if(epoch===storageEpoch){button.disabled=false;tell('persist-status',error.message);}}
   }]]);
   function showLink(id) {
-    const baseUrl=new URL('./',import.meta.url);baseUrl.searchParams.set('run',id);
+    const baseUrl=new URL('./',import.meta.url);baseUrl.searchParams.set('run',id);baseUrl.searchParams.set('person',selected);
     panel.querySelector('[data-actions]').querySelector('#create-link')?.remove();
     const section=document.createElement('div');section.innerHTML=`<label>${copy('Share link')} <input type="url" readonly id="shared-url"></label> <button class="lab-button" type="button">${copy('Copy')}</button> <a target="_blank" rel="noopener noreferrer">${copy('Open replay')}</a>`;
     const input=section.querySelector('input');

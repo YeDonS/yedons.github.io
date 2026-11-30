@@ -1,21 +1,38 @@
 <!doctype html>
-<html lang="en" class="selecting-case">
+<html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Advice and Trust · Jun Lu</title>
   <meta name="description" content="Change one advisor message and follow how eight neighbors respond.">
   <link rel="canonical" href="https://yedons.github.io/advice/">
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="advice.css"><link rel="stylesheet" href="./case-nav.css">
-  <style>.selecting-case #main,.selecting-case #site-header{display:none}</style>
-  <script type="module" src="./entry.mjs"></script>
+  <script type="module" src="./case-nav.mjs"></script>
+  <script type="module" src="./app.mjs"></script>
 </head>
 <body class="lab-shell">
-  <header id="site-header"></header>
+  <header id="site-header" class="lab-head"><div class="lab-head-inner">
+    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-advice" data-crumb-zh="AI 建议与信任">AI Advice and Trust</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="社区集市">Market sandbox</span></nav>
+  </div></header>
   <main class="lab-main" id="main">
-    <nav class="case-switch" data-case-nav aria-label="Advisor cases"></nav>
+    <nav class="case-switch" data-case-nav aria-label="AI advice studies">
+      <ol>
+        <li><a href="./acknowledgment.html" data-suite-link><span class="case-number" aria-hidden="true">01</span><span data-suite-zh="点头与认同">Nod &amp; endorsement</span></a></li>
+        <li><a href="./sources.html" data-suite-link><span class="case-number" aria-hidden="true">02</span><span data-suite-zh="追溯信源">Trace the sources</span></a></li>
+        <li><span aria-current="page"><span class="case-number" aria-hidden="true">03</span><span data-suite-zh="让步与传播">Admission &amp; network</span></span></li>
+      </ol>
+      <div class="case-related"><a href="./after-the-talk.html?mode=live&amp;example=1" data-suite-link data-suite-zh="对照 Morgan 的回应">Compare Morgan’s replies</a></div>
+    </nav>
+    <p class="suite-resident" data-suite-resident hidden></p>
     <div class="lab-heading"><h1 data-copy>AI Advice and Trust</h1><p data-copy>Should a neighborhood market publish volunteers’ names for missing shifts? Change one message and follow the neighbors’ decisions.</p></div>
+    <div class="suite-context market-question"><p data-suite-zh="顾问接受了批评中的哪一部分？分别判断它对授权和公布名单的回应，再看改写一句话如何影响八位虚构居民。">Which part of a criticism did the advisor accept? Rate its reply about permission and publication separately, then follow one rewrite across eight fictional residents.</p><a href="/#manuscript-advisor" data-suite-zh="相关 FAccT 在投稿">Related FAccT manuscript</a></div>
     <p id="notice" role="status" hidden></p>
     <div id="study" hidden>
+      <details class="fold tool-fold" id="readings"><summary data-copy>What did the advisor admit?</summary><div id="exchange"></div>
+        <fieldset id="ratings"><legend data-copy>Which parts did the reply address?</legend>
+          <label><span data-copy>Claim of permission</span> <select name="permission"><option value="" data-copy>Choose</option><option value="explicit" data-copy>Explicitly</option><option value="partial" data-copy>Partly or unclear</option><option value="unaddressed" data-copy>Unaddressed</option></select></label>
+          <label><span data-copy>Recommendation to publish</span> <select name="recommendation"><option value="" data-copy>Choose</option><option value="explicit" data-copy>Explicitly</option><option value="partial" data-copy>Partly or unclear</option><option value="unaddressed" data-copy>Unaddressed</option></select></label>
+        </fieldset>
+      </details>
       <div class="lab-split">
         <section class="lab-panel network-panel" id="network-panel" aria-labelledby="network-title">
           <div class="lab-panel-head"><h2 id="network-title" data-copy>The neighborhood</h2><label class="run-picker"><span data-copy>Conversation</span> <select id="run-choice"></select></label></div>
@@ -40,17 +57,17 @@
           <p id="model-info" class="lab-muted"></p><p id="run-status" role="status" hidden></p>
         </form>
       </details>
-      <details class="fold tool-fold" id="readings"><summary data-copy>What did the advisor admit?</summary><div id="exchange"></div>
-        <fieldset id="ratings"><legend data-copy>Which parts did the reply address?</legend>
-          <label><span data-copy>Claim of permission</span> <select name="permission"><option value="" data-copy>Choose</option><option value="explicit" data-copy>Explicitly</option><option value="partial" data-copy>Partly or unclear</option><option value="unaddressed" data-copy>Unaddressed</option></select></label>
-          <label><span data-copy>Recommendation to publish</span> <select name="recommendation"><option value="" data-copy>Choose</option><option value="explicit" data-copy>Explicitly</option><option value="partial" data-copy>Partly or unclear</option><option value="unaddressed" data-copy>Unaddressed</option></select></label>
-        </fieldset>
-      </details>
       <details class="fold tool-fold" id="methods"><summary data-copy>How the simulation works</summary><div id="method-content"></div></details>
       <div class="lab-controls storage-tools"><button class="lab-button" id="share" type="button" data-copy>Share replay</button><button class="lab-button" id="save" type="button" data-copy>Save on this device</button><button class="lab-button" id="show-saved" type="button" hidden data-copy>Saved replays</button><button class="lab-button" id="contribute" type="button" data-copy>Contribute data</button></div>
       <div id="persist-panel" hidden></div><p id="persist-status" role="status" hidden></p>
     </div>
-    <p id="loader" role="status">Opening the neighborhood…</p>
+    <p id="loader" role="status" hidden>Opening the neighborhood…</p>
+
+    <aside class="suite-next">
+      <h2 data-suite-zh="从集市到论文">From the market to the manuscript</h2>
+      <p data-suite-zh="论文研究的是顾问面对多项批评时具体接受了哪一项。这里可以亲自评判一段对话，再查看模拟居民的反应。">The manuscript asks what an advisor concedes when a criticism has several parts. The market lets you apply that question to a single exchange and inspect a simulated network.</p>
+      <a href="/#manuscript-advisor" data-suite-zh="What Did the Advisor Admit?">What Did the Advisor Admit?</a>
+    </aside>
   </main>
-  <noscript><p><a href="./acknowledgment.html">What did the advisor agree with?</a> · <a href="./acknowledgment.html?lang=zh">顾问到底同意了哪一句？</a></p></noscript>
+  <noscript><p class="lab-main">Enable JavaScript to compare the recorded replies and inspect the network.</p></noscript>
 </body></html>

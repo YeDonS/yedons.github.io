@@ -1,3 +1,4 @@
+import {replayAddress} from './suite-links.mjs';
 import {compareDialogueTurns,dialogueActions,maxReplyLength,getSeedSchedule} from './dialogue-model.mjs';
 import {lang} from '../lab-ui/language.mjs';
 
@@ -63,8 +64,7 @@ export function dialogueURL(result, base=location.href) {
   if (!unpack(compact)) throw Error('Incomplete dialogue.');
   const bytes=new TextEncoder().encode(JSON.stringify(compact));
   const encoded=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  const address=new URL(base);
-  address.search='';
+  const address=replayAddress(base);
   address.searchParams.set('lang',lang()); address.searchParams.set('mode','live');
   address.hash='dialogue='+encoded;
   return address.href;

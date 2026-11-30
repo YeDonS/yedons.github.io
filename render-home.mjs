@@ -18,7 +18,7 @@ function timelineEntry({ organization, role, dates, detail }) {
   </article>`;
 }
 
-function publicationEntry({ title, authors, venue, url }) {
+function publicationEntry({ id, title, authors, venue, url, summary, project }) {
   let heading = escape(title);
   if (url) {
     const destination = new URL(url);
@@ -27,10 +27,12 @@ function publicationEntry({ title, authors, venue, url }) {
     }
     heading = `<a href="${escape(destination.href)}">${heading}</a>`;
   }
-  return `<article class="publication">
+  return `<article class="publication"${id ? ` id="${escape(id)}"` : ''}>
     <h3>${heading}</h3>
     ${authors ? `<p class="authors">${escape(authors)}</p>` : ''}
     <p class="venue">${escape(venue)}</p>
+    ${summary ? `<p class="paper-summary">${escape(summary)}</p>` : ''}
+    ${project ? `<a class="paper-project" href="${escape(project.href)}">${escape(project.label)} <span aria-hidden="true">↑</span></a>` : ''}
   </article>`;
 }
 
@@ -38,7 +40,7 @@ function interestEntry({ title, demo }) {
   return `<li>${demo ? `<a href="${escape(demo)}">${escape(title)}</a>` : escape(title)}</li>`;
 }
 
-function projectEntry({ title, stage, action, question, description, demo, scene, sceneLabel, image, filmPair, imageAlt, github, preview, extraLink, extraLabel, showcase, contribution }) {
+function projectEntry({ title, category, method, status, paper, action, question, description, demo, image, filmPair, imageAlt, github, preview, secondaryActions = [], showcase, contribution }) {
   let visual;
   if (showcase === 'drama' || showcase === 'advice') {
     visual = renderPreview(showcase);
@@ -51,15 +53,22 @@ function projectEntry({ title, stage, action, question, description, demo, scene
       : preview ? `<div class="decision-preview"><strong>${escape(preview.question)}</strong><p>${preview.voices.map(escape).join(' · ')}</p><span>${escape(preview.decision)}</span></div>` : '';
   }
   return `<article class="project"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
-    <header class="project-heading">${stage ? `<p class="project-stage">${escape(stage)}</p>` : ''}
+    <header class="project-heading">
       <h3><a href="${escape(demo)}">${escape(title)}</a></h3>
+      <p class="project-meta">${[category, method, status].filter(Boolean).map(escape).concat(paper ? [`<a href="${escape(paper.href)}">${escape(paper.label)} ↓</a>`] : []).join(' <span aria-hidden="true">·</span> ')}</p>
       ${question ? `<p class="question">${escape(question)}</p>` : ''}</header>
     <div class="project-visual">${visual}</div>
     <div class="project-foot">
     ${contribution ? `<dl class="contribution"><dt>What I built</dt><dd>${escape(contribution)}</dd></dl>` : description ? `<p>${escape(description)}</p>` : ''}
-    <div class="actions"><a class="primary" href="${escape(demo)}">${escape(action ?? 'Try the demo')}</a>${scene ? `<a href="${escape(scene)}">${escape(sceneLabel ?? 'Audience network')}</a>` : ''}
-    ${extraLink ? `<a href="${escape(extraLink)}">${escape(extraLabel)}</a>` : ''}
+    <div class="actions"><a class="primary" href="${escape(demo)}">${escape(action ?? 'Try the demo')} <span aria-hidden="true">→</span></a>
+    ${secondaryActions.length ? `<ul class="related-activities">${secondaryActions.map(({label, type, href}) => `<li><a href="${escape(href)}"><span>${escape(label)}</span> <small>${escape(type)}</small></a></li>`).join('')}</ul>` : ''}
     ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div></div></article>`;
+}
+
+function systemsEntry(work) {
+  if (!work) return '';
+  return `<aside class="systems-work" aria-labelledby="systems-heading"><h3 id="systems-heading">Selected systems work</h3>
+    <p><strong>${escape(work.title)}</strong> ${escape(work.detail)} <a href="${escape(work.link.href)}">${escape(work.link.label)} ↓</a></p></aside>`;
 }
 
 export function renderHome(profile, template) {
@@ -75,16 +84,17 @@ export function renderHome(profile, template) {
     BIO: escape(profile.background ? profile.bio + ' ' + profile.background : profile.bio),
     RESEARCH_INTRO: escape(profile.bio),
     BACKGROUND: profile.background ? `<p>${escape(profile.background)}</p>` : '',
-    CONTACT: profile.email
-      ? `<a class="contact-link" href="mailto:${escape(profile.email)}">${escape(profile.email)}</a>`
-      : '',
+    CONTACT: `<div class="contact-links">${[
+      ...(profile.email ? [{label:profile.email, href:'mailto:' + profile.email}] : []),
+      ...(profile.profileLinks ?? []),
+    ].map(({label, href}) => `<a class="contact-link" href="${escape(href)}">${escape(label)}</a>`).join('<span aria-hidden="true">·</span>')}</div>`,
   };
 
   const navigation = [];
   for (const [id, title, render] of [
     ['projects', 'Projects', projectEntry],
     ['interests', 'Research interests', interestEntry],
-    ['manuscripts', 'Manuscripts under review', ({title, authors, venue}) => publicationEntry({title, authors, venue})],
+    ['manuscripts', 'Manuscripts under review', entry => publicationEntry({...entry, url: undefined})],
     ['experience', 'Experience', timelineEntry],
     ['education', 'Education', timelineEntry],
     ['publications', 'Publications', publicationEntry],
@@ -100,12 +110,11 @@ export function renderHome(profile, template) {
     const navLabel = {interests: 'Research', manuscripts: 'Manuscripts'}[id] ?? title;
     navigation.push({ position, link: `<a href="#${id}">${navLabel}</a>` });
     const body = entries.map(render).join('\n');
-    const quickLinks = id === 'projects' ? entries.filter(entry => entry.showcase && entry.shortTitle)
-      .map(entry => `<a href="#project-${escape(entry.showcase)}">${escape(entry.shortTitle)}</a>`).join('') : '';
     const sectionTitle = `<h2 class="section-heading" id="${id}-heading">${title}</h2>`;
     values[token] = `<section class="cv-section" id="${id}" aria-labelledby="${id}-heading">
-    ${quickLinks ? `<div class="projects-heading">${sectionTitle}<nav class="project-shortcuts" aria-label="Jump to a project">${quickLinks}</nav></div>` : sectionTitle}
+    ${sectionTitle}
     ${id === 'interests' ? `<ul class="topic-list">${body}</ul>` : `<div class="entry-list">${body}</div>`}
+    ${id === 'projects' ? systemsEntry(profile.systemsWork) : ''}
   </section>`;
   }
   values.NAV = navigation.sort((a, b) => a.position - b.position).map(({ link }) => link).join('\n');

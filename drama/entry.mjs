@@ -11,6 +11,7 @@ const activeView=faceView ? 'faces' : 'story';
 
 document.getElementById('story-view').hidden=faceView;
 document.getElementById('face-view').hidden=!faceView;
+document.documentElement.dataset.dramaView=activeView;
 
 function updateNavigation() {
   const nav=document.getElementById('drama-views');
@@ -25,6 +26,8 @@ function updateNavigation() {
       const target=new URL('./',location.href);
       target.searchParams.set('lang',lang());
       target.searchParams.set('mode',view);
+      const person = new URL(location.href).searchParams.get('person');
+      if (/^p[1-8]$/.test(person)) target.searchParams.set('person',person);
       link.href=target.pathname+target.search;
     }
   }

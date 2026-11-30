@@ -20,8 +20,10 @@
 <div class="page">
   <header class="masthead">
     <h1 id="name">{{NAME}}</h1>
-    <nav class="wide-nav" aria-label="Page sections">{{NAV}}</nav>
-    <details class="compact-nav"><summary>Sections</summary><nav aria-label="Page sections">{{NAV}}</nav></details>
+    <div class="sections-menu">
+      <button class="sections-toggle" hidden type="button" aria-expanded="false" aria-controls="page-sections">Sections <span aria-hidden="true">⌄</span></button>
+      <nav id="page-sections" aria-label="Page sections">{{NAV}}</nav>
+    </div>
   </header>
   <main id="main">
     <div class="intro">

@@ -36,6 +36,11 @@ a { color: var(--teal); text-underline-offset: .22em; }
 .lab-main, .lab-head-inner { max-width: 80rem; width: calc(100% - clamp(2rem, 8vw, 8rem)); margin-inline: auto; }
 .lab-head-inner { min-height: 3.75rem; display: flex; justify-content: space-between; align-items: stretch; gap: 1rem; }
 .lab-brand { align-self: center; color: var(--ink); font: 400 1.75rem/1 var(--lab-serif); letter-spacing: -.035em; text-decoration: none; white-space: nowrap; }
+.lab-crumbs { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: .15rem .55rem; padding-block: .45rem; color: var(--muted); font-size: .86rem; line-height: 1.3; }
+.lab-crumbs [aria-hidden] { color: #718076; }
+.lab-crumbs .crumb-project { color: inherit; }
+.lab-crumbs .crumb-case { font-weight: 600; color: var(--ink); }
+.lab-navigation .lab-project-link::after { content: '↗'; margin-left: .35rem; }
 .lab-navigation { display: flex; gap: clamp(1rem, 3vw, 2.25rem); align-items: stretch; }
 .lab-project-link { display: flex; align-items: center; position: relative; color: var(--muted); font-weight: 550; font-size: .935rem; text-decoration: none; }
 .lab-project-link[aria-current='page'] { color: var(--teal); }
@@ -144,7 +149,8 @@ a { color: var(--teal); text-underline-offset: .22em; }
 }
 @media (max-width: 36rem) {
   .lab-head-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: 'brand language' 'nav nav'; gap: .05rem .65rem; padding-top: .25rem; }
-  .lab-brand { grid-area: brand; min-height: 2.6rem; display: inline-flex; align-items: center; justify-self: start; }
+  .lab-crumbs { grid-area: brand; font-size: .78rem; gap: .2rem .35rem; }
+  .lab-brand { font-size: 1.45rem; }
   .lab-languages { grid-area: language; justify-self: end; }
   .lab-head-inner .lab-navigation { grid-area: nav; margin-inline-start: 0; gap: 1.25rem; min-height: 2.35rem; }
   .lab-project-link { font-size: .875rem; }

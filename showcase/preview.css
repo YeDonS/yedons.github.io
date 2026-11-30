@@ -22,6 +22,7 @@
   min-inline-size: 0; margin: 0; border: 0; padding: .48rem var(--pv-pad);
 }
 .pv-controls label { position: relative; display: inline-flex; cursor: pointer; margin: 0 }
+.pv-invite { flex-basis: 100%; font-size: .75rem; font-weight: 550; margin-inline-start: .15rem; }
 .pv-controls label span {
   display: inline-flex; min-height: 34px; align-items: center; justify-content: center;
   padding: .32rem clamp(.55rem, 2cqi, .95rem); border: 1px solid transparent;
@@ -79,8 +80,9 @@
 .pv-nod-copy { display:flex; flex-direction:column; justify-content:center; padding:clamp(.75rem,3.3cqi,1.45rem); color:#273e32; }
 .pv-nod-copy .pv-topline { margin-bottom:clamp(.6rem,2.1cqi,1.1rem); }
 .pv-nod-copy .pv-speaker { font-size:.81rem; }
-.pv-claims { list-style:none; display:grid; gap:.13rem; padding:0; margin:.25rem 0 .65rem; }
+.pv-claims { list-style:none; counter-reset: claim; display:grid; gap:.13rem; padding:0; margin:.25rem 0 .65rem; }
 .pv-claims li { border-left:2px solid #b3c0af; padding:.38rem .5rem; line-height:1.32; font-size:clamp(.9rem,2.9cqi,1.02rem); }
+.pv-claims li::before { counter-increment:claim; content:counter(claim) ". "; color:#485d50; font-size:.8em; font-weight:600; }
 .pv-advice:has(input[value="first"]:checked) [data-clause="first"],
 .pv-advice:has(input[value="second"]:checked) [data-clause="second"] { border-color:#246b4d; background:#f9fbf1; font-weight:620; }
 .pv-fixed-reply { border-top:1px solid #b6c2b1; padding-top:.6rem; }

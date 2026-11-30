@@ -43,14 +43,19 @@ function svg(tag, attributes) {
   return item;
 }
 
-export function mountHeader(container, {scenario, person} = {}) {
-  const inner = html('div','lab-head-inner');
-  const brand = html('a','lab-brand','Jun Lu');
-  brand.href = '/';
+export function mountHeader(container, {scenario, person = new URL(location.href).searchParams.get('person')} = {}) {
+  const inner = container.querySelector('.lab-head-inner');
+  const crumbs = inner.querySelector('.lab-crumbs');
+  const brand = crumbs.querySelector('.lab-brand');
+  const translated = [...crumbs.querySelectorAll('[data-crumb-zh]')].map(el => {
+    if (el.classList.contains('crumb-case') && scenario === 'drama' && document.getElementById('story-view')?.hidden) {
+      return [el, 'Face map', '面孔关系图'];
+    }
+    return [el, el.textContent, el.dataset.crumbZh];
+  });
   const nav = html('nav','lab-navigation');
-  const links = [['drama','Faces in Short Drama','短剧中的面孔'],['advice','AI Advice and Trust','AI 建议与信任']].map(([id, en, zh]) => {
+  const links = [['drama','Faces in Short Drama','短剧中的面孔'],['advice','AI Advice and Trust','AI 建议与信任']].filter(([id]) => id !== scenario).map(([id, en, zh]) => {
     const link = html('a','lab-project-link');
-    if (scenario === id) link.setAttribute('aria-current','page');
     nav.append(link);
     return {id, en, zh, link};
   });
@@ -64,14 +69,11 @@ export function mountHeader(container, {scenario, person} = {}) {
     switcher.append(button);
     return {value,button};
   });
-  inner.append(brand, nav, switcher);
-  container.classList.add('lab-head');
-  container.replaceChildren(inner);
+  inner.append(nav, switcher);
   function updateSelected(id) {
     person = id;
     for (const {id: destination,link} of links) {
-      // Keep all trial parameters when navigating to the current project.
-      const url = new URL(destination === scenario ? location.href : `/${destination}/`, location.origin);
+      const url = new URL(`/${destination}/`, location.origin);
       if (byId.has(id)) url.searchParams.set('person',id);
       else url.searchParams.delete('person');
       const target = withLanguage(url);
@@ -80,7 +82,9 @@ export function mountHeader(container, {scenario, person} = {}) {
   }
   function translateHeader() {
     brand.setAttribute('aria-label',tr('Jun Lu, academic homepage','Jun Lu 学术主页'));
-    nav.setAttribute('aria-label',tr('Projects','研究项目'));
+    crumbs.setAttribute('aria-label',tr('Breadcrumb','当前位置'));
+    for (const [el,en,zh] of translated) el.textContent = tr(en,zh);
+    nav.setAttribute('aria-label',tr('Other project','另一个研究项目'));
     switcher.setAttribute('aria-label',tr('Language','语言'));
     for (const {link,en,zh} of links) link.textContent = tr(en,zh);
     for (const {value,button} of options) button.setAttribute('aria-pressed',String(lang() === value));

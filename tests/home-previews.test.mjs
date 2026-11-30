@@ -29,4 +29,8 @@ test('the advisor preview uses the same claims and fixed reply as the study in a
   assert.deepEqual(data.claims, cases[0].claims.map(claim => claim.en));
   assert.equal(data.reply, acknowledgment.en);
   for (const text of [...data.claims, data.reply]) assert.ok(markup.includes(text));
+  for (const [index, variant] of data.variants.slice(1).entries()) {
+    assert.ok(variant.insight.includes(cases[0].evidence[index].en));
+    assert.ok(variant.insight.includes(cases[0].truth[index] ? 'Handbook agrees.' : 'Handbook disagrees.'));
+  }
 });

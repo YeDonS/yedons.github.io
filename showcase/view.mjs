@@ -4,6 +4,7 @@ function Controls({data, onChange}) {
   const groupName = 'pv-' + data.type;
   return h('fieldset', {className: 'pv-controls'},
     h('legend', {className: 'pv-sr'}, data.type === 'drama' ? 'Choose a cut of Last Bus' : 'Choose when the advisor nods'),
+    h('span', {className:'pv-invite', 'aria-hidden':'true'}, data.type === 'drama' ? 'Switch the cut' : 'Move the nod'),
     data.variants.map((variant, index) => h('label', {key: variant.id},
       h('input', {type: 'radio', name: groupName, value: variant.id, defaultChecked: index === 0, onChange: () => onChange(variant.id)}),
       h('span', null, variant.label)
@@ -38,13 +39,12 @@ function Nod({data, choice, Evidence}) {
       h('ol', {className:'pv-claims'}, data.claims.map((line, index) =>
         h('li', {key:line, 'data-clause':index === 0 ? 'first' : 'second'}, line))),
       h('div', {className:'pv-fixed-reply'},
-        h('span', {className:'pv-speaker'}, 'The advisor’s reply'),
+        h('span', {className:'pv-speaker'}, 'Fixed reply'),
         h('p', null, '“' + data.reply + '”')),
-      h('div', {className:'pv-cue-readout'}, data.variants.map(variant =>
+      h('div', {className:'pv-cue-readout', 'aria-live':'polite', 'aria-atomic':'true'}, data.variants.map(variant =>
         h('span', {key:variant.id, 'data-version':variant.id},
           h(Evidence, {active:variant.id === choice.id && !!choice.prior},
-            variant.id === 'none' ? 'The advisor listens without nodding.' :
-              'The nod falls on the ' + (variant.id === 'first' ? 'first' : 'second') + ' claim.'))))));
+            variant.insight))))));
 }
 
 function PlainFrame({children}) {

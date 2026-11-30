@@ -1,3 +1,5 @@
+import {linkedResident, replayAddress} from './suite-links.mjs';
+import {placeContinuation} from './case-nav.mjs';
 import { mountHeader } from '../lab-ui/network.mjs';
 import { lang, tr, onLanguageChange } from '../lab-ui/language.mjs';
 import { gsap, mountEvidence, unmountEvidence } from '../lab-ui/study-motion.mjs';
@@ -7,7 +9,7 @@ const host = document.getElementById('source-study');
 const slot = 'junlu.source-trace.v1';
 const sharePrefix = '#source-trace=';
 const tx = item => item[lang()];
-const header = mountHeader(document.getElementById('site-header'), { scenario: 'advice' });
+mountHeader(document.getElementById('site-header'), { scenario: 'advice', person: linkedResident() });
 const residentAt = id => residents.find(person => person.id === id);
 const shareWasRequested = location.hash.startsWith(sharePrefix);
 let local = readSession();
@@ -32,7 +34,7 @@ function save() {
   try { sessionStorage.setItem(slot, JSON.stringify(state)); } catch { /* In-memory visit still works. */ }
 }
 function urlForRun() {
-  const link = new URL(location.pathname, location.origin);
+  const link = replayAddress();
   link.searchParams.set('lang', lang());
   link.hash = sharePrefix + encodeURIComponent(JSON.stringify(state));
   return link.href;
@@ -132,6 +134,7 @@ function draw({ animate = false, focus = '' } = {}) {
       ${state.shared.after && !readOnly ? '<button type="button" data-act="reset">' + tr('Start over','重新体验') + '</button>' : ''}</div>
     <p class="st-notice" role="status"></p><div data-link-box></div>
     <details class="st-method"><summary>${tr('About this comparison','关于这个对照')}</summary><p>${tr('The residents, their statements and all four documents are scripted. The shared briefing represents an AI summary. Switching sources keeps the recommendation and wording fixed. Both the overlap and the underlying observations change. Deciding whether to open earlier would take a trial at the gate.','居民、原话与四份资料均为本情境编写。共享简报模拟 AI 摘要。切换来源时，三人的建议和措辞保持不变。来源重合的程度和观察内容都会变化。提前开门是否合适，还需要现场试行。')}</p><p>${tr('This tab keeps your choices. A shared link includes the decisions and the sources you opened.','本标签页保留你的选择。分享链接会包含你的决定和查看过的出处。')}</p></details>`;
+  placeContinuation(state[state.mode].after && host.querySelector('.st-result'));
   host.querySelector('.st-notice').textContent = status;
   if (copiedUrl) {
     const link = document.createElement('input');
@@ -186,7 +189,6 @@ host.addEventListener('click', async event => {
     state = act === 'reset' ? newTrace() : applyTrace(state, act, id);
     save();
   }
-  header(state.selected);
   const focus = act === 'inspect' ? '.st-person[data-id="' + state.selected + '"]' :
     act === 'mode' ? '[data-act="mode"][aria-pressed="true"]' :
     act === 'after' ? '[data-act="mode"][data-id="separate"]' :

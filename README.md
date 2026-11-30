@@ -2,11 +2,11 @@
 
 [Academic homepage](https://yedons.github.io/)
 
-Edit [content.json](content.json) to update the projects, research interests, manuscripts, experience or education. Commit the change to `main` to publish it at the same address. The [deployment history](https://github.com/YeDonS/yedons.github.io/actions/workflows/pages.yml) shows when the update goes live.
+Edit [content.json](content.json) to update the projects, research interests, manuscripts, experience or education. Each build generates the [public CV](https://yedons.github.io/Jun-Lu-CV.pdf) from those same entries. Commit the change to `main` to publish it at the same address. The [deployment history](https://github.com/YeDonS/yedons.github.io/actions/workflows/pages.yml) shows when the update goes live.
 
 The two homepage previews use the study material directly. The film controls read the English cuts from `drama/continuity-model.mjs`. The advisor preview uses the same two claims, thank-you and nod clip as the first case in `advice/ack-model.mjs`. The previews also work as static HTML. The project pages use GSAP timelines and [React Bits AnimatedContent](https://reactbits.dev/animations/animated-content) for shot changes, evidence reveals and source tracing. All media, fonts and scripts for these activities are served by this site.
 
-For manuscripts under review, the homepage displays the title, confirmed authors and submission status. Leave the authors field empty until the list is confirmed. Preprints and published papers can include a public URL.
+Each manuscript entry can include a short public summary and a link to the related project on this site. The `id` field is its stable anchor for links from demos. List confirmed authorship and submission status. Under-review titles are plain text. Preprints and published papers can include a public URL.
 
 [Faces in Short Drama](https://yedons.github.io/drama/) opens with *Last Bus*. Visitors compare Aya’s original ending with a face edit and a dialogue rewrite. Recordings of the same line use the same audio file, and the rewrite reuses the original still. The face edit changes only the facial region. The fictional viewer interpretations and the bilingual story are in `drama/continuity-model.mjs`. The published stills and four short voice tracks live in `drama/continuity-media/`. The synthesized dialogue uses the Mandarin zf_xiaoxiao and English af_heart voices from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Visitors receive ordinary image and audio files.
 

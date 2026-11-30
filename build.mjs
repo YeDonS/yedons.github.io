@@ -2,6 +2,7 @@ import { copyFile, cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promi
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { renderHome } from './render-home.mjs';
+import { buildPublicCV } from './tools/build-public-cv.mjs';
 
 const file = path => new URL(path, import.meta.url);
 const [content, template] = await Promise.all([
@@ -73,8 +74,10 @@ async function buildStudy(study) {
 }
 
 await mkdir(file('dist/'), { recursive: true });
+const profile = JSON.parse(content);
 await Promise.all([
-  writeFile(file('dist/index.html'), renderHome(JSON.parse(content), homepageTemplate)),
+  writeFile(file('dist/index.html'), renderHome(profile, homepageTemplate)),
+  buildPublicCV(profile, file('dist/Jun-Lu-CV.pdf')),
   buildShowcase(),
   copyFile(file('styles.css'), file('dist/styles.css')),
   cp(file('images/'), file('dist/images/'), { recursive: true }),

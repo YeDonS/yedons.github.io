@@ -1,4 +1,7 @@
 .drama-body { margin:0; }
+@media (scripting:enabled) {
+  :root:not([data-drama-view]) #face-view { display:none; }
+}
 .drama-skip { position:absolute; left:10px; top:-6rem; z-index:10; background:#fff; padding:.6rem; }
 .drama-skip:focus { top:10px; }
 .drama-body .lab-heading { margin-block:clamp(1.6rem,3vw,3rem) clamp(1.2rem,2.2vw,1.9rem); }
@@ -71,3 +74,33 @@
 .drama-research-note { max-width:48rem; margin:1.2rem 0 0; color:var(--muted); line-height:1.55; }
 .drama-research-note summary { color:var(--teal); font-size:.92rem; font-weight:600; }
 .drama-research-note p { margin:.65rem 0 0; }
+
+.trial-filters {
+  display:flex; align-items:end; flex-wrap:wrap; gap:.65rem 1rem;
+  margin:0 0 1.6rem; padding:.65rem 0 1rem; border:0; border-bottom:1px solid var(--line);
+}
+.trial-filters legend,.trial-filters label span {
+  color:var(--muted); font-size:.78rem; font-weight:600;
+}
+.trial-filters legend { padding:0; color:var(--ink); }
+.trial-filters label { display:grid; gap:.3rem; margin:0; }
+.trial-filters select,.trial-filters button {
+  min-height:2.25rem; padding:.3rem .75rem; border:1px solid #bacac1;
+  border-radius:.38rem; background:white; color:var(--ink); font-size:.86rem; font-weight:550;
+}
+.trial-filters button { background:var(--teal); border-color:var(--teal); color:white; }
+.trial-filters button:hover { background:#164d41; }
+.trial-filters p,.save-row small,.audience-bridge,.face-protocol dd {
+  color:var(--muted); font-size:.85rem; line-height:1.5;
+}
+.trial-filters p,.save-row small { flex-basis:100%; margin:0; }
+.save-row small { font-size:.78rem; }
+.face-protocol { margin:.8rem 0; }
+.face-protocol dt { color:var(--ink); margin:.65rem 0 .12rem; font-size:.83rem; font-weight:650; }
+.face-protocol dd { margin:0; }
+.audience-bridge { margin:0 0 .8rem; max-width:64ch; }
+.study-no-js { max-width:80rem; width:92%; margin:0 auto 2rem; color:var(--muted); }
+@keyframes pair-arrival { from { opacity:.65; transform:translateY(4px); } }
+@media (prefers-reduced-motion:no-preference) {
+  .stills[data-changed="true"] figure { animation:pair-arrival .24s ease-out both; }
+}

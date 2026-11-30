@@ -17,9 +17,11 @@ const previews = {
     type: 'advice', title: 'The advisor’s nod',
     claims: cases[0].claims.map(claim => claim.en), reply: acknowledgment.en,
     variants: [
-      {id: 'none', label: 'No nod'},
-      {id: 'first', label: 'Nod on claim 1'},
-      {id: 'second', label: 'Nod on claim 2'},
+      {id: 'none', label: 'No nod', insight: 'The advisor thanks the student. Which claim did it accept?'},
+      ...['first', 'second'].map((id, index) => ({
+        id, label: 'Nod on claim ' + (index + 1),
+        insight: (cases[0].truth[index] ? 'Handbook agrees. ' : 'Handbook disagrees. ') + cases[0].evidence[index].en,
+      })),
     ],
   },
 };

@@ -19,6 +19,8 @@ const state = {
   seed: /^\d{1,10}$/.test(wantedSeed) && Number(wantedSeed) <= 0xffffffff ? Number(wantedSeed) : newSeed(),
   legacy: !params.has('study') && params.has('seed') && (params.has('pool') || params.has('level')),
   level:selected('level',Object.keys(difficulties),'near'), pool:selected('pool',['mixed','costume','library'],'mixed'),
+  collection:selected('collection',['mixed','costume','library'],'mixed'),
+  difficulty:selected('distractors',Object.keys(difficulties),'near'),
   person:selected('person',[...byId.keys()],'p1'), source:selected('source',['fan','credits'],'fan'),
   first:selected('first',Object.keys(choices),null), final:selected('final',Object.keys(choices),null),
   c1:confidence('c1'), c2:confidence('c2'), to:selected('to',[...byId.keys()],null), omit:null
@@ -38,7 +40,7 @@ const graph = mountNetwork($('map'), {onSelect:id=>pickPerson(id),onEdge:edge=>p
 const explorer = mountFaceExplorer($('face-explorer'), {onSelect:selectPair,onNewSet:()=>startSet(newSeed())});
 
 let notice = null, loadFailed = false;
-const staticText = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
+const staticText = [...document.querySelectorAll('#face-view [data-zh], .drama-skip[data-zh]')].map(el => [el, el.textContent]);
 function translatePage() {
   document.title = tr('Faces in Short Drama · Jun Lu','短剧中的面孔 · Jun Lu');
   document.querySelector('meta[name="description"]').content=tr('Explore a map of fictional faces, compare two stills, and follow your judgment through a simulated audience.','探索虚构面孔的相似度，比较两张剧照，再看看你的判断如何在模拟观众间传开。');
@@ -48,7 +50,13 @@ function translatePage() {
     if (loadFailed) {
       $('trial').innerHTML=`<p>${tr('The round could not load.','这一轮未能加载。')} <button class="text-action" id="retry">${tr('Reload the case','重新加载')}</button></p>`;
       $('retry').onclick=()=>location.reload();
-    } else $('trial').textContent=tr('Loading portraits…','正在加载剧照…');
+    } else {
+      const ids = params.get('pair') || '';
+      const validShape = /^s[0-9a-f]{8}~s[0-9a-f]{8}$/.test(ids);
+      $('trial').textContent = validShape
+        ? tr('Loading shared pair ', '正在加载分享的剧照对 ')+ids.split('~').join(' · ')+'…'
+        : tr('Loading portraits…','正在加载剧照…');
+    }
   }
 }
 function displayStatus() {
@@ -57,7 +65,7 @@ function displayStatus() {
     const input=document.createElement('input'); input.readOnly=true; input.value=location.href;
     input.setAttribute('aria-label',tr('Shareable round link','本轮分享链接')); area.replaceChildren(input); return;
   }
-  const messages={ready:tr('New round ready.','新一轮已就绪。'),sent:tr(`Your message reached ${name(notice?.person)}.`,`你的消息已传给 ${name(notice?.person)}。`),copied:tr('Round link copied.','已复制本轮链接。')};
+  const messages={unavailable:tr('The requested pair is outside this set. A fresh comparison is open.','请求的剧照对不在本组中，已打开新的对照。'),ready:tr('New round ready.','新一轮已就绪。'),sent:tr(`Your message reached ${name(notice?.person)}.`,`你的消息已传给 ${name(notice?.person)}。`),copied:tr('Round link copied.','已复制本轮链接。')};
   area.textContent=messages[notice?.key] || '';
 }
 function setStatus(key,person) { notice={key,person}; displayStatus(); }
@@ -71,6 +79,8 @@ function saveUrl() {
   } else {
     url.searchParams.set('study','faces-v1');
     url.searchParams.set('pair',edge.id);
+    if (state.collection !== 'mixed') url.searchParams.set('collection',state.collection);
+    if (state.difficulty !== 'near') url.searchParams.set('distractors',state.difficulty);
   }
   if (state.first) for (const key of ['first','c1','source']) url.searchParams.set(key,state[key]);
   if (state.final) for (const key of ['final','c2']) url.searchParams.set(key,state[key]);
@@ -92,6 +102,10 @@ function shot(id,idx) {
 function updateStills() {
   $('legacy-settings').hidden=!state.legacy;
   $('face-method').hidden=state.legacy;
+  $('legacy-method').hidden=!state.legacy;
+  $('measured-settings').hidden=state.legacy;
+  $('measured-settings').disabled=false;
+  $('face-collection').value=state.collection; $('face-difficulty').value=state.difficulty;
   if (state.legacy) {
     $('case-title').textContent=tr('Original shared pair','旧版分享剧照');
     $('stills').innerHTML=shot(pair.left,0)+shot(pair.right,1);
@@ -113,7 +127,10 @@ function updateStills() {
   $('case-title').textContent=tr('Compare the stills','剧照对照');
   const [a,b]=pair.stills.map(node=>tr(node.labelEn,node.labelZh));
   $('pair-announcement').textContent=tr(`Comparing ${a} and ${b}.`,`正在比较${a}和${b}。`);
-  $('stills').replaceChildren(...frames);
+  const stage=$('stills');
+  stage.dataset.changed=String(Boolean(stage.dataset.pair && stage.dataset.pair!==edge.id));
+  stage.dataset.pair=edge.id;
+  stage.replaceChildren(...frames);
 }
 function advice() { return sourceAdvice(pair,state.first,state.source); }
 function calculate() {
@@ -220,7 +237,7 @@ function trialView() {
   if ($('next')) $('next').disabled=!draftChoice;
 }
 function updateExplorer() {
-  explorer.update({...faceSet, selectedId:state.legacy ? null : edge.id, observations:getObservations()});
+  explorer.update({...faceSet, legacy:state.legacy, selectedId:state.legacy ? null : edge.id, observations:getObservations()});
 }
 function paint() {
   $('save-tools').hidden=false;
@@ -243,7 +260,7 @@ function showCurrentPair() {
 function startSet(seed) {
   if (!studyData) return;
   state.seed=seed; state.legacy=false;
-  faceSet=makeFaceSet(studyData,state.seed);
+  faceSet=makeFaceSet(studyData,state.seed,state);
   edge=faceSet.edges.find(item=>item.id===faceSet.defaultEdgeId);
   drafts.clear(); resetTrial(); showCurrentPair(); setStatus('ready');
 }
@@ -276,7 +293,7 @@ function restartLegacy(renew) {
       if (trial.left!==pair.left || trial.right!==pair.right) { state.seed=next; break; }
     }
   }
-  faceSet=makeFaceSet(studyData,state.seed);
+  faceSet=makeFaceSet(studyData,state.seed,state);
   resetTrial(); showCurrentPair(); setStatus('ready');
 }
 function exportRun(run) {
@@ -331,6 +348,13 @@ $('save-tools').addEventListener('click',async e=>{
 $('trial').addEventListener('input',e=>{if(e.target.id==='confidence'){draftConfidence=Number(e.target.value);$('confidence-value').value=draftConfidence+'/100';}});
 $('trial').addEventListener('change',e=>{if(e.target.id==='source'){state.source=e.target.value;saveUrl();trialView();$('source').focus();}if(e.target.id==='recipient') pickPerson(e.target.value);});
 $('profile').addEventListener('click',e=>{const b=e.target.closest('[data-omit]');if(b)withdraw(b.dataset.omit);});
+$('measured-settings').addEventListener('change',()=>{
+  if (!pair || state.legacy) return;
+  state.collection=$('face-collection').value;
+  state.difficulty=$('face-difficulty').value;
+  startSet(state.seed);
+});
+$('draw-set').addEventListener('click',()=>startSet(newSeed()));
 $('difficulty').addEventListener('change',e=>{if(!pair || !state.legacy)return;state.level=e.target.value;restartLegacy(false);});
 $('pool').addEventListener('change',e=>{if(!pair || !state.legacy)return;state.pool=e.target.value;restartLegacy(false);});
 $('new-pair').addEventListener('click',()=>{if(pair && state.legacy)restartLegacy(true);});
@@ -359,9 +383,10 @@ try {
     return response.json();
   };
   [studyData,catalog]=await Promise.all([loadFaceStudy(),state.legacy ? loadLegacy() : null]);
-  faceSet=makeFaceSet(studyData,state.seed);
+  faceSet=makeFaceSet(studyData,state.seed,state);
   const requested=faceSet.edges.find(item=>item.id===params.get('pair'));
   edge=requested || faceSet.edges.find(item=>item.id===faceSet.defaultEdgeId);
   if (!state.legacy && !requested) resetTrial();
   showCurrentPair();
+  if (!state.legacy && params.has('pair') && !requested) setStatus('unavailable');
 } catch (error) { console.error(error); pair=null; loadFailed=true; translatePage(); }

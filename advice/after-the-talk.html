@@ -14,13 +14,24 @@
   <script type="module" src="./credit-app.mjs"></script>
 </head>
 <body class="lab-shell credit-body">
-  <header id="site-header"></header>
+  <header id="site-header" class="lab-head"><div class="lab-head-inner">
+    <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-advice" data-crumb-zh="AI 建议与信任">AI Advice and Trust</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="展示之后">After the Talk</span></nav>
+  </div></header>
   <main class="lab-main credit-main">
-    <nav class="case-switch" data-case-nav aria-label="Advice cases"></nav>
+    <nav class="case-switch" data-case-nav aria-label="AI advice studies">
+      <ol>
+        <li><a href="./acknowledgment.html" data-suite-link><span class="case-number" aria-hidden="true">01</span><span data-suite-zh="点头与认同">Nod &amp; endorsement</span></a></li>
+        <li><a href="./sources.html" data-suite-link><span class="case-number" aria-hidden="true">02</span><span data-suite-zh="追溯信源">Trace the sources</span></a></li>
+        <li><a href="./" data-suite-link><span class="case-number" aria-hidden="true">03</span><span data-suite-zh="让步与传播">Admission &amp; network</span></a></li>
+      </ol>
+      <div class="case-related"><span aria-current="page" data-suite-zh="对照 Morgan 的回应">Compare Morgan’s replies</span></div>
+    </nav>
+    <p class="suite-resident" data-suite-resident hidden></p>
     <header class="credit-hero">
       <h1 id="case-title">After the Talk</h1>
       <p id="case-intro">Your collaborator was left out of the credits. What will they do when you reply?</p>
     </header>
+    <p class="suite-context"><span data-suite-zh="固定两位搭档的共同经历和各自掌握的信息，改写一句开场回应，对照随后几轮模拟对话。">Keep the partners’ history and private knowledge fixed. Change one opening reply and compare the next turns in a simulated exchange.</span></p>
     <div class="credit-modes" id="credit-modes" role="group" aria-label="Ways to explore">
       <button type="button" data-mode="guided" aria-pressed="true">Predict and check</button>
       <button type="button" data-mode="live" aria-pressed="false">Write and compare</button>
@@ -34,6 +45,12 @@
       </section>
     </div>
     <noscript>Enable JavaScript to play this case. 请开启 JavaScript 以体验此案例。</noscript>
+
+    <aside class="suite-next">
+      <h2 data-suite-zh="当回应传到更多人耳中">Follow a reply beyond two people</h2>
+      <p data-suite-zh="在集市中，一句改写后的话会传到多位居民耳中。你可以分别查看他们的决定与理由。">In the market, one revised message reaches several residents. Inspect their decisions and their reasons.</p>
+      <a href="./" data-suite-link data-suite-zh="打开集市模拟 →">Open the market sandbox →</a>
+    </aside>
   </main>
 </body>
 </html>

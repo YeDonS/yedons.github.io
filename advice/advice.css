@@ -10,3 +10,7 @@
 @media(max-width:640px){.network-panel .lab-panel-head {display:flex;align-items:start;flex-direction:column;gap:.45rem}.run-picker{flex-wrap:wrap}.run-picker select{max-width:100%}.person-panel,.change-summary,.path,.edge-detail{padding-inline:.85rem}.person-head{gap:.4rem}.person-head .effect{max-width:10rem}.storage-tools .lab-button{flex-grow:1}.lab-controls button{min-height:2.5rem}#study select{min-height:2.35rem}.change-summary p{font-size:.82rem}}
 
 .person-head .reason{color:#765018;background:#fbf3dc}.preset-tabs{display:flex;gap:.4rem;flex-wrap:wrap;padding:.7rem 1.2rem 0}.preset-tabs button{border:1px solid #b4c4b8;border-radius:.35rem;background:#fff;color:#344c3d;padding:.34rem .6rem;font:inherit;font-size:.77rem;cursor:pointer}.preset-tabs button[aria-pressed="true"]{background:#214e40;border-color:#214e40;color:white}@media(max-width:640px){.preset-tabs{padding-inline:.85rem}.preset-tabs button{min-height:2.3rem}}
+@media (max-width: 32rem) {
+  .run-picker { min-width: 0; max-width: 100%; }
+  .run-picker select { min-width: 0; flex: 1 1 auto; }
+}

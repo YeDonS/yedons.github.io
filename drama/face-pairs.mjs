@@ -27,7 +27,7 @@ function shuffled(values, random) {
 
 // Two independently measured wardrobe pairs, with visually similar alternatives
 // from the gallery. A seed determines the whole set, its lettering and the first pair.
-export function makeFaceSet(data, seed) {
+export function makeFaceSet(data, seed, {collection='mixed', difficulty='near'} = {}) {
   const random = seededRandom(seed);
   const choose = values => values[Math.floor(random() * values.length)];
   const cast = new Map();
@@ -41,12 +41,37 @@ export function makeFaceSet(data, seed) {
   const score = (i, j) => data.scores[Math.min(i,j)][Math.abs(i-j) - 1] / data.scale;
   const nearest = (i, candidates) => candidates.filter(j => j !== i)
     .sort((a,b) => score(i,b) - score(i,a));
-  const [first, second, third] = shuffled(cast.values(), random);
-  const wardrobe = [...first, ...second, choose(third)];
-  const anchor = choose(nearest(choose(wardrobe), gallery).slice(0, 12));
-  const neighbor = choose(nearest(anchor, gallery).slice(0, 6));
-  const extra = choose(gallery.filter(i => i !== anchor && i !== neighbor));
-  const indices = shuffled([...wardrobe, anchor, neighbor, extra], random);
+  const groups = shuffled(cast.values(), random);
+  function pickAlternatives(anchor, candidates, count) {
+    const ranked = nearest(anchor, candidates);
+    const limit = difficulty === 'closest' ? count : difficulty === 'near' ? count * 4 : ranked.length;
+    return shuffled(ranked.slice(0, limit), random).slice(0, count);
+  }
+  function sample() {
+    if (collection === 'library') {
+      const anchor = choose(gallery);
+      return [anchor, ...pickAlternatives(anchor, gallery, 7)];
+    }
+    if (collection === 'costume') {
+      const anchor = groups[0];
+      const closestToAnchor = group => Math.max(...anchor.flatMap(a => group.map(b => score(a, b))));
+      const ranked = groups.slice(1).sort((a,b) => closestToAnchor(b) - closestToAnchor(a));
+      const limit = difficulty === 'closest' ? 3 : difficulty === 'near' ? 4 : ranked.length;
+      return [...anchor, ...shuffled(ranked.slice(0, limit), random).slice(0, 3).flat()];
+    }
+    const [first, second, third] = groups;
+    const wardrobe = [...first, ...second, choose(third)];
+    if (difficulty !== 'near') {
+      return [...wardrobe, ...pickAlternatives(choose(wardrobe), gallery, 3)];
+    }
+    // Keep the original faces-v1 random draws in order so existing links
+    // reproduce the same eight stills, labels, selected pair and cosine.
+    const anchor = choose(nearest(choose(wardrobe), gallery).slice(0, 12));
+    const neighbor = choose(nearest(anchor, gallery).slice(0, 6));
+    const extra = choose(gallery.filter(i => i !== anchor && i !== neighbor));
+    return [...wardrobe, anchor, neighbor, extra];
+  }
+  const indices = shuffled(sample(), random);
   const nodes = indices.map((sourceIndex, index) => {
     const letter = String.fromCharCode(65 + index);
     return {...data.nodes[sourceIndex], labelEn:`Still ${letter}`, labelZh:`剧照 ${letter}`};
@@ -61,8 +86,10 @@ export function makeFaceSet(data, seed) {
       (a.identity === b.identity ? same : different).push(edge);
     }
   }
-  const closeAlternatives = different.sort((a,b) => b.score - a.score).slice(0, 5);
-  const defaultEdge = choose(random() < 0.5 ? same : closeAlternatives);
+  const ranked = different.sort((a,b) => b.score - a.score);
+  const starters = difficulty === 'closest' ? ranked.slice(0, 2)
+    : difficulty === 'near' ? ranked.slice(0, 5) : ranked;
+  const defaultEdge = choose(random() < 0.5 && same.length ? same : starters);
   return {nodes, edges, defaultEdgeId:defaultEdge.id};
 }
 

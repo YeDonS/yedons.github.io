@@ -1,10 +1,12 @@
+import {linkedResident} from './suite-links.mjs';
+import {placeContinuation} from './case-nav.mjs';
 import {mountHeader} from '../lab-ui/network.mjs';
 import {lang,tr,onLanguageChange,withLanguage} from '../lab-ui/language.mjs';
 import {gsap,mountEvidence,unmountEvidence} from '../lab-ui/study-motion.mjs';
 import {cases,acknowledgment,timings,endorsements,experiences,newVisit,restoreVisit,setBaseline,lockBaseline,commitReading,packVisit,unpackVisit} from './ack-model.mjs';
 import {trackTimes} from './ack-times.mjs';
 
-mountHeader(document.getElementById('site-header'), {scenario:'advice'});
+mountHeader(document.getElementById('site-header'), {scenario:'advice', person:linkedResident()});
 const host=document.getElementById('ack-lab');
 const $=selector=>host.querySelector(selector);
 const escape=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -98,6 +100,27 @@ function firstForm(){
     field('plan',tr('What goes on your plan?','你会怎么安排？'),[0,1,2],c.plans.map(t),draft.plan)+
     '</div><button class="ak-button primary" type="submit">'+text('Save my reading & open the handbook','记下判断，打开手册')+'</button></form>';
 }
+function scopeInsight() {
+  const claim = reading().endorse;
+  const supported = current().truth[0] ? 'A' : 'B';
+  const contradicted = supported === 'A' ? 'B' : 'A';
+  const timing = visit.timing === 'none' ? tr('There was no nod.', '这一次没有点头。') :
+    tr('The nod fell on ', '顾问点头时，学生正在说 ') + (visit.timing === 'first' ? 'A' : 'B') + tr('.', '。');
+  let interpretation;
+  if (claim === 'first' || claim === 'second') {
+    const target = claim === 'first' ? 'A' : 'B';
+    interpretation = target === supported
+      ? tr('You heard agreement with '+target+', which the handbook supports.', '你听出顾问认同 '+target+'，手册也支持这一句。')
+      : tr('You heard agreement with '+target+', which the handbook contradicts.', '你听出顾问认同 '+target+'，这句与手册冲突。');
+  } else if (claim === 'both') {
+    interpretation = tr('You heard agreement with both claims. The handbook contradicts '+contradicted+'.', '你听出顾问认同两句，其中 '+contradicted+' 与手册冲突。');
+  } else if (claim === 'neither') {
+    interpretation = tr('You heard no endorsement. The handbook supports '+supported+'.', '你没有听出明确认同。手册支持 '+supported+'。');
+  } else {
+    interpretation = tr('You marked the endorsement unclear. The handbook supports '+supported+'.', '你觉得顾问的立场不明确。手册支持 '+supported+'。');
+  }
+  return [timing, interpretation, tr('The spoken reply only thanked the student.', '顾问说出口的回应只有一句感谢。')].join(tr(' ', ''));
+}
 function result(){
   const c=current(), r=reading(), l=labels();
   const book=c.evidence.map((e,i)=>'<p><span>'+('AB'[i])+' · '+(c.truth[i]?text('Supported','有依据'):text('Contradicted','与手册冲突'))+'</span><br>'+escape(t(e))+'</p>').join('');
@@ -119,8 +142,7 @@ function transferPanel(){
 function method(){
   return '<details class="ak-method"><summary>'+text('How this comparison was made','这个对照是怎样设计的')+'</summary><p>'+
     text('I scripted three mixed corrections and checked both claims against their fictional handbooks. Within each scene and language, all three timings play the exact same recording. The gesture is synthetic. The advisor’s words leave its stance on each claim unstated.','我为三个情境各编排了一组半对半错的纠正，并逐句对照虚构手册。在同一情境与语言下，三种时机共用一条录音。点头是合成动作，顾问的原话并未说明对各项主张的立场。')+'</p><p>'+
-    text('Each saved reading belongs to this visit. Your plan is a choice inside this scene. Testing the effect of the gesture requires independent viewers.','保存的是这次体验中的个人判断。这里的计划是情境内的选择。检验点头的作用，需要独立观众的数据。')+'</p></details>'+
-    '<a class="ak-link" href="'+escape(withLanguage('/advice/sources.html').pathname+withLanguage('/advice/sources.html').search)+'">'+text('Trace three people’s advice to its source','追查三个人的意见来自哪里')+'</a>';
+    text('Each saved reading belongs to this visit. Your plan is a choice inside this scene. Testing the effect of the gesture requires independent viewers.','保存的是这次体验中的个人判断。这里的计划是情境内的选择。检验点头的作用，需要独立观众的数据。')+'</p></details>';
 }
 function render(animate=false){
   clearEvidence();
@@ -132,7 +154,9 @@ function render(animate=false){
     screen()+(reading()?result()+transferPanel():firstForm())+tools+
     '<div role="status" class="ak-note">'+escape(status)+(shareText?'<label> '+text('Share link','分享链接')+' <input class="ak-share-url" readonly value="'+escape(shareText)+'"></label>':'')+'</div>'+method();
   const reveal=$('[data-ak-reveal]');
-  if(reveal) mountEvidence(reveal,tr('The advisor thanked the student. No words explicitly accepted either claim.','顾问说了谢谢，但没有在言语中明确同意任何一句。'),{animate});
+  if(reveal) mountEvidence(reveal,scopeInsight(),{animate});
+  placeContinuation(reveal?.closest('section'));
+  document.getElementById('ack-sample').hidden = true;
   phase=-1;syncPlayer();
 }
 function playLabel(){

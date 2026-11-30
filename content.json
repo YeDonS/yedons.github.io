@@ -9,30 +9,51 @@
     {
       "title": "AI Advice and Trust",
       "showcase": "advice",
-      "shortTitle": "AI advice",
-      "question": "When an advisor nods, which claim does the listener hear it endorse?",
-      "contribution": "I paired a supported claim with an unsupported one and held the reply fixed. You can move the nod, record your reading and check it against the handbook.",
-      "action": "Play the nod study",
-      "imageAlt": "A fictional advisor listening as the student makes two claims.",
-      "demo": "/advice/acknowledgment.html",
-      "extraLabel": "Compare Morgan’s replies",
-      "extraLink": "/advice/after-the-talk.html?mode=live&example=1",
-      "image": "./advice/media/advisor.webp",
-      "scene": "/advice/sources.html",
-      "sceneLabel": "Trace three opinions"
+      "question": "When an advisor agrees, which claim did it accept?",
+      "contribution": "I built a sandbox where you score two parts of an advisor’s reply separately. Rewrite one sentence to see which residents change their decision and which give a new reason for the same choice.",
+      "action": "Enter the market sandbox",
+      "demo": "/advice/",
+      "category": "Human–AI interaction",
+      "method": "Target-specific evaluation",
+      "paper": {
+        "label": "Related FAccT 2027 manuscript",
+        "href": "#manuscript-advisor"
+      },
+      "secondaryActions": [
+        {
+          "label": "Move the nod",
+          "type": "Endorsement timing",
+          "href": "/advice/acknowledgment.html"
+        },
+        {
+          "label": "Trace three opinions",
+          "type": "Source independence",
+          "href": "/advice/sources.html"
+        },
+        {
+          "label": "Compare Morgan’s replies",
+          "type": "Paired model responses",
+          "href": "/advice/after-the-talk.html?mode=live&example=1"
+        }
+      ]
     },
     {
       "title": "Faces in Short Drama",
       "showcase": "drama",
-      "shortTitle": "Short drama",
       "question": "You know this face. Do you still know her?",
-      "contribution": "I built a screening desk where viewers pin the shot that shaped their judgment, then compare two readings of that very same moment.",
-      "action": "Enter the screening room",
-      "demo": "/drama/",
-      "imageAlt": "Aya holds the bus door open as a passenger runs through the rain.",
-      "image": "./drama/continuity-media/memory-1.webp",
-      "extraLink": "/drama/?mode=faces",
-      "extraLabel": "Explore the face map"
+      "contribution": "I made three cuts of one scene. Mark the shot that shaped your judgment, then rate recognition and liking separately. The companion face map pairs your actor matches with InsightFace cosine scores.",
+      "action": "Screen Last Bus",
+      "demo": "/drama/?mode=story",
+      "category": "Character perception",
+      "method": "Controlled scene comparisons",
+      "status": "Research prototype",
+      "secondaryActions": [
+        {
+          "label": "Compare stills on the face map",
+          "type": "Visual similarity & recognition",
+          "href": "/drama/?mode=faces"
+        }
+      ]
     }
   ],
   "interests": [
@@ -53,12 +74,20 @@
     {
       "title": "Boosting the Performance of Hybrid Solid-State Drives Using a Migration-Aware Access Scheduler",
       "authors": "Yaojie Lu, Jun Lu, Yingjia Wang, and Yuhong Liang",
-      "venue": "Under review at DAC 2027"
+      "venue": "Under review at DAC 2027",
+      "id": "manuscript-storage",
+      "summary": "Studies how a scheduler for a hybrid solid-state drive can account for data migration while serving incoming reads and writes."
     },
     {
       "title": "What Did the Advisor Admit? Target-Specific Measurement of Responses to Normative Criticism",
-      "authors": "",
-      "venue": "Under review at ACM FAccT 2027"
+      "authors": "Jun Lu (first author)",
+      "venue": "Under review at ACM FAccT 2027",
+      "id": "manuscript-advisor",
+      "summary": "Evaluates which part of a criticism an AI advisor accepts when a user challenges both the basis for its advice and the recommendation itself.",
+      "project": {
+        "label": "Explore AI Advice and Trust",
+        "href": "#project-advice"
+      }
     }
   ],
   "experience": [
@@ -66,7 +95,7 @@
       "organization": "Great Bay University",
       "role": "Research Assistant",
       "dates": "Jul 2025 – Jun 2026",
-      "detail": "Computer systems research with Yuhong Liang."
+      "detail": "Computer systems research with Yuhong Liang on how data migration in hybrid solid-state drives affects I/O latency."
     }
   ],
   "education": [
@@ -84,5 +113,23 @@
     }
   ],
   "publications": [],
-  "preprints": []
+  "preprints": [],
+  "profileLinks": [
+    {
+      "label": "CV (PDF)",
+      "href": "/Jun-Lu-CV.pdf"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/YeDonS"
+    }
+  ],
+  "systemsWork": {
+    "title": "Hybrid SSD scheduling",
+    "detail": "Implemented hybrid storage in NVMeVirt and used fio to measure foreground I/O latency during background migration.",
+    "link": {
+      "href": "#manuscript-storage",
+      "label": "DAC 2027 submission"
+    }
+  }
 }

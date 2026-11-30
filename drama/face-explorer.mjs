@@ -3,7 +3,6 @@ import { tr, onLanguageChange } from '../lab-ui/language.mjs';
 const icons = {
   graph: '<path d="m4 13 6-8 6 7m-12 1 12-1"/><circle cx="4" cy="13" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/>',
   matrix: '<rect x="3" y="3" width="14" height="14" rx="1.6"/><path d="M3 10h14M10 3v14"/>',
-  draw: '<path d="M16.7 8A6.8 6.8 0 1 0 17 12m0-8v4.5h-4.5"/>',
 };
 const icon = name => `<svg class="fx-icon" viewBox="0 0 20 20" aria-hidden="true">${icons[name]}</svg>`;
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
@@ -151,7 +150,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
       : tr('✓ Correct   × Misidentified   ? Unsure   – Unjudged', '✓ 正确　× 误认　? 不确定　– 未判断');
     return `<div class="fx-matrix"><div class="fx-subnav" role="group" aria-label="${tr('Matrix measure','矩阵指标')}">${switchButton('model',tr('Model cosine','模型相似度'),model)}${switchButton('observed',tr('My first calls','我的首次判断'),!model)}</div><p class="fx-matrix-caption">${intro}</p>
     <div class="fx-table-wrap"><table class="fx-table"><caption class="fx-sr">${intro}</caption><thead><tr><td></td>${headers}</tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="fx-matrix-key">${key}</p>${!model && selectedObservation ? `<p class="fx-result">${letters.get(selected.a)} ↔ ${letters.get(selected.b)} · ${selectedObservation.word}</p>` : ''}${!model && total ? `<button type="button" class="fx-download" data-download>${tr('Download these judgments (CSV)','导出本组判断（CSV）')}</button>` : ''}</div>
+    <p class="fx-matrix-key">${key}</p>${!model && selectedObservation ? `<p class="fx-result">${letters.get(selected.a)} ↔ ${letters.get(selected.b)} · ${selectedObservation.word}</p>` : ''}${!model && total ? `<button type="button" class="fx-download" data-download>${tr('Export this set’s first calls (CSV)','导出本组首次判断（CSV）')}</button>` : ''}</div>
     ${model ? '' : `<p class="fx-hint">${tr('Audience confusion rates require responses from multiple viewers. These are your own first calls.', '观众混淆率需要收集多位观众的识别数据。此处仅显示你在本机的首次判断。')}</p>`}`;
   }
 
@@ -179,7 +178,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
     const restoreFocus = host.contains(active) && active !== host ? Array.from(active.attributes)
       .filter(attr => ['data-mode','data-node-id','data-cell','data-edge-id','data-new-set'].includes(attr.name)) : [];
     const selected = byId.get(state.selectedId);
-    host.innerHTML = `<div class="fx-head"><h2>${tr('Face map','面孔图谱')}</h2><button class="fx-new" type="button" data-new-set title="${tr('Draw a new set of stills','抽取新一组剧照')}">${icon('draw')}${tr('New set','换一组')}</button></div>
+    host.innerHTML = `<div class="fx-head"><h2>${tr('Face map','面孔图谱')}</h2>${state.legacy ? `<button class="fx-new" type="button" data-new-set>${tr('Start a measured set','抽取实测组')}</button>` : ''}</div>
       <div class="fx-controls" role="group" aria-label="${tr('Explore faces','探索面孔')}">${switchButton('graph',tr('Network','关系网'),tab === 'graph',icon('graph'))}${switchButton('matrix',tr('Matrix','矩阵'),tab === 'matrix',icon('matrix'))}</div>
       ${tab === 'graph' ? graph(selected) : matrix(selected)}`;
     if (restoreFocus.length) host.querySelector(restoreFocus.map(attr => `[${attr.name}="${CSS.escape(attr.value)}"]`).join(''))?.focus({preventScroll:true});

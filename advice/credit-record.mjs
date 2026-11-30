@@ -1,3 +1,4 @@
+import {replayAddress} from './suite-links.mjs';
 const draftKey = 'junlu.advice.project-credit.draft.v1';
 const allowed = {
   world:['w1','w2'],
@@ -41,7 +42,7 @@ export function replayUrl(record, address = location.href) {
   const run = publicRecord(record);
   if (!run) throw new Error('A complete round is required.');
   const current = new URL(address);
-  const url = new URL(current.pathname, current.origin);
+  const url = replayAddress(current);
   const language = current.searchParams.get('lang') || globalThis.document?.documentElement.lang || 'en';
   url.searchParams.set('lang', language.startsWith('zh') ? 'zh' : 'en');
   const encode = choice => [choice.action,choice.prediction,choice.confidence].join('.');

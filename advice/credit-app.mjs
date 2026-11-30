@@ -1,3 +1,4 @@
+import {linkedResident} from './suite-links.mjs';
 import {mountHeader} from '../lab-ui/network.mjs';
 import {lang, tr, onLanguageChange} from '../lab-ui/language.mjs';
 import {getCreditCase, getClue, getOutcome, getDebrief, otherAction, assessPrediction, worlds} from './credit-model.mjs';
@@ -58,7 +59,7 @@ let advisorOpen = true;
 let noteOpen = Boolean(draft.note);
 let sharedUrl = '';
 let copied = false;
-const updateHeader = mountHeader($('#site-header'), {scenario:'advice', person:new URL(location.href).searchParams.get('person')});
+const updateHeader = mountHeader($('#site-header'), {scenario:'advice', person:linkedResident()});
 function remember() { saveDraft({...run,draft}); }
 // Keep the private preference fixed when a writer reloads before choosing a clue.
 if (!incoming && !resume) remember();
@@ -91,7 +92,7 @@ $('#credit-modes').addEventListener('click',e=>{
     if (url.hash.startsWith('#dialogue=')) url.hash='';
   }
   history.replaceState(history.state,'',url);
-  updateHeader(); render();
+  updateHeader(linkedResident()); render();
 });
 
 function button(label, command, primary = false) {
@@ -300,7 +301,7 @@ panel.addEventListener('click', async event => {
       run = fresh(worlds.find(world=>world !== run.world));
       sharedReplay = false;
       draft = blankDecision(); alternate = false; sharedUrl = ''; copied = false; advisorOpen = true;
-      const url = new URL(location.href); url.hash = ''; history.replaceState(null,'',url); updateHeader();
+      const url = new URL(location.href); url.hash = ''; history.replaceState(null,'',url); updateHeader(linkedResident());
       remember(); nextStage();
     } else if (command === 'share') {
       const resultFor = run;
@@ -324,7 +325,7 @@ window.addEventListener('hashchange', () => {
   sharedReplay = Boolean(shared);
   draft = (!shared && validDecision(previous?.draft,false)) || {...(run.final || run.first || blankDecision())};
   alternate = false; noteOpen = Boolean(draft.note); advisorOpen = true;
-  copied = false; sharedUrl = ''; updateHeader(); render();
+  copied = false; sharedUrl = ''; updateHeader(linkedResident()); render();
 });
 onLanguageChange(render);
 render();

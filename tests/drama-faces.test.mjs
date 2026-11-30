@@ -53,3 +53,38 @@ test('both verdicts use distinct displayed images and the cosine measured for th
     assert.equal(verdicts.size, 2);
   }
 });
+
+test('a published faces-v1 link preserves its original map and measured pair', async () => {
+  const data = JSON.parse(await readFile(new URL('../drama/face-study-v1.json', import.meta.url)));
+  const set = makeFaceSet(data, 3784984511);
+  assert.equal(set.defaultEdgeId, 'sa6562d3d~sc1b4b804');
+  assert.equal(set.edges.find(edge => edge.id === set.defaultEdgeId).score, .3971);
+});
+
+test('the filters produce reproducible, measured sets within the requested collection', async () => {
+  const data = JSON.parse(await readFile(new URL('../drama/face-study-v1.json', import.meta.url)));
+  const index = new Map(data.nodes.map((node,i) => [node.id,i]));
+  for (const collection of ['mixed','library','costume']) {
+    const configs = ['broad','near','closest'].map(difficulty => ({collection,difficulty}));
+    const sets = configs.map(options => makeFaceSet(data, 81282, options));
+    assert.ok(new Set(sets.map(set => set.nodes.map(n => n.id).sort().join(','))).size > 1);
+    for (const [position,set] of sets.entries()) {
+      assert.deepEqual(set, makeFaceSet(data, 81282, configs[position]));
+      assert.equal(new Set(set.nodes.map(node => node.id)).size,8);
+      assert.equal(set.edges.length,28);
+      const identities = set.nodes.map(node => node.identity);
+      if (collection === 'costume') {
+        assert.ok(identities.every(id => id.startsWith('c')));
+        assert.equal(new Set(identities).size,4);
+      }
+      if (collection === 'library') {
+        assert.ok(identities.every(id => id.startsWith('p')));
+        assert.equal(new Set(identities).size,8);
+      }
+      for (const edge of set.edges) {
+        const [i,j] = [index.get(edge.a),index.get(edge.b)].sort((a,b)=>a-b);
+        assert.equal(edge.score,data.scores[i][j-i-1]/data.scale);
+      }
+    }
+  }
+});
