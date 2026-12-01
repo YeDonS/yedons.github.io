@@ -103,7 +103,7 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
     const wires = visibleEdges(nodes, edges, state.selectedId).map(edge => {
       const p = pt.get(edge.a), q = pt.get(edge.b);
       const k = lerp(edge.score);
-      const level = `color-mix(in srgb, var(--fx-wire), var(--ink) ${Math.round(k*100)}%)`;
+      const level = `color-mix(in srgb, var(--fx-wire-low), var(--fx-wire-high) ${k * 100}%)`;
       const text = `${letters.get(edge.a)} ↔ ${letters.get(edge.b)} · ${tr('model cosine', '模型余弦相似度')} ${format(edge.score)}`;
       const geometry = `x1="${p.x}%" y1="${p.y}%" x2="${q.x}%" y2="${q.y}%"`;
       return `<g class="fx-edge" role="button" tabindex="0" data-edge-id="${escape(edge.id)}" aria-label="${escape(text)}" aria-pressed="${edge.id === selected?.id}" style="--wire:${level};--width:${(1.15 + k*3.5).toFixed(2)}px" data-dim="${Boolean(anchor && edge.a !== anchor && edge.b !== anchor)}"><title>${escape(text)}</title><line class="fx-ink" ${geometry}/><line class="fx-hit" ${geometry}/></g>`;
@@ -139,14 +139,15 @@ export function mountFaceExplorer(host, {onSelect, onNewSet}) {
         const title = model ? `${tr('Model cosine','模型余弦相似度')} ${format(edge.score)}` : result?.word || tr('No first call recorded','暂无首次判断');
         const titlePair = `${letters.get(edge.a)} ↔ ${letters.get(edge.b)} · ${title}`;
         const label = model ? format(edge.score).replace(/^(-?)0\./, '$1.') : ({correct:'✓', error:'×', unsure:'?'})[result?.kind] || '–';
-        const tint = model ? `style="--tint:${Math.round((1-lerp(edge.score))*56+39)}%"` : '';
+        // At the brightest tint, ivory text still exceeds 7:1 on the cobalt well.
+        const tint = model ? `style="--tint:${Math.round(10 + lerp(edge.score) * 30)}%"` : '';
         const pairId = escape(edge.id);
         return `<td><button type="button" class="fx-cell" data-state="${model ? 'model' : result?.kind || 'empty'}" data-edge-id="${pairId}" data-cell="${i}-${letters.get(other.id)}" aria-pressed="${selected?.id === edge.id}" aria-label="${escape(titlePair)}" title="${escape(titlePair)}" ${tint}>${label}</button></td>`;
       }).join('');
       return `<tr><th scope="row"><span class="fx-row-name" title="${escape(name(node))}"><img alt="" src="${escape(node.image)}">${letter(i)}</span></th>${cells}</tr>`;
     }).join('');
     const selectedObservation = selected && observation(selected,observations[selected.id],nodeById);
-    const key = model ? tr('Darker cells indicate greater model similarity. Select a cell to compare its stills.', '颜色越深，模型认为越相似。点选单元格可比较剧照。')
+    const key = model ? tr('Brighter cells indicate greater model similarity. Select a cell to compare its stills.', '颜色越亮，模型认为越相似。点选单元格可比较剧照。')
       : tr('✓ Correct   × Misidentified   ? Unsure   – Unjudged', '✓ 正确　× 误认　? 不确定　– 未判断');
     return `<div class="fx-matrix"><div class="fx-subnav" role="group" aria-label="${tr('Matrix measure','矩阵指标')}">${switchButton('model',tr('Model cosine','模型相似度'),model)}${switchButton('observed',tr('My first calls','我的首次判断'),!model)}</div><p class="fx-matrix-caption">${intro}</p>
     <div class="fx-table-wrap"><table class="fx-table"><caption class="fx-sr">${intro}</caption><thead><tr><td></td>${headers}</tr></thead><tbody>${rows}</tbody></table></div>

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Character Identity in Short Drama · Jun Lu</title>
+  <meta name="theme-color" content="#0D1017">
   <meta name="description" content="Compare three cuts of Last Bus to see how Aya’s face, choices, and audience perspectives shape character identity.">
   <link rel="canonical" href="https://yedons.github.io/drama/">
   <link rel="stylesheet" href="../lab-ui/lab.css"><link rel="stylesheet" href="./drama.css"><link rel="stylesheet" href="./face-explorer.css">
   <link rel="stylesheet" href="./continuity.css">
   <script type="module" src="./entry.mjs"></script>
 </head>
-<body class="drama-body"><a class="drama-skip" href="#main" data-zh="跳至互动体验">Skip to the study</a>
+<body class="drama-body observatory-studio"><a class="lab-skip drama-skip" href="#main" data-zh="跳至互动体验">Skip to the study</a>
 <div class="lab-shell"><header id="site-head" class="lab-head"><div class="lab-head-inner">
     <nav class="lab-crumbs" aria-label="Breadcrumb"><a class="lab-brand" href="/">Jun Lu</a><span aria-hidden="true">/</span><a class="crumb-project" href="/#project-drama" data-crumb-zh="短剧人物认同">Character Identity in Short Drama</a><span aria-hidden="true">/</span><span class="crumb-case" aria-current="page" data-crumb-zh="末班车">Last Bus</span></nav>
   </div></header>
@@ -74,12 +75,12 @@
       <select id="face-collection"><option value="mixed" data-zh="混合选角">Mixed cast</option><option value="costume" data-zh="同人换装">Wardrobe pairs</option><option value="library" data-zh="肖像库">Portrait library</option></select></label>
     <label for="face-difficulty"><span data-zh="不同演员的干扰难度">Distractor difficulty</span>
       <select id="face-difficulty"><option value="broad" data-zh="不限相似度">Wide range</option><option value="near" selected data-zh="相似面孔">Similar faces</option><option value="closest" data-zh="最相似">Closest matches</option></select></label>
-    <button type="button" id="draw-set" data-zh="重新抽取">Draw again</button>
+    <button type="button" class="lab-button primary" id="draw-set" data-zh="重新抽取">Draw again</button>
   </fieldset>
   <div id="legacy-settings" class="trial-filters" hidden>
     <label class="setting" for="pool"><span data-zh="剧照来源">Portrait collection</span> <select id="pool"><option value="mixed" data-zh="混合抽取">Both collections</option><option value="library" data-zh="144 张肖像库">144-portrait library</option><option value="costume" data-zh="跨造型对照">Costume changes</option></select></label>
     <label class="setting" for="difficulty"><span data-zh="不同演员的相似程度">Different-person distractors</span> <select id="difficulty"><option value="broad" data-zh="不限相似程度">Wider range</option><option value="near" data-zh="相似面孔">Similar faces</option><option value="closest" data-zh="最相似的面孔">Closest matches</option></select></label>
-    <button type="button" id="new-pair" class="text-action" data-zh="换一组旧版剧照">Draw another original pair</button>
+    <button type="button" class="lab-button primary" id="new-pair" data-zh="换一组旧版剧照">Draw another original pair</button>
     <p data-zh="正在回放旧版剧照。选择面孔图中的连线，即可开始实测剧照对照。">Replaying an original pair. Select a face-map edge to open a measured comparison.</p>
   </div>
   <div class="drama-layout">

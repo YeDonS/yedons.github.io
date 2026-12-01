@@ -41,7 +41,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
-.advice-studio {
+:is(.advice-studio, .observatory-studio) {
   color-scheme: dark;
   --paper: #0d1017;
   --panel: #141923;
@@ -49,18 +49,19 @@ body { margin: 0; }
   --muted: #9aa3b2;
   --line: #242c3d;
   --line-strong: #53617b;
-  --surface-subtle: #101620;
+  --surface-subtle: #10151e;
   --control: #1a2230;
   --selected: #1d304a;
   --head: #0d1017ec;
   --teal: #60a5fa;
   --accent: #60a5fa;
+  --accent-line: #5b9df9;
   --accent-strong: #4f8fe8;
   --on-accent: #0d1017;
   --amber: #e6a957;
   --amber-surface: #282119;
   --amber-line: #8e693d;
-  --map-paper: #101620;
+  --map-paper: var(--surface-subtle);
   --map-dot: #2a3548;
   --map-node: #8591a4;
   --map-wire: #53617b;
@@ -71,27 +72,7 @@ body { margin: 0; }
   accent-color: var(--teal);
   font-variant-numeric: tabular-nums;
 }
-:root:has(.advice-studio) { color-scheme: dark; background: #0d1017; }
-.drama-body {
-  --paper: #f5f2eb;
-  --panel: #fff;
-  --surface-subtle: #eae5da;
-  --ink: #171614;
-  --muted: #5c5851;
-  --line: #d8d0c2;
-  --line-strong: #898276;
-  --head: #f5f2eb;
-  --teal: #9c3d28;
-  --accent: #9c3d28;
-  --accent-strong: #81301e;
-  --selected: #f0e7de;
-  --amber: #7a5c2b;
-  --map-paper: #efece4;
-  --map-wire: #4a4741;
-  background: var(--paper);
-  color: var(--ink);
-}
-:root:has(.drama-body) { background: #f5f2eb; }
+:root:has(.advice-studio, .observatory-studio) { color-scheme: dark; background: #0d1017; }
 button, select, textarea, input { font: inherit; }
 button, summary, select { cursor: pointer; }
 button:disabled { cursor: default; }
@@ -139,14 +120,14 @@ a { color: var(--teal); text-underline-offset: .22em; }
 .lab-button:disabled { opacity: .48; }
 .lab-muted { color: var(--muted); }
 
-.advice-studio .lab-head { backdrop-filter: blur(12px); }
-.advice-studio :where(input:not([type='radio'],[type='checkbox'],[type='range']),textarea,select) {
+:is(.advice-studio, .observatory-studio) .lab-head { backdrop-filter: blur(12px); }
+:is(.advice-studio, .observatory-studio) :where(input:not([type='radio'],[type='checkbox'],[type='range']),textarea,select) {
   color: var(--ink);
   background: var(--control);
   border: 1px solid var(--line-strong);
   border-radius: .35rem;
 }
-.advice-studio :where(a,button,select,summary) { transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+:is(.advice-studio, .observatory-studio) :where(a,button,select,summary) { transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
 
 /* Network state colors follow the theme while keeping one outcome vocabulary. */
 .net { --node-color: var(--map-node); --wire: var(--map-wire); isolation: isolate; }
