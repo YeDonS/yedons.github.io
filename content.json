@@ -17,7 +17,8 @@
     "imageAlt": "Morgan holds a ticket beside Sam as the last bus approaches the rain-soaked waterfront.",
     "imageWidth": 1672,
     "imageHeight": 941,
-    "availability": "No installation or local AI model needed.",
+    "live": { "href": "/social-world/?study=social&live=1&lang=en", "label": "Rewrite advice with live AI" },
+    "availability": "No installation needed.",
     "film": {
       "label": "Watch the film",
       "duration": "2 min",

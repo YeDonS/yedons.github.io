@@ -43,7 +43,7 @@ function interestEntry({ title, demo }) {
 function projectEntry({
   title, category, method, status, studyType, findings, paper, action, question, description, demo,
   image, filmPair, imageAlt, imageWidth = 1536, imageHeight = 1024, github, preview,
-  secondaryActions = [], showcase, contribution, bridge, availability, film,
+  secondaryActions = [], showcase, contribution, bridge, availability, film, live,
 }, index) {
   const featured = index === undefined;
   const label = featured ? 'Featured' : String(index + 1).padStart(2, '0');
@@ -79,7 +79,7 @@ function projectEntry({
     ${paper ? `<a class="project-paper" href="${escape(paper.href)}">${escape(paper.label)}</a>` : ''}
     ${secondaryActions.length ? `<ul class="related-activities">${secondaryActions.map(({label, type, href}) => `<li><a href="${escape(href)}"><span>${escape(label)}</span> <small>${escape(type)}</small></a></li>`).join('')}</ul>` : ''}
     ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div>
-    ${availability ? `<p class="project-availability">${escape(availability)}</p>` : ''}
+    ${availability ? `<p class="project-availability">${live ? `<a href="${escape(live.href)}">${escape(live.label)} →</a>　` : ''}${escape(availability)}</p>` : ''}
     </div></div><div class="project-visual">${visual}</div></article>`;
 }
 

@@ -6,7 +6,8 @@ const asset = path => new URL('../social-world/' + path, import.meta.url);
 
 test('the public game has no dependency on a model server or a developer machine', async () => {
   const html = await readFile(asset('index.html'), 'utf8');
-  assert.match(html, /content="connect-src 'none'/);
+  assert.ok(html.includes('content="connect-src https://api.apisfreellm.com/v1/chat/completions;'));
+  assert.match(html, /study=social&amp;live=1/);
   assert.doesNotMatch(html, /localhost|127\.0\.0\.1|\/Users\/|file:\/\//);
   assert.match(html, /data:image\/jpeg;base64/);
   assert.match(html, /href="\.\/film\/"/);

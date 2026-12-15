@@ -18,6 +18,7 @@ test('Lantern Bay offers play and film links before the numbered study previews 
   const home = renderHome(profile, await read('../index.template.html'));
   const projects = home.slice(home.indexOf('id="projects"'), home.indexOf('id="project-advice"'));
   assert.match(projects, /id="project-social-world"/);
+  assert.ok(projects.includes('href="/social-world/?study=social&amp;live=1&amp;lang=en"'));
   assert.ok(projects.includes('class="primary" href="/social-world/?lang=en&amp;home=1">Play Social World'));
   assert.ok(projects.includes('href="/social-world/film/"><span>Watch the film</span> <small>2 min</small>'));
   assert.match(projects, /<img src="\/social-world\/lantern.jpg"[^>]+alt="[^"]+"/);
