@@ -87,6 +87,13 @@ nav a:hover, footer a:hover { text-decoration: underline; color: var(--action); 
 .systems-work h3 { font:640 .92rem/1.55 var(--sans); color:var(--ink); }
 .systems-work strong { color:var(--ink); }
 .project-image, .project-image img { display: block; width: 100%; height: auto; }
+.project-featured { align-items:center; }
+.project-featured .actions { display:flex; flex-wrap:wrap; gap:.25rem 1.3rem; align-items:center; }
+.project-film { display:inline-flex; align-items:center; min-height:44px; font-size:.9rem; text-decoration:none; font-weight:600; gap:.45rem; }
+.project-film::before { content:""; border-block:.32rem solid transparent; border-left:.5rem solid currentColor; }
+.project-film:hover span { text-decoration:underline; }
+.project-film small { color:var(--muted); font-size:.79rem; font-weight:400; }
+.project-availability { margin-top:.6rem; color:var(--muted); font-size:.84rem; text-wrap:pretty; }
 .film-diptych { display: flex; gap: 2px; }
 .film-diptych span { flex: 1; overflow: hidden; aspect-ratio: 1; }
 .film-diptych img { display: block; width: 300%; height: 200%; }
@@ -113,12 +120,26 @@ footer { border-top: 1px solid var(--line); padding-block: .8rem; color: var(--m
   @keyframes intro-enter { from { opacity:.65; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
   .actions .primary { transition: transform .16s ease, background-color .16s ease, border-color .16s ease; }
   .actions .primary:active { transform: translateY(1px); }
+  .project-image { overflow:hidden; }
+  .project-image img { transition:transform .35s ease; }
+  @media (hover: hover) { .project-image:hover img { transform:scale(1.02); } }
   @media (hover: hover) { .actions .primary:hover { transform: translateY(-1px); } }
+}
+@media (max-width: 63rem) {
+  .project-featured .actions { column-gap:.75rem; }
+  .project-featured .primary { gap:.45rem; padding-inline:.65rem; }
+  .project-film { gap:.3rem; }
 }
 @media (max-width: 54rem) {
   .intro { gap: 2.5rem; }
 }
-@media (max-width: 52rem) { .project { grid-template-columns:minmax(0,1fr); gap:1.7rem; } }
+@media (max-width: 52rem) {
+  .project { grid-template-columns:minmax(0,1fr); gap:1.7rem; }
+  .project-featured { gap:1rem; }
+  .project-featured .project-narrative { display:contents; }
+  .project-featured .project-visual { grid-row:2; }
+  .project-featured .project-foot { padding:0; }
+}
 @media (max-width: 47rem) {
   .page { width: calc(100% - 2rem); max-width: 37rem; }
   .masthead { position: relative; min-height: 4rem; }

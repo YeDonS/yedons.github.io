@@ -82,6 +82,7 @@ await Promise.all([
   copyFile(file('styles.css'), file('dist/styles.css')),
   cp(file('images/'), file('dist/images/'), { recursive: true }),
   buildSharedUI(),
+  cp(file('social-world/'), file('dist/social-world/'), { recursive: true }),
   buildStudy('drama'),
   buildStudy('advice'),
 ]);

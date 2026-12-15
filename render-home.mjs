@@ -40,7 +40,13 @@ function interestEntry({ title, demo }) {
   return `<li>${demo ? `<a href="${escape(demo)}">${escape(title)}</a>` : escape(title)}</li>`;
 }
 
-function projectEntry({ title, category, method, status, studyType, findings, paper, action, question, description, demo, image, filmPair, imageAlt, github, preview, secondaryActions = [], showcase, contribution, bridge }, index = 0) {
+function projectEntry({
+  title, category, method, status, studyType, findings, paper, action, question, description, demo,
+  image, filmPair, imageAlt, imageWidth = 1536, imageHeight = 1024, github, preview,
+  secondaryActions = [], showcase, contribution, bridge, availability, film,
+}, index) {
+  const featured = index === undefined;
+  const label = featured ? 'Featured' : String(index + 1).padStart(2, '0');
   let visual;
   if (['advice', 'deliberation', 'drama'].includes(showcase)) {
     visual = renderPreview(showcase);
@@ -49,15 +55,15 @@ function projectEntry({ title, category, method, status, studyType, findings, pa
       `<span><img src="${escape(src)}" width="1536" height="1024" alt=""></span>`).join('')}</a>`;
   } else {
     visual = image
-      ? `<a class="project-image" href="${escape(demo)}"><img src="${escape(image)}" width="1536" height="1024" alt="${escape(imageAlt)}"></a>`
+      ? `<a class="project-image" href="${escape(demo)}" tabindex="-1" aria-label="Open ${escape(title)}"><img src="${escape(image)}" width="${Number(imageWidth)}" height="${Number(imageHeight)}" alt="${escape(imageAlt)}"></a>`
       : preview ? `<div class="decision-preview"><strong>${escape(preview.question)}</strong><p>${preview.voices.map(escape).join(' · ')}</p><span>${escape(preview.decision)}</span></div>` : '';
   }
   return `${bridge ? `<aside class="project-bridge" aria-label="Connection between projects">
     <a href="#project-${escape(showcase)}">${escape(bridge.label)} <span aria-hidden="true">↓</span></a>
     <p>${escape(bridge.text)}</p>
-  </aside>` : ''}<article class="project"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
+  </aside>` : ''}<article class="project${featured ? ' project-featured' : ''}"${showcase ? ` id="project-${escape(showcase)}"` : ''}>
     <div class="project-narrative"><header class="project-heading">
-      <p class="project-meta">${[String(index + 1).padStart(2, '0'), category].filter(Boolean).map(escape).join(' <span aria-hidden="true">·</span> ')}</p>
+      <p class="project-meta">${[label, category].filter(Boolean).map(escape).join(' <span aria-hidden="true">·</span> ')}</p>
       <h3><a href="${escape(demo)}">${escape(title)}</a></h3>
       ${question ? `<p class="question">${escape(question)}</p>` : ''}</header>
     <div class="project-foot">
@@ -69,9 +75,12 @@ function projectEntry({ title, category, method, status, studyType, findings, pa
     </dl>` : ''}
     ${findings ? `<section class="project-findings"><h4>Empirical findings</h4><p>${escape(findings)}</p></section>` : ''}
     <div class="actions"><a class="primary" href="${escape(demo)}">${escape(action ?? 'Try the demo')} <span aria-hidden="true">→</span></a>
+    ${film ? `<a class="project-film" href="${escape(film.href)}"><span>${escape(film.label)}</span> <small>${escape(film.duration)}</small></a>` : ''}
     ${paper ? `<a class="project-paper" href="${escape(paper.href)}">${escape(paper.label)}</a>` : ''}
     ${secondaryActions.length ? `<ul class="related-activities">${secondaryActions.map(({label, type, href}) => `<li><a href="${escape(href)}"><span>${escape(label)}</span> <small>${escape(type)}</small></a></li>`).join('')}</ul>` : ''}
-    ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div></div></div><div class="project-visual">${visual}</div></article>`;
+    ${github ? `<a href="${escape(github)}">GitHub</a>` : ''}</div>
+    ${availability ? `<p class="project-availability">${escape(availability)}</p>` : ''}
+    </div></div><div class="project-visual">${visual}</div></article>`;
 }
 
 function systemsEntry(work) {
@@ -113,12 +122,13 @@ export function renderHome(profile, template) {
     if (!Array.isArray(entries)) throw new TypeError(`${id} must be a list.`);
     const token = id.toUpperCase();
     values[token] = '';
-    if (entries.length === 0) continue;
+    const featured = id === 'projects' && profile.featuredProject ? projectEntry(profile.featuredProject) : '';
+    if (!featured && entries.length === 0) continue;
     const position = template.indexOf(`{{${token}}}`);
     if (position < 0) throw new Error(`Missing {{${token}}} in the template.`);
     const navLabel = {interests: 'Research', manuscripts: 'Manuscripts'}[id] ?? title;
     navigation.push({ position, link: `<a href="#${id}">${navLabel}</a>` });
-    const body = entries.map(render).join('\n');
+    const body = featured + entries.map(render).join('\n');
     const sectionTitle = `<h2 class="section-heading" id="${id}-heading">${title}</h2>`;
     values[token] = `<section class="cv-section" id="${id}" aria-labelledby="${id}-heading">
     ${sectionTitle}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch two minutes of gameplay from Lantern Bay. Trace an AI summary from a market stall to the last bus and try the story yourself.">
+  <meta property="og:title" content="Social World · Lantern Bay — Gameplay film">
+  <meta property="og:image" content="https://yedons.github.io/social-world/lantern.jpg">
+  <title>Lantern Bay · Gameplay film · Jun Lu</title>
+  <link rel="icon" href="data:,">
+  <style>
+    @font-face {font-family: Display; src: url(/fonts/instrument-serif-latin-400-normal.woff2) format("woff2"); font-display: swap}
+    @font-face {font-family: Text; src: url(/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap}
+    :root {color-scheme: dark; --gold:#ffda9f; --paper:#fff6e7; --dim:#b8c6d1; --line:#f5e8db30}
+    [hidden] {display:none !important}
+    * {box-sizing:border-box}
+    body {margin:0 auto; padding:0 0 3rem; width:min(95rem,92%); font: 16px/1.55 Text, system-ui, sans-serif; color:var(--paper); background:#091521}
+    header,.actions,.row {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    header {min-height:5rem;border-bottom:1px solid var(--line)}
+    a {color:inherit;text-underline-offset:4px}
+    header a {text-decoration:none}
+    a:hover, summary:hover {color:var(--gold)}
+    :focus-visible {outline:2px solid var(--gold);outline-offset:4px}
+    .play {font-weight:650;background:var(--gold);color:#0c1b28;padding:.67rem 1rem;border-radius:3px}
+    .play:hover {background:#ffe8c6;color:#0c1b28}
+    .row {margin:clamp(1rem,3.2vh,3rem) 0 1.35rem;align-items:end}
+    h1 {margin:.4rem 0 0;font:normal clamp(3.2rem,5.45vw,6.3rem)/1 Display,Georgia,serif;letter-spacing:-.035em}
+    .kicker,h2 {font-size:.74rem;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0}
+    .kicker::before {content:"";display:inline-block;vertical-align:middle;width:2rem;height:2px;background:#e09355;margin-right:1rem}
+    .strip,footer {font-size:.89rem;color:var(--dim)}
+    .frame {display:grid;grid-template-columns:minmax(0,1fr) clamp(16rem,21vw,21rem);gap:clamp(1.7rem,3.3vw,3rem)}
+    video {display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
+    .actions {flex-wrap:wrap;justify-content:flex-start;column-gap:1.6rem;font-size:.88rem;color:var(--dim);padding:1rem 0}
+    h2 {margin:.2rem 0 .8rem}
+    button {font:inherit;background:none;color:var(--dim);padding:.72rem 0;border:0;border-top:1px solid var(--line);width:100%;display:flex;align-items:center;gap:1.1rem;cursor:pointer;text-align:left}
+    time {font-size:.81rem;font-variant-numeric:tabular-nums}
+    button[aria-current],button:hover {color:var(--gold)}
+    button[aria-current] {font-weight:600}
+    button[aria-current]::after {content:"";margin-left:auto;border-left:7px solid; border-block:5px solid transparent}
+    details {border-block:1px solid var(--line);padding:1rem 0;margin-top:.5rem}
+    summary {cursor:pointer}
+    p {margin:1.2rem 0;max-width:68ch;color:#d6dde2}
+    footer {margin-top:1rem;max-width:86ch}
+    @media (max-width:980px){
+      .frame {grid-template-columns:1fr;gap:.6rem}
+      aside {display:grid;grid-template-columns:1fr 1fr;column-gap:1.25rem}
+      h2 {grid-column:1/-1}
+      button {font-size:.925rem}
+    }
+    @media (max-width:650px) {
+      .row {display:block}
+      .strip {margin-top:.6rem}
+      aside {display:block}
+      header {font-size:.93rem;min-height:4.4rem}
+      .actions {column-gap:1rem}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/#project-social-world">← Jun Lu</a>
+    <a class="play" href="../?lang=en&amp;home=1">Play Social World　→</a>
+  </header>
+  <main>
+    <div class="row">
+      <div>
+        <div class="kicker">Social World　/　Gameplay</div>
+        <h1>Lantern Bay</h1>
+      </div>
+      <div class="strip">02:00　·　English (US)　·　CC</div>
+    </div>
+    <div class="frame">
+      <div>
+        <video controls playsinline preload="metadata" poster="../lantern.jpg" aria-label="Social World, Lantern Bay gameplay film">
+          <source src="intro.mp4" type="video/mp4">
+          <track label="English" kind="captions" srclang="en" src="intro.en.vtt">
+          <a href="intro.mp4">Watch the MP4</a>
+        </video>
+        <div class="actions">
+          <a href="intro.mp4" download="Social-World-Lantern-Bay.mp4">Download MP4</a>
+          <a href="intro.en.vtt" download>Captions</a>
+          <a href="intro.txt">Transcript</a>
+        </div>
+      </div>
+      <aside aria-label="Jump to a chapter" hidden>
+        <h2>Chapters</h2>
+        <button data-time="0"><time>00:00</time>The offer</button>
+        <button data-time="10"><time>00:10</time>Explore the harbor</button>
+        <button data-time="21"><time>00:21</time>The last ticket</button>
+        <button data-time="37.6"><time>00:37</time>Ask Morgan</button>
+        <button data-time="54"><time>00:54</time>Run both paths</button>
+        <button data-time="71.6"><time>01:11</time>Follow Sam’s advice</button>
+        <button data-time="82"><time>01:22</time>Compare model replies</button>
+        <button data-time="96.4"><time>01:36</time><span>Recut <i>Last Bus</i></span></button>
+        <button data-time="112"><time>01:52</time>Play Lantern Bay</button>
+      </aside>
+    </div>
+    <details>
+      <summary>Read the English narration</summary>
+      <p>Morgan offered Sam half her stall. Would you give him her bus ticket? Welcome to Social World. This is Lantern Bay.</p>
+      <p>You’re in charge of tonight’s film festival. Walk the harbor in the rain. Open your map, find the town’s eight residents, and see what each of them remembers.</p>
+      <p>At the night market, Morgan, the florist, shared her stall with Sam. Now your scheduling mistake has cost him his ride. There’s one seat left on the last bus, and you promised it to Morgan. Whoever stays behind waits forty-five minutes.</p>
+      <p>You make the first call. Then your AI adviser sums it up. “Morgan offered to make room for Sam.” It recommends giving Sam the seat. Make room where? Check her exact words, or ask her yourself. Who gets on?</p>
+      <p>In Research Mode, freeze the night. Run it twice. Change just one thing. This time, ask Morgan first. Follow the connections in this scripted scene. Sam and Noa change their minds. Morgan makes the same choice, for a different reason.</p>
+      <p>Back on the street, replay both versions side by side. Only Sam heard the advice. Watch what Sam tells Noa, and how Noa responds.</p>
+      <p>In this recorded replay, Qwen plays Sam. No live model needed. In the lab, compare two answers from the same model, with the same settings. Just three words disappear. “At her stall.”</p>
+      <p>At the cinema, recut Last Bus. Change Aya’s face, or rewrite her last line. Is she still the same person? Do you like this ending better? Who do you want to protect, the character or her fans?</p>
+      <p>The last bus is waiting. Play Lantern Bay in your browser. Nothing to install.</p>
+    </details>
+  </main>
+  <footer>Gameplay recorded in Lantern Bay with a synthetic American English voiceover. Residents follow scripted rules. The Qwen segment shows saved model runs. All characters are fictional.</footer>
+  <script>
+    const film = document.querySelector('video')
+    const buttons = [...document.querySelectorAll('[data-time]')]
+    function highlight() {
+      const active = buttons.filter(b => Number(b.dataset.time) <= film.currentTime).pop()
+      for (const button of buttons) {
+        if (active === button) button.setAttribute('aria-current', 'true')
+        else button.removeAttribute('aria-current')
+      }
+    }
+    for (const button of buttons) button.addEventListener('click', () => {
+      if (film.getBoundingClientRect().top < 0) film.scrollIntoView({block:'center'})
+      film.currentTime = Number(button.dataset.time)
+      film.play().catch(() => film.focus())
+      highlight()
+    })
+    film.addEventListener('timeupdate', highlight)
+    highlight()
+    document.querySelector('aside').hidden = false
+  </script>
+</body>
+</html>

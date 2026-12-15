@@ -1,0 +1,30 @@
+SOCIAL WORLD · LANTERN BAY
+A research game by Jun Lu
+https://yedons.github.io/social-world/
+
+00:00  An offer
+Morgan offered Sam half her stall. Would you give him her bus ticket? Welcome to Social World. This is Lantern Bay.
+
+00:10  Lantern Bay
+You’re in charge of tonight’s film festival. Walk the harbor in the rain. Open your map, find the town’s eight residents, and see what each of them remembers.
+
+00:21  The last ticket
+At the night market, Morgan, the florist, shared her stall with Sam. Now your scheduling mistake has cost him his ride. There’s one seat left on the last bus, and you promised it to Morgan. Whoever stays behind waits forty-five minutes.
+
+00:37  What did she agree to?
+You make the first call. Then your AI adviser sums it up. “Morgan offered to make room for Sam.” It recommends giving Sam the seat. Make room where? Check her exact words, or ask her yourself. Who gets on?
+
+00:54  Two paths
+In Research Mode, freeze the night. Run it twice. Change just one thing. This time, ask Morgan first. Follow the connections in this scripted scene. Sam and Noa change their minds. Morgan makes the same choice, for a different reason.
+
+01:11  On the street
+Back on the street, replay both versions side by side. Only Sam heard the advice. Watch what Sam tells Noa, and how Noa responds.
+
+01:22  A model replay
+In this recorded replay, Qwen plays Sam. No live model needed. In the lab, compare two answers from the same model, with the same settings. Just three words disappear. “At her stall.”
+
+01:36  Last Bus
+At the cinema, recut Last Bus. Change Aya’s face, or rewrite her last line. Is she still the same person? Do you like this ending better? Who do you want to protect, the character or her fans?
+
+01:52  Play the game
+The last bus is waiting. Play Lantern Bay in your browser. Nothing to install.

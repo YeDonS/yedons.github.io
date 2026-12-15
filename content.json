@@ -5,6 +5,25 @@
   "background": "I hold an M.S.E. in Electrical and Computer Engineering from Johns Hopkins University and a B.S. in Software Engineering from Wuhan University.",
   "email": "jlu107@alumni.jh.edu",
   "homepageUrl": "https://yedons.github.io/",
+  "featuredProject": {
+    "title": "Social World: Lantern Bay",
+    "showcase": "social-world",
+    "category": "Consent in AI summaries",
+    "question": "Morgan shared her market stall with Sam. Did she also agree to give up her seat on the last bus?",
+    "contribution": "An AI summary says Morgan “offered to make room for Sam.” Ask her what she meant, then decide who boards.",
+    "action": "Play Social World",
+    "demo": "/social-world/?lang=en&home=1",
+    "image": "/social-world/lantern.jpg",
+    "imageAlt": "Morgan holds a ticket beside Sam as the last bus approaches the rain-soaked waterfront.",
+    "imageWidth": 1672,
+    "imageHeight": 941,
+    "availability": "No installation or local AI model needed.",
+    "film": {
+      "label": "Watch the film",
+      "duration": "2 min",
+      "href": "/social-world/film/"
+    }
+  },
   "projects": [
     {
       "title": "What Did the Advisor Admit?",

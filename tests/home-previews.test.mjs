@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { cases, acknowledgment, timings } from '../advice/ack-model.mjs';
+import { renderHome } from '../render-home.mjs';
 import { renderPreview } from '../showcase/static.mjs';
 import { getContinuityCase } from '../drama/continuity-model.mjs';
 
@@ -9,6 +11,19 @@ function preview(type) {
   const [markup, payload] = html.split('<script type="application/json">');
   return { markup, data: JSON.parse(payload.split('</script>')[0]) };
 }
+
+test('Lantern Bay offers play and film links before the numbered study previews without JavaScript', async () => {
+  const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+  const profile = JSON.parse(await read('../content.json'));
+  const home = renderHome(profile, await read('../index.template.html'));
+  const projects = home.slice(home.indexOf('id="projects"'), home.indexOf('id="project-advice"'));
+  assert.match(projects, /id="project-social-world"/);
+  assert.ok(projects.includes('class="primary" href="/social-world/?lang=en&amp;home=1">Play Social World'));
+  assert.ok(projects.includes('href="/social-world/film/"><span>Watch the film</span> <small>2 min</small>'));
+  assert.match(projects, /<img src="\/social-world\/lantern.jpg"[^>]+alt="[^"]+"/);
+  assert.match(home, /id="project-advice".*?class="project-meta">01 /s);
+  assert.equal(home.match(/data-project-preview/g)?.length, 3);
+});
 
 test('the film preview publishes each matched cut before JavaScript loads', () => {
   const { markup, data } = preview('drama');
